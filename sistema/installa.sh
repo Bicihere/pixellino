@@ -263,6 +263,10 @@ install -D -m 644 genitore-progressi.rules /etc/polkit-1/rules.d/50-genitore-pro
 install -D -m 755 codice-recupero /usr/local/sbin/codice-recupero
 install -D -m 755 codice-recupero-genitore /usr/local/bin/codice-recupero-genitore
 install -D -m 644 codice-recupero.rules /etc/polkit-1/rules.d/50-codice-recupero.rules
+# Gli account dei giochi, uno per bambino (finestra "Bambini" del genitore; progetto-multi-account.md)
+install -D -m 755 account-giochi /usr/local/sbin/account-giochi
+install -D -m 644 account-giochi.rules /etc/polkit-1/rules.d/50-account-giochi.rules
+install -D -m 755 bambini-genitore /usr/local/bin/bambini-genitore
 install -D -m 755 progressi-giochi /usr/local/sbin/progressi-giochi
 install -D -m 755 progressi-bambina /usr/local/bin/progressi-bambina
 install -D -m 755 tempo-bambina /usr/local/bin/tempo-bambina

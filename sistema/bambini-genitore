@@ -1,0 +1,243 @@
+#!/usr/bin/python3 -I
+"""Finestra "Bambini" del genitore (scrivania e menu del tasto destro): gli account dei giochi, uno per bambino
+(progetto-multi-account.md). Si aggiunge un bambino, si cambiano nome e bambino/bambina, si cancella un
+account (non l'ultimo). Ogni bambino ha il suo tempo di gioco e i suoi progressi; con più di un account,
+all'accensione la schermata dei giochi chiede "Chi gioca?".
+
+Le modifiche le fa /usr/local/sbin/account-giochi con pkexec (regola polkit 50-account-giochi, senza password
+per gli amministratori davanti allo schermo).
+
+    bambini-genitore           la finestra vera
+    bambini-genitore --prova   non cambia niente: tre bambini finti, in memoria
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+
+sys.path[:0] = ["/usr/local/lib/pixellino", str(Path(__file__).resolve().parent)]
+import account_giochi as ag  # noqa: E402
+
+ACCOUNT_GIOCHI = ["pkexec", "/usr/local/sbin/account-giochi"]
+
+STILE = b"""
+.titolo { font-size: 24px; font-weight: bold; color: #2b2d42; }
+.testo { font-size: 15px; color: #2b2d42; }
+.nome { font-size: 18px; font-weight: bold; color: #2b2d42; }
+.genere { font-size: 15px; color: #5c5f77; }
+.errore { font-size: 15px; font-weight: bold; color: #c0392b; }
+.lavoro { font-size: 15px; font-weight: bold; color: #2b2d42; }
+"""
+
+
+def etichetta(testo: str, classe: str, **opzioni) -> Gtk.Label:
+    e = Gtk.Label(label=testo, wrap=True, max_width_chars=56, **opzioni)
+    e.get_style_context().add_class(classe)
+    return e
+
+
+class Dati:
+    """Gli account veri (account_giochi.py) e le modifiche con account-giochi, in un processo a parte."""
+
+    def elenco(self) -> list[tuple[str, str, str]]:
+        """(account, nome da mostrare, genere) per ogni account dei giochi."""
+        return [(a, ag.nome_da_mostrare(a), ag.genere(a)) for a in ag.elenco()]
+
+    def esegui(self, argomenti: list[str], finito) -> None:
+        """account-giochi ARGOMENTI senza bloccare la finestra; poi finito(errore), errore vuoto se è andato."""
+        try:
+            processo = Gio.Subprocess.new(ACCOUNT_GIOCHI + argomenti,
+                                          Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as errore:
+            finito(errore.message)
+            return
+
+        def fatto(processo, risultato) -> None:
+            try:
+                _ok, _uscita, errori = processo.communicate_utf8_finish(risultato)
+            except GLib.Error as errore:
+                finito(errore.message)
+                return
+            if processo.get_exit_status() == 0:
+                finito("")
+            elif processo.get_exit_status() == 126:            # pkexec: permesso negato o finestra chiusa
+                finito("Non ho il permesso di cambiare gli account.")
+            else:
+                finito((errori or "").strip() or f"errore {processo.get_exit_status()}")
+        processo.communicate_utf8_async(None, None, fatto)
+
+
+class DatiDiProva(Dati):
+    def __init__(self) -> None:
+        self.account = [["bambina", "Sofia", "bambina"], ["gioca2", "Luca", "bambino"], ["gioca3", "Anna", "bambina"]]
+
+    def elenco(self) -> list[tuple[str, str, str]]:
+        return [tuple(a) for a in self.account]
+
+    def esegui(self, argomenti: list[str], finito) -> None:
+        match argomenti:
+            case ["crea", nome, genere]:
+                self.account.append([f"gioca{len(self.account) + 1}", nome, genere])
+            case ["cambia", account, nome, genere]:
+                for a in self.account:
+                    if a[0] == account:
+                        a[1:] = [nome, genere]
+            case ["togli", account]:
+                self.account = [a for a in self.account if a[0] != account]
+        GLib.timeout_add(600, lambda: finito("") and False)
+
+
+class Bambini(Gtk.Window):
+    def __init__(self, dati: Dati) -> None:
+        super().__init__(title="Bambini")
+        self.dati = dati
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.connect("destroy", Gtk.main_quit)
+        self.connect("key-press-event", self._tasto)
+
+        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=24)
+        colonna.set_size_request(560, -1)
+        colonna.pack_start(etichetta("🧒 Bambini", "titolo"), False, False, 0)
+        colonna.pack_start(etichetta(
+            "Ogni bambino ha il suo account: il suo nome, il suo tempo di gioco e i suoi progressi. Se gli "
+            "account sono più di uno, all'accensione Pixellino chiede «Chi gioca?».", "testo",
+            justify=Gtk.Justification.CENTER), False, False, 0)
+        self.griglia = Gtk.Grid(column_spacing=16, row_spacing=10, halign=Gtk.Align.CENTER, margin_top=8)
+        colonna.pack_start(self.griglia, False, False, 0)
+        self.lavoro = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
+        self.rotella = Gtk.Spinner()
+        self.testo_lavoro = etichetta("", "lavoro")
+        self.lavoro.pack_start(self.rotella, False, False, 0)
+        self.lavoro.pack_start(self.testo_lavoro, False, False, 0)
+        self.lavoro.set_no_show_all(True)
+        colonna.pack_start(self.lavoro, False, False, 0)
+        self.errore = etichetta("", "errore", justify=Gtk.Justification.CENTER)
+        self.errore.set_no_show_all(True)
+        colonna.pack_start(self.errore, False, False, 0)
+
+        pulsanti = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=6)
+        self.aggiungi = Gtk.Button(label="➕ Aggiungi un bambino")
+        self.aggiungi.connect("clicked", lambda _p: self._scheda(None))
+        self.chiudi = Gtk.Button(label="Chiudi")
+        self.chiudi.connect("clicked", lambda _p: self.destroy())
+        for p in (self.aggiungi, self.chiudi):
+            p.set_size_request(200, -1)
+            pulsanti.pack_start(p, False, False, 0)
+        colonna.pack_start(pulsanti, False, False, 0)
+        self.add(colonna)
+        self.mostra()
+
+    def mostra(self) -> None:
+        for figlio in self.griglia.get_children():
+            self.griglia.remove(figlio)
+        elenco = self.dati.elenco()
+        for riga, (account, nome, genere) in enumerate(elenco):
+            self.griglia.attach(etichetta(nome, "nome", xalign=0), 0, riga, 1, 1)
+            self.griglia.attach(etichetta(genere, "genere", xalign=0), 1, riga, 1, 1)
+            cambia = Gtk.Button(label="Cambia")
+            cambia.connect("clicked", lambda _p, a=account, n=nome, g=genere: self._scheda((a, n, g)))
+            self.griglia.attach(cambia, 2, riga, 1, 1)
+            cancella = Gtk.Button(label="Cancella")
+            cancella.connect("clicked", lambda _p, a=account, n=nome: self._cancella(a, n))
+            if len(elenco) == 1:
+                cancella.set_sensitive(False)
+                cancella.set_tooltip_text("È l'unico account: non si può cancellare")
+            self.griglia.attach(cancella, 3, riga, 1, 1)
+        self.griglia.show_all()
+
+    # --- le modifiche ---
+
+    def _scheda(self, attuale: tuple[str, str, str] | None) -> None:
+        """Aggiungi (attuale None) o cambia un bambino: nome e bambino/bambina."""
+        finestra = Gtk.Dialog(title="Aggiungi un bambino" if attuale is None else "Cambia", transient_for=self,
+                              modal=True)
+        finestra.add_buttons("Annulla", Gtk.ResponseType.CANCEL,
+                             "Aggiungi" if attuale is None else "Salva", Gtk.ResponseType.OK)
+        finestra.set_default_response(Gtk.ResponseType.OK)
+        area = finestra.get_content_area()
+        area.set_spacing(10)
+        area.set_border_width(16)
+        area.pack_start(etichetta("Come si chiama?", "testo", xalign=0), False, False, 0)
+        nome = Gtk.Entry(activates_default=True, max_length=30)
+        if attuale:
+            nome.set_text(ag.nome(attuale[0]) if not isinstance(self.dati, DatiDiProva) else attuale[1])
+        area.pack_start(nome, False, False, 0)
+        area.pack_start(etichetta("Pixellino gli parlerà con le parole giuste:", "testo", xalign=0), False, False, 0)
+        bambina = Gtk.RadioButton.new_with_label(None, "Bambina (\"Bravissima!\")")
+        bambino = Gtk.RadioButton.new_with_label_from_widget(bambina, "Bambino (\"Bravissimo!\")")
+        (bambino if attuale and attuale[2] == "bambino" else bambina).set_active(True)
+        area.pack_start(bambina, False, False, 0)
+        area.pack_start(bambino, False, False, 0)
+        if attuale is None:
+            area.pack_start(etichetta("Tempo e orari saranno quelli del primo bambino: poi li cambi da «Tempo "
+                                      "di gioco».", "genere", xalign=0), False, False, 0)
+        finestra.show_all()
+        risposta = finestra.run()
+        testo = nome.get_text().strip()
+        genere = "bambino" if bambino.get_active() else "bambina"
+        finestra.destroy()
+        if risposta != Gtk.ResponseType.OK:
+            return
+        if attuale is None:
+            self._lavora(["crea", testo, genere], "Sto preparando l'account… può volerci un minuto.")
+        else:
+            self._lavora(["cambia", attuale[0], testo, genere], "Salvo…")
+
+    def _cancella(self, account: str, nome: str) -> None:
+        finestra = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING,
+                                     buttons=Gtk.ButtonsType.NONE, text=f"Cancellare l'account di {nome}?")
+        finestra.format_secondary_text(f"Si cancellano anche i progressi di {nome} nei giochi, i suoi disegni e "
+                                       "le sue impostazioni. Non si può annullare.")
+        finestra.add_buttons("No", Gtk.ResponseType.NO, "Sì, cancella", Gtk.ResponseType.YES)
+        finestra.set_default_response(Gtk.ResponseType.NO)
+        risposta = finestra.run()
+        finestra.destroy()
+        if risposta == Gtk.ResponseType.YES:
+            self._lavora(["togli", account], f"Cancello l'account di {nome}…")
+
+    def _lavora(self, argomenti: list[str], testo: str) -> None:
+        self.errore.hide()
+        self.testo_lavoro.set_text(testo)
+        self.lavoro.show_all()
+        self.rotella.start()
+        for p in (self.aggiungi, self.chiudi, self.griglia):
+            p.set_sensitive(False)
+        self.dati.esegui(argomenti, self._finito)
+
+    def _finito(self, errore: str) -> None:
+        self.rotella.stop()
+        self.lavoro.hide()
+        for p in (self.aggiungi, self.chiudi, self.griglia):
+            p.set_sensitive(True)
+        if errore:
+            self.errore.set_text(f"Non è andato: {errore}")
+            self.errore.show()
+        self.mostra()
+
+    def _tasto(self, _finestra, evento) -> bool:
+        if evento.keyval == Gdk.KEY_Escape and self.chiudi.get_sensitive():
+            self.destroy()
+            return True
+        return False
+
+
+def main(argomenti: list[str]) -> int:
+    stile = Gtk.CssProvider()
+    stile.load_from_data(STILE)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), stile,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    Bambini(DatiDiProva() if "--prova" in argomenti else Dati()).show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

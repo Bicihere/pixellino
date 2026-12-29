@@ -1,7 +1,11 @@
 #!/usr/bin/python3 -I
 """Prepara "Esercizi" (pysiogame) con l'amministratore scelto dal genitore.
 
-Uso, come utente bambina:  printf '%s' PASSWORD | prepara-esercizi NOME_AMMINISTRATORE
+Uso, come utente dell'account dei giochi:
+    printf '%s' PASSWORD | prepara-esercizi NOME_AMMINISTRATORE
+    printf '%s' IMPRONTA | prepara-esercizi --impronta NOME_AMMINISTRATORE
+Con --impronta si dà l'impronta md5 della password, come la salva pysiogame: account-giochi la copia dal primo
+account quando ne crea uno nuovo, senza conoscere la password.
 
 Senza amministratore, chiunque apra le impostazioni di pysiogame (chiave inglese) può crearne uno e
 mettere password anche ai giocatori. Se il database non c'è ancora, lo crea come lo crea pysiogame al primo
@@ -46,12 +50,20 @@ def crea(c: sqlite3.Cursor) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) != 2 or not sys.argv[1].strip():
+    argomenti = sys.argv[1:]
+    impronta = argomenti[:1] == ["--impronta"]
+    if impronta:
+        argomenti = argomenti[1:]
+    if len(argomenti) != 1 or not argomenti[0].strip():
         sys.exit(__doc__)
-    nome = sys.argv[1].strip()
+    nome = argomenti[0].strip()
     password = sys.stdin.read()
     if not password:
         sys.exit("prepara-esercizi: la password (da stdin) è vuota")
+    if impronta:
+        password = password.strip().lower()
+        if len(password) != 32 or any(c not in "0123456789abcdef" for c in password):
+            sys.exit("prepara-esercizi: l'impronta (da stdin) non è un md5")
     DATABASE.parent.mkdir(parents=True, exist_ok=True)
     nuovo = not DATABASE.exists()
     with sqlite3.connect(DATABASE) as conn:
@@ -59,7 +71,7 @@ def main() -> None:
         if nuovo:
             crea(c)
         c.execute("UPDATE admin SET admin_name = ?, admin_pass = ?, login_screen_defaults = ? WHERE admin_id = 0",
-                  (nome, md5(password), OPZIONI_ACCESSO))
+                  (nome, password if impronta else md5(password), OPZIONI_ACCESSO))
         if c.rowcount != 1:
             sys.exit("prepara-esercizi: il database non ha la riga dell'amministratore")
     print(f"Esercizi: {'creato' if nuovo else 'aggiornato'} {DATABASE}, amministratore {nome}")

@@ -27,6 +27,11 @@
   <item label="Progressi dei giochi">
     <action name="Execute"><execute>progressi-bambina</execute></action>
   </item>
+  <!-- Gli account dei giochi, uno per bambino: aggiungere, cambiare nome e bambino/bambina, cancellare
+       (finestra "bambini-genitore", da sistema/). -->
+  <item label="Bambini">
+    <action name="Execute"><execute>bambini-genitore</execute></action>
+  </item>
   <!-- Versione nuova del sistema dei giochi da GitHub (finestra "aggiornamenti", da sistema/). -->
   <item label="Aggiorna il sistema">
     <action name="Execute"><execute>aggiornamenti</execute></action>

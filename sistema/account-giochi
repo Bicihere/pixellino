@@ -1,0 +1,212 @@
+#!/usr/bin/python3 -I
+"""Gli account dei giochi, per la finestra "Bambini" del genitore (progetto-multi-account.md).
+
+Come root, con pkexec: la regola polkit 50-account-giochi lo permette solo agli amministratori (gruppo sudo)
+davanti allo schermo, senza password.
+
+    account-giochi crea NOME bambino|bambina      crea l'account (gioca2, gioca3...); scrive ACCOUNT=...
+    account-giochi cambia ACCOUNT NOME bambino|bambina
+    account-giochi togli ACCOUNT                   cancella l'account, la sua casa e i suoi progressi
+
+Esito: 0 fatto, 2 errore (il perché su stderr, in italiano: lo mostra la finestra).
+
+Un account nuovo: senza password (bloccata, entra solo con l'accesso automatico), nel gruppo "giochi",
+subito senza rete (blocco-rete), con le impostazioni dei giochi (prepara-account), la password di Esercizi
+del primo account (copiata come impronta) e il tempo di gioco del primo account (minuti, giorni e orari;
+poi si cambia da "Tempo di gioco"). L'ultimo account rimasto non si può togliere.
+"""
+
+from __future__ import annotations
+
+import re
+import sqlite3
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path[:0] = ["/usr/local/lib/pixellino", str(Path(__file__).resolve().parent)]
+import account_giochi as ag  # noqa: E402
+
+SISTEMA = Path("/opt/sistema-bambini/sistema")
+PREPARA_ACCOUNT = SISTEMA / "prepara-account"
+PREPARA_ESERCIZI = SISTEMA / "prepara-esercizi"
+BLOCCO_RETE = "/usr/local/sbin/blocco-rete"
+STATI_TEMPO = Path("/var/lib/tempo-bambina")
+TIMEKPR = Path("/var/lib/timekpr")
+DATABASE_ESERCIZI = ".local/share/eduactiv8/eduactiv8.db"
+GENERI = ("bambino", "bambina")
+NOME_MASSIMO = 30
+
+
+class Errore(Exception):
+    pass
+
+
+def esegui(comando: list[str], **opzioni) -> str:
+    try:
+        uscita = subprocess.run(comando, capture_output=True, text=True, timeout=600, **opzioni)
+    except (OSError, subprocess.TimeoutExpired) as errore:
+        raise Errore(f"{comando[0]}: {errore}") from errore
+    if uscita.returncode != 0:
+        raise Errore(f"{' '.join(comando[:3])}: {(uscita.stderr or uscita.stdout).strip()}")
+    return uscita.stdout
+
+
+def controlla_nome(nome: str) -> str:
+    """Il nome vero, pulito; come nella procedura guidata: niente virgole, due punti, virgolette o simboli."""
+    nome = " ".join(nome.split())
+    if not nome:
+        raise Errore("Scrivi il nome.")
+    if len(nome) > NOME_MASSIMO:
+        raise Errore(f"Il nome è troppo lungo (al massimo {NOME_MASSIMO} lettere).")
+    if re.search(r"[,:=\"'\\$`;<>|&]", nome):
+        raise Errore("Il nome non può contenere virgole, due punti, virgolette o simboli.")
+    return nome
+
+
+def controlla_account(account: str) -> str:
+    if account not in ag.elenco():
+        raise Errore(f"{account} non è un account dei giochi.")
+    return account
+
+
+def controlla_genere(genere: str) -> str:
+    if genere not in GENERI:
+        raise Errore("Scegli bambino o bambina.")
+    return genere
+
+
+def nuovo_nome_account(esistenti: set[str]) -> str:
+    """gioca2, gioca3...: il primo libero (anche tra gli account che non sono dei giochi)."""
+    numero = 2
+    while f"gioca{numero}" in esistenti:
+        numero += 1
+    return f"gioca{numero}"
+
+
+def account_del_computer() -> set[str]:
+    return {riga.split(":", 1)[0] for riga in Path("/etc/passwd").read_text().splitlines() if riga}
+
+
+def scrivi_genere(account: str, genere: str) -> None:
+    file = ag.file_genere(account)
+    file.write_text(genere + "\n", encoding="utf-8")
+    file.chmod(0o644)
+
+
+def impronta_esercizi(account: str) -> tuple[str, str] | None:
+    """(amministratore, impronta md5 della password) di Esercizi nell'account, o None."""
+    casa = Path(esegui(["getent", "passwd", account]).split(":")[5])
+    database = casa / DATABASE_ESERCIZI
+    if not database.exists():
+        return None
+    with sqlite3.connect(f"file:{database}?mode=ro", uri=True) as conn:
+        riga = conn.execute("SELECT admin_name, admin_pass FROM admin WHERE admin_id = 0").fetchone()
+    return (riga[0], riga[1]) if riga and riga[0] and riga[1] else None
+
+
+def leggi_timekpr(account: str) -> dict[str, str]:
+    info = {}
+    for riga in esegui(["timekpra", "--userinfo", account]).splitlines():
+        chiave, _, valore = riga.partition(":")
+        info[chiave.strip()] = valore.strip()
+    return info
+
+
+def aspetta_timekpr(account: str) -> dict[str, str]:
+    """timekpr conosce solo gli account che c'erano quando è partito: lo si riavvia e si aspetta."""
+    esegui(["systemctl", "restart", "timekpr.service"])
+    for _ in range(30):
+        try:
+            info = leggi_timekpr(account)
+            if "ALLOWED_WEEKDAYS" in info:
+                return info
+        except Errore:
+            pass
+        time.sleep(1)
+    raise Errore("timekpr non conosce l'account nuovo.")
+
+
+def copia_tempo(da: str, a: str) -> None:
+    """Giorni, minuti e orari del primo account; a tempo finito resta la buonanotte ("lock")."""
+    aspetta_timekpr(a)
+    info = leggi_timekpr(da)
+    esegui(["timekpra", "--setalloweddays", a, info.get("ALLOWED_WEEKDAYS") or "1;2;3;4;5;6;7"])
+    if info.get("LIMITS_PER_WEEKDAYS"):
+        esegui(["timekpra", "--settimelimits", a, info["LIMITS_PER_WEEKDAYS"]])
+    for giorno in range(1, 8):
+        ore = info.get(f"ALLOWED_HOURS_{giorno}", "")
+        if ore:                                  # timekpra non sa togliere tutte le ore di un giorno
+            esegui(["timekpra", "--setallowedhours", a, str(giorno), ore])
+    esegui(["timekpra", "--setlockouttype", a, "lock"])
+
+
+def crea(nome: str, genere: str) -> str:
+    nome, genere = controlla_nome(nome), controlla_genere(genere)
+    primi = ag.elenco()
+    account = nuovo_nome_account(account_del_computer())
+    esegui(["adduser", "--quiet", "--disabled-password", "--comment", nome, account])
+    try:
+        # Prima di tutto la rete chiusa: nel gruppo e nelle regole, prima che l'account possa fare qualsiasi cosa
+        esegui(["adduser", "--quiet", account, ag.GRUPPO])
+        esegui([BLOCCO_RETE])
+        scrivi_genere(account, genere)
+        esegui(["sh", str(PREPARA_ACCOUNT), account],
+               env={"IN_AVVIO": "1", "PATH": "/usr/sbin:/usr/bin:/sbin:/bin"})   # timekpr: sotto, dopo il riavvio
+        if primi:
+            esercizi = impronta_esercizi(primi[0])
+            if esercizi:
+                amministratore, impronta = esercizi
+                esegui(["runuser", "-u", account, "--", "python3", "-I", str(PREPARA_ESERCIZI), "--impronta",
+                        amministratore], input=impronta)
+            copia_tempo(primi[0], account)
+    except Errore:
+        # A metà non serve a nessuno: si toglie, così si può riprovare da capo
+        subprocess.run(["userdel", "--remove", account], capture_output=True)
+        ag.file_genere(account).unlink(missing_ok=True)
+        subprocess.run([BLOCCO_RETE], capture_output=True)
+        raise
+    return account
+
+
+def togli(account: str) -> None:
+    controlla_account(account)
+    rimasti = [a for a in ag.elenco() if a != account]
+    if not rimasti:
+        raise Errore("È l'ultimo account dei giochi: non si può togliere.")
+    if ag.accesso_automatico() == account:
+        ag.scrivi_accesso_automatico(rimasti[0])
+    subprocess.run(["loginctl", "terminate-user", account], capture_output=True)
+    subprocess.run(["pkill", "-KILL", "-u", account], capture_output=True)
+    time.sleep(1)
+    esegui(["userdel", "--remove", account])
+    for file in (ag.file_genere(account), STATI_TEMPO / f"oggi-{account}.json",
+                 TIMEKPR / "config" / f"timekpr.{account}.conf", TIMEKPR / "work" / f"{account}.time"):
+        file.unlink(missing_ok=True)
+    esegui([BLOCCO_RETE])
+    subprocess.run(["systemctl", "try-restart", "timekpr.service"], capture_output=True)
+
+
+def main(argomenti: list[str]) -> int:
+    try:
+        match argomenti:
+            case ["crea", nome, genere]:
+                print(f"ACCOUNT={crea(nome, genere)}")
+            case ["cambia", account, nome, genere]:
+                nome, genere = controlla_nome(nome), controlla_genere(genere)
+                esegui(["usermod", "-c", nome, controlla_account(account)])
+                scrivi_genere(account, genere)
+            case ["togli", account]:
+                togli(account)
+            case _:
+                print(__doc__, file=sys.stderr)
+                return 2
+    except Errore as errore:
+        print(errore, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

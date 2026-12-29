@@ -34,6 +34,7 @@ VOCI = [
      ["systemctl", "restart", "lightdm"], "Chiudere questa sessione e far ripartire i giochi?"),
     ("⭐", "Progressi dei giochi", "Livelli e stelline in «Gioca con Pixellino»",
      ["progressi-bambina"], None),
+    ("🧒", "Bambini", "Aggiungi un bambino, cambia nome, cancella un account", ["bambini-genitore"], None),
     ("🔄", "Aggiorna il sistema", "Installa la nuova versione di Pixellino, se c'è", ["aggiornamenti"], None),
     ("💻", "Terminale", "Per dare comandi, per esempio se un aggiornamento non riesce", ["lxterminal"], None),
     ("🔑", "Codice di recupero", "Per cambiare la password se la dimentichi" if CODICE_CREATO.exists()

@@ -65,6 +65,130 @@ class Account(unittest.TestCase):
             self.assertEqual(ag.genere("gioca3"), "bambina")              # un valore strano
 
 
+def carica(nome):
+    import importlib.machinery
+    import importlib.util
+    caricatore = importlib.machinery.SourceFileLoader(nome.replace("-", "_"), str(QUI / nome))
+    modulo = importlib.util.module_from_spec(importlib.util.spec_from_loader(caricatore.name, caricatore))
+    caricatore.exec_module(modulo)
+    return modulo
+
+
+agi = carica("account-giochi")
+
+
+class ProgrammaAccount(unittest.TestCase):
+    """account-giochi con i comandi di sistema finti: si annotano, nessun account vero cambia."""
+
+    def setUp(self):
+        self.comandi = []
+        self.cartella = tempfile.TemporaryDirectory()
+        self.account = ["bambina"]
+        self.toppe = [
+            mock.patch.object(agi, "esegui", self.finto_esegui),
+            mock.patch.object(agi.ag, "elenco", lambda: list(self.account)),
+            mock.patch.object(agi.ag, "CARTELLA", Path(self.cartella.name)),
+            mock.patch.object(agi.ag, "ACCESSO_AUTOMATICO", Path(self.cartella.name) / "60-chi-gioca.conf"),
+            mock.patch.object(agi, "account_del_computer", lambda: {"root", "genitore", "bambina", "gioca2"}),
+            mock.patch.object(agi, "impronta_esercizi", lambda a: ("genitore", "0" * 32)),
+            mock.patch.object(agi, "copia_tempo", lambda da, a: self.comandi.append(["copia_tempo", da, a])),
+            mock.patch.object(agi.subprocess, "run", lambda c, **o: self.comandi.append(c)),
+            mock.patch.object(agi.time, "sleep", lambda s: None),
+        ]
+        for t in self.toppe:
+            t.start()
+
+    def tearDown(self):
+        for t in self.toppe:
+            t.stop()
+        self.cartella.cleanup()
+
+    def finto_esegui(self, comando, **_opzioni):
+        self.comandi.append(comando)
+        return ""
+
+    def test_controlla_il_nome(self):
+        self.assertEqual(agi.controlla_nome("  Luca   Maria "), "Luca Maria")
+        for sbagliato in ("", "   ", "Luca,", 'Lu"ca', "a" * 31, "Luca;rm"):
+            with self.assertRaises(agi.Errore, msg=sbagliato):
+                agi.controlla_nome(sbagliato)
+
+    def test_il_nome_tecnico_e_il_primo_libero(self):
+        self.assertEqual(agi.nuovo_nome_account({"bambina"}), "gioca2")
+        self.assertEqual(agi.nuovo_nome_account({"bambina", "gioca2", "gioca4"}), "gioca3")
+
+    def test_crea_chiude_la_rete_prima_di_tutto(self):
+        self.assertEqual(agi.main(["crea", "Luca", "bambino"]), 0)
+        nomi = [c[0] if c[0] != "sh" else c[1].rsplit("/", 1)[-1] for c in self.comandi]
+        # gioca2 c'è già sul computer: il nuovo è gioca3
+        self.assertEqual(self.comandi[0], ["adduser", "--quiet", "--disabled-password", "--comment", "Luca", "gioca3"])
+        self.assertEqual(self.comandi[1], ["adduser", "--quiet", "gioca3", "giochi"])
+        self.assertEqual(nomi[2], agi.BLOCCO_RETE)                      # la rete, prima della preparazione
+        self.assertLess(nomi.index(agi.BLOCCO_RETE), nomi.index("prepara-account"))
+        self.assertEqual((Path(self.cartella.name) / "genere-gioca3").read_text(), "bambino\n")
+        self.assertIn(["copia_tempo", "bambina", "gioca3"], self.comandi)
+        self.assertTrue(any("--impronta" in c for c in self.comandi))   # Esercizi con la password del genitore
+
+    def test_crea_a_meta_si_annulla(self):
+        def esegui_che_si_ferma(comando, **_opzioni):
+            self.comandi.append(comando)
+            if comando[0] == "sh":
+                raise agi.Errore("prepara-account: niente da fare")
+            return ""
+        with mock.patch.object(agi, "esegui", esegui_che_si_ferma):
+            self.assertEqual(agi.main(["crea", "Luca", "bambino"]), 2)
+        self.assertIn(["userdel", "--remove", "gioca3"], self.comandi)
+        self.assertFalse((Path(self.cartella.name) / "genere-gioca3").exists())
+
+    def test_crea_con_un_nome_sbagliato_non_fa_niente(self):
+        self.assertEqual(agi.main(["crea", "Lu:ca", "bambino"]), 2)
+        self.assertEqual(agi.main(["crea", "Luca", "maschio"]), 2)
+        self.assertEqual(self.comandi, [])
+
+    def test_cambia_nome_e_genere(self):
+        self.account = ["bambina", "gioca2"]
+        self.assertEqual(agi.main(["cambia", "gioca2", "Luca", "bambino"]), 0)
+        self.assertIn(["usermod", "-c", "Luca", "gioca2"], self.comandi)
+        self.assertEqual((Path(self.cartella.name) / "genere-gioca2").read_text(), "bambino\n")
+        self.assertEqual(agi.main(["cambia", "genitore", "X", "bambino"]), 2)   # solo gli account dei giochi
+
+    def test_l_ultimo_account_non_si_toglie(self):
+        self.assertEqual(agi.main(["togli", "bambina"]), 2)
+        self.assertEqual(self.comandi, [])
+
+    def test_togli_e_l_accesso_automatico_passa_a_un_altro(self):
+        self.account = ["bambina", "gioca2"]
+        agi.ag.scrivi_accesso_automatico("gioca2")
+        self.assertEqual(agi.main(["togli", "gioca2"]), 0)
+        self.assertEqual(agi.ag.accesso_automatico(), "bambina")
+        self.assertIn(["userdel", "--remove", "gioca2"], self.comandi)
+        self.assertEqual(self.comandi[-2], [agi.BLOCCO_RETE])           # la regola senza l'uid tolto
+
+    def test_solo_gli_amministratori_dalla_regola_polkit(self):
+        regola = (QUI / "account-giochi.rules").read_text()
+        self.assertIn('"/usr/local/sbin/account-giochi"', regola)
+        self.assertIn('subject.isInGroup("sudo")', regola)
+        self.assertNotIn("giochi\")", regola.replace('account-giochi"', ""))
+
+
+class AccessoAutomatico(unittest.TestCase):
+    def test_scrivi_e_rileggi(self):
+        with tempfile.TemporaryDirectory() as c, \
+                mock.patch.object(ag, "ACCESSO_AUTOMATICO", Path(c) / "lightdm.conf.d" / "60-chi-gioca.conf"):
+            self.assertEqual(ag.accesso_automatico(), "bambina")             # senza il file: la prima
+            ag.scrivi_accesso_automatico("gioca2")
+            self.assertEqual(ag.accesso_automatico(), "gioca2")
+            self.assertIn("[Seat:*]\nautologin-user=gioca2\n", ag.ACCESSO_AUTOMATICO.read_text())
+
+    def test_appena_scelto(self):
+        with tempfile.TemporaryDirectory() as c, mock.patch.object(ag, "SCELTO", Path(c) / "scelto"):
+            self.assertFalse(ag.appena_scelto("gioca2", 1000.0))
+            ag.SCELTO.write_text("gioca2 1000.0\n")
+            self.assertTrue(ag.appena_scelto("gioca2", 1010.0))
+            self.assertFalse(ag.appena_scelto("bambina", 1010.0))
+            self.assertFalse(ag.appena_scelto("gioca2", 1000.0 + ag.SCELTO_VALE_S + 1))
+
+
 class BloccoRete(unittest.TestCase):
     """blocco-rete --stampa con getent e id finti (messi prima nel PATH)."""
 

@@ -1,0 +1,12 @@
+// Gli account dei giochi (/usr/local/sbin/account-giochi, con pkexec): crearli, rinominarli, cambiare
+// bambino/bambina e toglierli, dalla finestra "Bambini" del genitore. Solo gli amministratori (gruppo sudo)
+// davanti allo schermo, senza password (nelle loro sessioni non c'è un agente polkit).
+// La installa sistema/installa.sh in /etc/polkit-1/rules.d/50-account-giochi.rules.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" &&
+        action.lookup("program") == "/usr/local/sbin/account-giochi" &&
+        subject.isInGroup("sudo") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});
