@@ -6,6 +6,15 @@ in alto. Per pubblicare una versione: aggiungere qui la sezione, fare il commit,
 Un'etichetta non si sposta più dopo che una chiavetta con quella versione è stata usata per installare, o dopo
 averla caricata su GitHub: per una correzione si fa una versione nuova.
 
+## versione-39
+
+- **Il codice di recupero della password:** se dimentichi la password del genitore, mentre la bambina gioca
+  premi **Ctrl+Alt+G**, poi **Ho dimenticato la password**: scrivi il codice di recupero e scegli una password
+  nuova, anche per le impostazioni di "Esercizi". Il codice usato non vale più e compare quello nuovo. **Su
+  questo computer il codice non c'è ancora:** crealo dalla scrivania, con l'icona nuova **Codice di
+  recupero**, e conservalo su un foglio con i documenti. Nelle installazioni nuove lo mostra la procedura
+  guidata, alla fine.
+
 ## versione-38
 
 - **Pixellino è pubblico:** il progetto ora sta su <https://github.com/Bicihere/pixellino>, dove chiunque

@@ -148,11 +148,19 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
   - **Aggiorna il sistema:** scarica e installa la nuova versione di Pixellino, se c'è (mostra prima le
     novità e chiede conferma);
   - **Terminale:** per dare comandi, per esempio se un aggiornamento non riesce;
+  - **Codice di recupero:** crea un codice nuovo per quando dimentichi la password (vedi sotto); quello di
+    prima non vale più;
   - **Esci.**
 
   In alto a destra, staccata dalle altre, c'è l'icona **Sostieni Pixellino**: Pixellino è gratuito per
   le famiglie; se vuoi lasciare una donazione libera, lì trovi il codice QR da inquadrare con il telefono e
   l'indirizzo della pagina (ko-fi.com/pixellino).
+- **Il codice di recupero:** alla fine della procedura guidata Pixellino mostra un codice come
+  `K7QM-3XRA-PZ9D`. Scrivilo su un foglio o fotografalo, e conservalo con i documenti, lontano dai bambini.
+  Se un giorno **dimentichi la password**: mentre la bambina gioca premi **Ctrl+Alt+G**, poi **Ho dimenticato
+  la password**, scrivi il codice e la password nuova (con la casella spuntata vale anche per "Esercizi").
+  Il codice usato non vale più: compare quello nuovo, da conservare al posto del vecchio. Dopo tre codici
+  sbagliati bisogna aspettare un po' prima di riprovare.
 - Gli aggiornamenti di sicurezza si installano da soli ogni giorno.
 - **Da un altro computer:** Pixellino accetta collegamenti SSH, solo per il genitore:
   `ssh genitore@INDIRIZZO` (l'indirizzo IP si legge nella pagina del router).
@@ -172,6 +180,8 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
 | Dopo l'installazione riparte l'installatore | La chiavetta è ancora inserita: spegni, togli la chiavetta, riaccendi |
 | La procedura guidata dice che non c'è internet | Controlla il cavo di rete e scegli "Riprova" |
 | La procedura guidata si ferma con un errore | Riaccendi il computer: la procedura riparte da capo |
+| Ho dimenticato la password del genitore | Mentre la bambina gioca premi **Ctrl+Alt+G** → **Ho dimenticato la password** e usa il codice di recupero (vedi "Uso di tutti i giorni"). Se sei già nella schermata di accesso: in alto a destra il simbolo di spegnimento → **Riavvia**, e ripartono i giochi |
+| Ho dimenticato la password e ho perso anche il codice di recupero | Serve un altro sistema Linux: quello che c'è accanto a Pixellino (Mint, Ubuntu...) o una chiavetta "live" di Linux Mint (scegli "Prova Linux Mint"). Apri il Terminale e scrivi `lsblk -f`: la partizione di Pixellino è quella `ext4` di circa 20 GB creata con l'installazione (per esempio `/dev/sda5`). Poi `sudo mount /dev/sda5 /mnt`, `sudo chroot /mnt passwd genitore` (scrivi due volte la password nuova), `sudo umount /mnt` e riavvia. Da Pixellino crea poi un codice di recupero nuovo |
 | L'audio non si sente, anche con le casse accese e collegate al jack verde dietro | Alcune schede audio non si accorgono di cosa è collegato e mandano l'audio all'uscita digitale. Entra come genitore, apri il Terminale e scrivi `sudo sh /opt/sistema-bambini/sistema/audio-senza-rilevamento-jack`, poi riavvia. Per tornare come prima: lo stesso comando con `--togli` alla fine |
 
 

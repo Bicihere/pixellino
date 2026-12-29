@@ -9,8 +9,15 @@ sbaglio dalla bambina non chiudono i giochi.
 Con "Sì" la sessione della bambina si chiude (il suo tempo si ferma) e riparte la schermata di accesso,
 sulla stessa console: vedi il commento in /etc/giochi/openbox.xml.
 
+"Ho dimenticato la password" (richiesta del genitore, 29 dicembre): con il codice di recupero, scritto su un
+foglio quando ha installato Pixellino, il genitore sceglie una password nuova (anche per Esercizi, se vuole).
+La cambia /usr/local/sbin/codice-recupero, con pkexec: la regola polkit 50-codice-recupero lo permette alla
+bambina solo per "reimposta", che senza il codice giusto non cambia niente. Il codice usato non vale più:
+la finestra mostra quello nuovo, da scrivere al posto del vecchio.
+
   accesso-genitore           la domanda vera
-  accesso-genitore --prova   la domanda, ma "Sì" scrive solo cosa farebbe
+  accesso-genitore --prova   la domanda, ma "Sì" scrive solo cosa farebbe; il codice di recupero giusto è
+                             PROVA, e non cambia niente
 """
 
 from __future__ import annotations
@@ -25,13 +32,16 @@ import gi
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gdk, Gtk  # noqa: E402
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
 
 STILE = Path("/opt/schermata/stile.css")
 DOMANDA = "Vuoi entrare come genitore?"
 SPIEGAZIONE = "I giochi aperti si chiudono."
 SI = "Sì, entra"
 NO = "No, continua a giocare"
+DIMENTICATA = "Ho dimenticato la password"
+RECUPERO = ["pkexec", "/usr/local/sbin/codice-recupero", "reimposta"]
+CODICE_DI_PROVA = "K7QM-3XRA-PZ9D"
 
 
 def un_solo_esemplare() -> object | None:
@@ -55,6 +65,46 @@ def chiudi_sessione(prova: bool) -> None:
     subprocess.run(comando, check=False)
 
 
+def reimposta(codice: str, password: str, esercizi: bool, prova: bool) -> tuple[int, str]:
+    """Chiede a codice-recupero di cambiare la password: (esito, testo). Gli esiti sono quelli di
+    codice-recupero (0 fatto, 3 codice sbagliato, 4 da aspettare, 5 nessun codice); 126 da pkexec se la
+    regola polkit non lo permette."""
+    if prova:
+        if codice.strip().upper() == "PROVA":
+            return 0, f"CODICE={CODICE_DI_PROVA}"
+        return 3, "codice sbagliato"
+    righe = f"{codice}\n{password}\n{'esercizi' if esercizi else 'solo-genitore'}\n"
+    try:
+        uscita = subprocess.run(RECUPERO, input=righe, capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired) as errore:
+        return 2, str(errore)
+    return uscita.returncode, uscita.stdout if uscita.returncode in (0, 4) else uscita.stderr.strip()
+
+
+def valori(testo: str) -> dict[str, str]:
+    """Le righe NOME=valore scritte da codice-recupero."""
+    return dict(riga.split("=", 1) for riga in testo.splitlines() if "=" in riga)
+
+
+def quanto(secondi: int) -> str:
+    if secondi < 60:
+        return f"{secondi} secondi"
+    minuti = (secondi + 59) // 60
+    return "1 minuto" if minuti == 1 else f"{minuti} minuti"
+
+
+def errore_recupero(esito: int, testo: str) -> str:
+    if esito == 3:
+        return "Il codice non è giusto. Controlla di averlo scritto bene e riprova."
+    if esito == 4:
+        secondi = int(valori(testo).get("ATTESA", "60") or 60)
+        return f"Troppi codici sbagliati: riprova tra {quanto(secondi)}."
+    if esito == 5:
+        return ("Su questo computer non è mai stato creato un codice di recupero. "
+                "Le istruzioni per cambiare la password in un altro modo sono nella guida di Pixellino.")
+    return f"Non sono riuscito a cambiare la password (errore {esito}). {testo}".strip()
+
+
 def carica_stile() -> None:
     """Lo stile della schermata dei giochi (pulsanti, colori), più le cose solo di questa finestra."""
     schermo = Gdk.Screen.get_default()
@@ -69,19 +119,31 @@ def carica_stile() -> None:
         .accesso .messaggio { font-size: 40px; font-weight: 800; }
         .accesso .spiegazione { font-size: 28px; }
         .accesso .comando { font-size: 30px; font-weight: 800; padding: 22px 40px; border-radius: 28px; }
+        .accesso .piccolo { font-size: 20px; padding: 8px 18px; border-radius: 16px; }
+        .accesso .piccolo label { text-decoration-line: underline; }
+        .accesso .campo-nome { font-size: 24px; font-weight: 700; }
+        .accesso entry { font-size: 26px; padding: 8px 14px; min-width: 420px; }
+        .accesso checkbutton label { font-size: 22px; }
+        .accesso .errore { font-size: 22px; font-weight: 700; color: #C0392B; }
+        .accesso .codice { font-size: 56px; font-weight: 800; font-family: monospace; letter-spacing: 4px;
+                           background: #FFFFFF; border: 4px dashed #33302B; border-radius: 20px;
+                           padding: 18px 36px; }
     """)
     Gtk.StyleContext.add_provider_for_screen(schermo, proprio, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
 
 
-def etichetta(testo: str, classe: str) -> Gtk.Label:
-    risultato = Gtk.Label(label=testo)
+def etichetta(testo: str, classe: str, larghezza: int = 0) -> Gtk.Label:
+    risultato = Gtk.Label(label=testo, justify=Gtk.Justification.CENTER)
+    if larghezza:
+        risultato.set_line_wrap(True)
+        risultato.set_max_width_chars(larghezza)
     risultato.get_style_context().add_class(classe)
     return risultato
 
 
-def pulsante(testo: str, azione, forte: bool = False) -> Gtk.Button:
+def pulsante(testo: str, azione, forte: bool = False, classe: str = "comando") -> Gtk.Button:
     risultato = Gtk.Button(label=testo)
-    risultato.get_style_context().add_class("comando")
+    risultato.get_style_context().add_class(classe)
     if forte:
         risultato.get_style_context().add_class("forte")
     risultato.connect("clicked", lambda _tasto: azione())
@@ -101,29 +163,139 @@ class Domanda(Gtk.Window):
         self.set_resizable(False)
         self.get_style_context().add_class("accesso")
 
-        no = pulsante(NO, self.close, forte=True)
-        si = pulsante(SI, self.entra)
-        pulsanti = Gtk.Box(spacing=32, halign=Gtk.Align.CENTER)
-        pulsanti.pack_start(si, False, False, 0)
-        pulsanti.pack_start(no, False, False, 0)
-
-        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, margin=56)
-        for elemento in (etichetta("🔑", "disegno"), etichetta(DOMANDA, "messaggio"),
-                         etichetta(SPIEGAZIONE, "spiegazione"), pulsanti):
-            colonna.pack_start(elemento, False, False, 0)
-        self.add(colonna)
+        # ogni pagina con la sua misura: la domanda resta piccola come prima
+        self.pagine = Gtk.Stack(transition_type=Gtk.StackTransitionType.NONE, hhomogeneous=False,
+                                vhomogeneous=False)
+        self.pagine.add_named(self._pagina_domanda(), "domanda")
+        self.pagine.add_named(self._pagina_recupero(), "recupero")
+        self.pagine.add_named(self._pagina_fatto(), "fatto")
+        self.add(self.pagine)
 
         self.connect("key-press-event", self._tasto)
         self.connect("destroy", Gtk.main_quit)
         self.show_all()
-        no.grab_focus()
+        self.mostra("domanda")
         self.present()
 
-    def _tasto(self, _finestra, evento) -> bool:
-        if evento.keyval == Gdk.KEY_Escape:
-            self.close()
-            return True
+    def _colonna(self, *elementi) -> Gtk.Box:
+        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, margin=56)
+        for elemento in elementi:
+            colonna.pack_start(elemento, False, False, 0)
+        return colonna
+
+    def _riga(self, *pulsanti_riga) -> Gtk.Box:
+        riga = Gtk.Box(spacing=32, halign=Gtk.Align.CENTER)
+        for elemento in pulsanti_riga:
+            riga.pack_start(elemento, False, False, 0)
+        return riga
+
+    def _pagina_domanda(self) -> Gtk.Widget:
+        self.no = pulsante(NO, self.close, forte=True)
+        dimenticata = pulsante(DIMENTICATA, lambda: self.mostra("recupero"), classe="piccolo")
+        dimenticata.set_halign(Gtk.Align.CENTER)
+        return self._colonna(etichetta("🔑", "disegno"), etichetta(DOMANDA, "messaggio"),
+                             etichetta(SPIEGAZIONE, "spiegazione"),
+                             self._riga(pulsante(SI, self.entra), self.no), dimenticata)
+
+    def _pagina_recupero(self) -> Gtk.Widget:
+        self.codice = Gtk.Entry(placeholder_text="ABCD-EFGH-JKMN", max_length=20)
+        self.password = Gtk.Entry(visibility=False)
+        self.ripetuta = Gtk.Entry(visibility=False)
+        self.esercizi = Gtk.CheckButton(label="Usa la stessa password anche per le impostazioni di Esercizi",
+                                        active=True, halign=Gtk.Align.CENTER)
+        self.codice.connect("activate", lambda _c: self.password.grab_focus())
+        self.password.connect("activate", lambda _c: self.ripetuta.grab_focus())
+        self.ripetuta.connect("activate", lambda _c: self.cambia())
+        campi = Gtk.Grid(row_spacing=14, column_spacing=20, halign=Gtk.Align.CENTER)
+        for riga, (nome, campo) in enumerate((("Codice di recupero", self.codice), ("Password nuova", self.password),
+                                               ("Scrivila di nuovo", self.ripetuta))):
+            testo = etichetta(nome, "campo-nome")
+            testo.set_halign(Gtk.Align.END)
+            campi.attach(testo, 0, riga, 1, 1)
+            campi.attach(campo, 1, riga, 1, 1)
+        self.messaggio = etichetta("", "errore", larghezza=50)
+        return self._colonna(
+            etichetta("Hai dimenticato la password?", "messaggio"),
+            etichetta("Scrivi il codice di recupero, quello che hai conservato quando hai installato Pixellino, "
+                      "e scegli una password nuova.", "spiegazione", larghezza=50),
+            campi, self.esercizi, self.messaggio,
+            self._riga(pulsante("Annulla", lambda: self.mostra("domanda")),
+                       pulsante("Cambia la password", self.cambia, forte=True)))
+
+    def _pagina_fatto(self) -> Gtk.Widget:
+        self.nuovo = etichetta("", "codice")
+        self.nuovo.set_halign(Gtk.Align.CENTER)
+        self.nota = etichetta("", "errore", larghezza=50)
+        self.nota.set_no_show_all(True)    # si vede solo se c'è qualcosa da dire
+        self.entra_ora = pulsante("Entra come genitore", self.entra, forte=True)
+        return self._colonna(
+            etichetta("Fatto! La password è cambiata.", "messaggio"),
+            etichetta("Il codice che hai usato non vale più. Ecco quello nuovo: scrivilo al posto del vecchio "
+                      "e conservalo con i documenti, lontano dai bambini.", "spiegazione", larghezza=50),
+            self.nuovo, self.nota,
+            self._riga(pulsante("Torna ai giochi", self.close), self.entra_ora))
+
+    def mostra(self, pagina: str) -> None:
+        self.pagine.set_visible_child_name(pagina)
+        if pagina == "domanda":
+            self.no.grab_focus()
+        elif pagina == "recupero":
+            for campo in (self.codice, self.password, self.ripetuta):
+                campo.set_text("")
+            self.messaggio.set_text("")
+            self.codice.grab_focus()
+        self.resize(1, 1)                  # la finestra si adatta alla pagina
+
+    def cambia(self) -> None:
+        codice, password = self.codice.get_text().strip(), self.password.get_text()
+        if not codice:
+            self.messaggio.set_text("Scrivi il codice di recupero.")
+            self.codice.grab_focus()
+            return
+        if not password:
+            self.messaggio.set_text("Scrivi la password nuova.")
+            self.password.grab_focus()
+            return
+        if password != self.ripetuta.get_text():
+            self.messaggio.set_text("Le due password sono diverse: scrivile di nuovo.")
+            self.password.set_text("")
+            self.ripetuta.set_text("")
+            self.password.grab_focus()
+            return
+        if "\n" in password or "\n" in codice:
+            self.messaggio.set_text("La password non può andare a capo.")
+            return
+        self.messaggio.set_text("Un momento...")
+        self.pagine.set_sensitive(False)
+        # prima si vede "Un momento...", poi si lavora (un secondo o due: la password, Esercizi)
+        GLib.timeout_add(50, self._cambia_davvero, codice, password, self.esercizi.get_active())
+
+    def _cambia_davvero(self, codice: str, password: str, esercizi: bool) -> bool:
+        esito, testo = reimposta(codice, password, esercizi, self.prova)
+        self.pagine.set_sensitive(True)
+        if esito != 0:
+            self.messaggio.set_text(errore_recupero(esito, testo))
+            self.codice.grab_focus()
+            return False
+        dati = valori(testo)
+        self.nuovo.set_text(dati.get("CODICE", "?"))
+        self.nota.set_text("La password di Esercizi però non è cambiata: resta quella di prima."
+                           if dati.get("ESERCIZI") else "")
+        self.nota.set_visible(bool(self.nota.get_text()))
+        self.pagine.set_visible_child_name("fatto")
+        self.entra_ora.grab_focus()
+        self.resize(1, 1)
         return False
+
+    def _tasto(self, _finestra, evento) -> bool:
+        if evento.keyval != Gdk.KEY_Escape:
+            return False
+        pagina = self.pagine.get_visible_child_name()
+        if pagina == "recupero":
+            self.mostra("domanda")
+        elif pagina == "domanda":
+            self.close()
+        return True                        # sul codice nuovo Esc non fa niente: non deve sparire per sbaglio
 
     def entra(self) -> None:
         self.hide()

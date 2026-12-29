@@ -175,10 +175,15 @@ destro:
 | ⭐ **Progressi dei giochi** | fin dove è arrivato il bambino in ogni gioco e nell'avventura (livelli, stelline, sfide), con il tasto **Cancella** per ricominciare un gioco da capo, per esempio dopo averlo provato tu |
 | 🔄 **Aggiorna il sistema** | controlla se c'è una versione nuova di Pixellino, mostra le novità e la installa dopo la tua conferma |
 | 💻 **Terminale** | per dare comandi, se serve |
+| 🔑 **Codice di recupero** | crea il codice che serve se dimentichi la password (lo mostra già la procedura guidata, alla fine dell'installazione) |
 | 🚪 **Esci** | torna alla schermata di accesso |
 
 In alto a destra, staccata dalle altre, c'è l'icona **❤️ Sostieni Pixellino**: il codice QR e l'indirizzo
 della pagina delle donazioni, da aprire con il telefono.
+
+**Se dimentichi la password:** mentre il bambino gioca premi **Ctrl+Alt+G**, poi **Ho dimenticato la
+password**: scrivi il codice di recupero e scegli una password nuova, anche per "Esercizi". Il codice usato
+non vale più e compare quello nuovo, da conservare al posto del vecchio.
 
 Gli aggiornamenti di sicurezza del sistema si installano da soli ogni giorno. Le impostazioni di **Esercizi**
 si aprono dal programma stesso con la password scelta nella procedura guidata.

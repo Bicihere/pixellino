@@ -1,0 +1,189 @@
+#!/usr/bin/python3 -I
+"""Il codice di recupero della password del genitore (richiesta del genitore, 29 dicembre). Come root.
+
+    codice-recupero crea        crea un codice nuovo (quello vecchio non vale più) e lo scrive
+    codice-recupero reimposta   legge da stdin tre righe: il codice, la password nuova, "esercizi" o
+                                "solo-genitore"; se il codice è giusto cambia la password del genitore (e,
+                                con "esercizi", quella delle impostazioni di Esercizi), poi crea un codice
+                                nuovo e lo scrive
+
+Il codice sono 12 caratteri in tre gruppi (K7QM-3XRA-PZ9D), senza quelli che si confondono (0/O, 1/I/L):
+circa 59 bit, impossibile da indovinare. Sul computer non resta il codice ma solo la sua impronta (scrypt),
+leggibile solo da root, in /etc/giochi/codice-recupero; /etc/giochi/codice-recupero.creato, leggibile da
+tutti, dice solo da quando c'è (la scrivania lo usa per ricordare di crearlo).
+
+Chi lo usa: la procedura guidata alla fine (lo mostra al genitore), la finestra "Codice di recupero" del
+genitore (crea) e la domanda di Ctrl+Alt+G nella sessione della bambina ("Ho dimenticato la password":
+reimposta), con pkexec; la regola polkit 50-codice-recupero permette alla bambina solo "reimposta".
+Dopo 3 codici sbagliati di fila si aspetta, sempre di più (30 secondi, poi 1 minuto, 2... fino a un'ora).
+
+Esito: 0 fatto (sull'uscita "CODICE=...", più "ESERCIZI=non cambiata" se quella di Esercizi non è riuscita),
+2 uso sbagliato o errore, 3 codice sbagliato, 4 troppi tentativi
+(sull'uscita "ATTESA=secondi"), 5 nessun codice creato.
+"""
+
+import grp
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+IMPRONTA = Path("/etc/giochi/codice-recupero")
+CREATO = Path("/etc/giochi/codice-recupero.creato")
+TENTATIVI = Path("/var/lib/giochi/codice-recupero-tentativi.json")
+PREPARA_ESERCIZI = Path("/opt/sistema-bambini/sistema/prepara-esercizi")
+
+ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+GRUPPI, LUNGHI = 3, 4
+LIBERI = 3                 # codici sbagliati di fila senza attesa
+ATTESA_MINIMA, ATTESA_MASSIMA = 30, 3600
+SCRYPT = dict(n=2 ** 14, r=8, p=1, dklen=32)
+
+FATTO, ERRORE, SBAGLIATO, ASPETTA, NESSUNO = 0, 2, 3, 4, 5
+
+
+def genera() -> str:
+    return "-".join("".join(secrets.choice(ALFABETO) for _ in range(LUNGHI)) for _ in range(GRUPPI))
+
+
+def normalizza(testo: str) -> str:
+    """Come lo si scrive non conta: minuscole, spazi e trattini vanno bene."""
+    return "".join(c for c in testo.upper() if c.isalnum())
+
+
+def impronta(codice: str, sale: bytes) -> bytes:
+    return hashlib.scrypt(normalizza(codice).encode(), salt=sale, **SCRYPT)
+
+
+def scrivi_sicuro(file: Path, testo: str, permessi: int) -> None:
+    """Scrive un file nuovo accanto e lo sostituisce in un colpo solo, con i permessi già giusti."""
+    file.parent.mkdir(parents=True, exist_ok=True)
+    nuovo = file.with_name(file.name + ".nuovo")
+    nuovo.unlink(missing_ok=True)
+    descrittore = os.open(nuovo, os.O_WRONLY | os.O_CREAT | os.O_EXCL, permessi)
+    with os.fdopen(descrittore, "w") as f:
+        f.write(testo)
+    os.replace(nuovo, file)
+
+
+def crea() -> str:
+    codice = genera()
+    sale = secrets.token_bytes(16)
+    scrivi_sicuro(IMPRONTA, json.dumps({"sale": sale.hex(), "impronta": impronta(codice, sale).hex()}) + "\n",
+                  0o600)
+    scrivi_sicuro(CREATO, time.strftime("%Y-%m-%d") + "\n", 0o644)
+    azzera_tentativi()
+    return codice
+
+
+def giusto(codice: str) -> bool | None:
+    """True o False; None se un codice non è mai stato creato."""
+    try:
+        dati = json.loads(IMPRONTA.read_text())
+        sale, attesa = bytes.fromhex(dati["sale"]), bytes.fromhex(dati["impronta"])
+    except (OSError, ValueError, KeyError):
+        return None
+    return hmac.compare_digest(impronta(codice, sale), attesa)
+
+
+# --- i tentativi sbagliati ----------------------------------------------------------------------------
+def leggi_tentativi() -> dict:
+    try:
+        dati = json.loads(TENTATIVI.read_text())
+        return {"sbagliati": int(dati["sbagliati"]), "ultimo": float(dati["ultimo"])}
+    except (OSError, ValueError, KeyError):
+        return {"sbagliati": 0, "ultimo": 0.0}
+
+
+def azzera_tentativi() -> None:
+    TENTATIVI.unlink(missing_ok=True)
+
+
+def attesa(adesso: float | None = None) -> int:
+    """I secondi da aspettare prima del prossimo tentativo (0: si può provare)."""
+    t = leggi_tentativi()
+    if t["sbagliati"] < LIBERI:
+        return 0
+    durata = min(ATTESA_MASSIMA, ATTESA_MINIMA * 2 ** (t["sbagliati"] - LIBERI))
+    mancano = t["ultimo"] + durata - (time.time() if adesso is None else adesso)
+    return max(0, int(mancano + 0.999))
+
+
+def segna_sbagliato() -> None:
+    t = leggi_tentativi()
+    scrivi_sicuro(TENTATIVI, json.dumps({"sbagliati": t["sbagliati"] + 1, "ultimo": time.time()}) + "\n", 0o600)
+
+
+# --- cambiare le password -----------------------------------------------------------------------------
+def genitore() -> str:
+    """Il primo amministratore del computer (di solito "genitore"), come nella procedura guidata."""
+    try:
+        membri = grp.getgrnam("sudo").gr_mem
+    except KeyError:
+        membri = []
+    return membri[0] if membri else "genitore"
+
+
+def cambia_password_genitore(utente: str, password: str) -> None:
+    subprocess.run(["chpasswd"], input=f"{utente}:{password}\n", text=True, check=True, capture_output=True)
+
+
+def cambia_password_esercizi(utente: str, password: str) -> None:
+    subprocess.run(["runuser", "-u", "bambina", "--", "python3", "-I", str(PREPARA_ESERCIZI), utente],
+                   input=password, text=True, check=True, capture_output=True)
+
+
+def reimposta(righe: list[str]) -> tuple[int, str]:
+    if len(righe) < 3 or righe[2] not in ("esercizi", "solo-genitore"):
+        return ERRORE, "servono tre righe: codice, password nuova, esercizi o solo-genitore"
+    codice, password, esercizi = righe[0], righe[1], righe[2] == "esercizi"
+    if not password:
+        return ERRORE, "la password nuova è vuota"
+    secondi = attesa()
+    if secondi:
+        return ASPETTA, f"ATTESA={secondi}"
+    esito = giusto(codice)
+    if esito is None:
+        return NESSUNO, "nessun codice di recupero creato"
+    if not esito:
+        segna_sbagliato()
+        return SBAGLIATO, "codice sbagliato"
+    utente = genitore()
+    cambia_password_genitore(utente, password)
+    nota = ""
+    if esercizi:
+        try:
+            cambia_password_esercizi(utente, password)
+        except (OSError, subprocess.CalledProcessError):
+            nota = "\nESERCIZI=non cambiata"   # la password del genitore sì: il codice va rinnovato lo stesso
+    return FATTO, f"CODICE={crea()}{nota}"     # quello usato non vale più: potrebbe averlo visto qualcuno
+
+
+def main(argomenti: list[str]) -> int:
+    if os.geteuid() != 0:
+        print("codice-recupero: serve root", file=sys.stderr)
+        return ERRORE
+    comando = argomenti[1] if len(argomenti) == 2 else ""
+    try:
+        if comando == "crea":
+            print(f"CODICE={crea()}")
+            return FATTO
+        if comando == "reimposta":
+            esito, testo = reimposta(sys.stdin.read().split("\n"))
+            print(testo, file=sys.stdout if esito in (FATTO, ASPETTA) else sys.stderr)
+            return esito
+    except (OSError, subprocess.CalledProcessError) as errore:
+        dettaglio = getattr(errore, "stderr", "") or ""
+        print(f"codice-recupero: {errore} {dettaglio}".strip(), file=sys.stderr)
+        return ERRORE
+    print(__doc__.split("\n\n")[1], file=sys.stderr)
+    return ERRORE
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,157 @@
+#!/usr/bin/python3 -I
+"""Finestra "Codice di recupero" del genitore (scrivania e menu del tasto destro).
+
+Il codice di recupero serve se un giorno il genitore dimentica la sua password: con Ctrl+Alt+G, "Ho dimenticato
+la password", ne sceglie una nuova (accesso-genitore). Lo crea la procedura guidata alla fine
+dell'installazione; qui se ne crea uno nuovo (per esempio se il foglio si è perso, o sui computer installati
+prima che ci fosse): quello di prima non vale più. Lo fa /usr/local/sbin/codice-recupero con pkexec (regola
+polkit 50-codice-recupero, senza password per gli amministratori davanti allo schermo).
+
+    codice-recupero-genitore           la finestra vera
+    codice-recupero-genitore --prova   non crea niente: mostra un codice finto
+"""
+
+import subprocess
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+CREATO = Path("/etc/giochi/codice-recupero.creato")
+CREA = ["pkexec", "/usr/local/sbin/codice-recupero", "crea"]
+CODICE_DI_PROVA = "K7QM-3XRA-PZ9D"
+
+STILE = b"""
+.titolo { font-size: 24px; font-weight: bold; color: #2b2d42; }
+.testo { font-size: 15px; color: #2b2d42; }
+.stato { font-size: 16px; font-weight: bold; color: #2b2d42; }
+.manca { color: #c0392b; }
+.codice { font-size: 40px; font-weight: 800; font-family: monospace; letter-spacing: 3px; color: #2b2d42;
+          background: #ffffff; border: 3px dashed #2b2d42; border-radius: 16px; padding: 14px 28px; }
+.errore { font-size: 15px; font-weight: bold; color: #c0392b; }
+"""
+
+
+def etichetta(testo: str, classe: str) -> Gtk.Label:
+    e = Gtk.Label(label=testo, wrap=True, max_width_chars=56, justify=Gtk.Justification.CENTER)
+    e.get_style_context().add_class(classe)
+    return e
+
+
+def quando_creato() -> str:
+    """La data del codice di adesso ("29/12/2026"), o "" se non c'è."""
+    try:
+        anno, mese, giorno = CREATO.read_text().strip().split("-")
+        return f"{giorno}/{mese}/{anno}"
+    except (OSError, ValueError):
+        return ""
+
+
+def crea(prova: bool) -> tuple[str, str]:
+    """(codice, errore): uno dei due è vuoto."""
+    if prova:
+        return CODICE_DI_PROVA, ""
+    try:
+        uscita = subprocess.run(CREA, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as errore:
+        return "", str(errore)
+    for riga in uscita.stdout.splitlines():
+        if uscita.returncode == 0 and riga.startswith("CODICE="):
+            return riga.removeprefix("CODICE="), ""
+    return "", uscita.stderr.strip() or f"errore {uscita.returncode}"
+
+
+class Recupero(Gtk.Window):
+    def __init__(self, prova: bool) -> None:
+        super().__init__(title="Codice di recupero")
+        self.prova = prova
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.connect("destroy", Gtk.main_quit)
+        self.connect("key-press-event", self._tasto)
+
+        self.colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=24)
+        self.colonna.set_size_request(520, -1)
+        self.colonna.pack_start(etichetta("🔑 Codice di recupero", "titolo"), False, False, 0)
+        data = quando_creato()
+        self.stato = etichetta(f"Hai creato il codice il {data}." if data
+                               else "Non hai ancora creato un codice di recupero.", "stato")
+        if not data:
+            self.stato.get_style_context().add_class("manca")
+        self.colonna.pack_start(self.stato, False, False, 0)
+        self.codice = Gtk.Label(halign=Gtk.Align.CENTER)       # su una riga sola, sotto "Ecco il tuo codice"
+        self.codice.get_style_context().add_class("codice")
+        self.codice.set_no_show_all(True)
+        self.colonna.pack_start(self.codice, False, False, 4)
+        self.colonna.pack_start(etichetta(
+            "Se un giorno dimentichi la password, con il codice di recupero ne scegli una nuova: mentre la "
+            "bambina gioca premi Ctrl+Alt+G e poi «Ho dimenticato la password».", "testo"), False, False, 0)
+        self.spiega = etichetta("Se ne crei uno nuovo, quello di prima non funzionerà più." if data else
+                                "Crealo adesso: ci vuole un attimo.", "testo")
+        self.colonna.pack_start(self.spiega, False, False, 0)
+        self.errore = etichetta("", "errore")
+        self.errore.set_no_show_all(True)
+        self.colonna.pack_start(self.errore, False, False, 0)
+
+        self.pulsanti = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER)
+        self.nuovo = Gtk.Button(label="Crea un codice nuovo" if data else "Crea il codice")
+        self.nuovo.connect("clicked", lambda _p: self._crea(bool(data)))
+        self.chiudi = Gtk.Button(label="Chiudi")
+        self.chiudi.connect("clicked", lambda _p: self.destroy())
+        for p in (self.nuovo, self.chiudi):
+            p.set_size_request(180, -1)
+            self.pulsanti.pack_start(p, False, False, 0)
+        self.colonna.pack_start(self.pulsanti, False, False, 6)
+        self.add(self.colonna)
+
+    def _crea(self, ce_gia: bool) -> None:
+        if ce_gia and not self._conferma("Vuoi creare un codice nuovo? Quello di prima non funzionerà più."):
+            return
+        codice, errore = crea(self.prova)
+        if not codice:
+            self.errore.set_text(f"Non sono riuscito a creare il codice: {errore}")
+            self.errore.show()
+            return
+        self.errore.hide()
+        self.codice.set_text(codice)
+        self.codice.show()
+        self.stato.set_text("Ecco il tuo codice di recupero:")
+        self.stato.get_style_context().remove_class("manca")
+        self.spiega.set_text("Scrivilo su un foglio o fotografalo, e conservalo con i documenti, lontano dai "
+                             "bambini. Non lo vedrai più: se lo perdi, potrai crearne uno nuovo da qui.")
+        self.nuovo.hide()
+        self.chiudi.set_label("L'ho scritto, chiudi")
+        self.chiudi.grab_focus()
+
+    def _conferma(self, domanda: str) -> bool:
+        finestra = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                     buttons=Gtk.ButtonsType.NONE, text=domanda)
+        finestra.add_buttons("No", Gtk.ResponseType.NO, "Sì, creane uno nuovo", Gtk.ResponseType.YES)
+        finestra.set_default_response(Gtk.ResponseType.NO)
+        risposta = finestra.run()
+        finestra.destroy()
+        return risposta == Gtk.ResponseType.YES
+
+    def _tasto(self, _finestra, evento) -> bool:
+        if evento.keyval == Gdk.KEY_Escape and not self.codice.get_visible():   # il codice non sparisce per sbaglio
+            self.destroy()
+            return True
+        return False
+
+
+def main(argomenti: list[str]) -> int:
+    stile = Gtk.CssProvider()
+    stile.load_from_data(STILE)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), stile,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    Recupero(prova="--prova" in argomenti).show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

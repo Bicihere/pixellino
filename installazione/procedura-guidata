@@ -187,6 +187,18 @@ applica_scelte() {
 }
 applica_scelte >>"$REGISTRO" 2>&1 || fallito "non sono riuscito ad applicare le tue scelte."
 
+# Il codice di recupero della password del genitore (sistema/codice-recupero): si vede solo adesso, da
+# scrivere su un foglio. Se la creazione non riesce, si va avanti: lo si crea poi dalla scrivania.
+CODICE=$(/usr/local/sbin/codice-recupero crea 2>>"$REGISTRO" | sed -n 's/^CODICE=//p')
+if [ -n "$CODICE" ]; then
+	while :; do
+		avvisa "Il tuo codice di recupero:\n\n                    $CODICE\n\nServe se un giorno dimentichi la password del genitore: mentre la bambina gioca premi Ctrl+Alt+G, poi \"Ho dimenticato la password\", scrivi il codice e scegli una password nuova.\n\nScrivilo su un foglio o fotografalo, e conservalo con i documenti, lontano dai bambini. Se lo perdi, potrai crearne uno nuovo dalla tua scrivania (\"Codice di recupero\")."
+		chiedi --yes-button "Sì, l'ho scritto" --no-button "Mostralo di nuovo" --yesno "Hai scritto il codice di recupero?\n\n                    $CODICE" 0 0 && break
+	done
+else
+	avvisa "Non sono riuscito a creare il codice di recupero della password. Crealo dalla tua scrivania, alla voce \"Codice di recupero\": serve se un giorno dimentichi la password."
+fi
+
 DOPO="Quando la sessione della bambina si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi i tuoi comandi nel menu del tasto destro sul desktop. Mentre la bambina gioca, per entrare premi Ctrl+Alt+G."
 MENU=nessuno
 NOMI=""

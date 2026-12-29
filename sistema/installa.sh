@@ -271,6 +271,12 @@ install -D -m 644 genitore-aggiornamenti.rules /etc/polkit-1/rules.d/50-genitore
 install -D -m 755 aggiorna-sistema /usr/local/sbin/aggiorna-sistema
 install -D -m 755 aggiornamenti /usr/local/bin/aggiornamenti
 install -D -m 644 genitore-progressi.rules /etc/polkit-1/rules.d/50-genitore-progressi.rules
+# Il codice di recupero della password del genitore: lo crea la procedura guidata (o la finestra "Codice di
+# recupero"), lo usa "Ho dimenticato la password" nella domanda di Ctrl+Alt+G. La regola polkit permette
+# agli amministratori di crearlo e alla bambina solo di provare a usarlo.
+install -D -m 755 codice-recupero /usr/local/sbin/codice-recupero
+install -D -m 755 codice-recupero-genitore /usr/local/bin/codice-recupero-genitore
+install -D -m 644 codice-recupero.rules /etc/polkit-1/rules.d/50-codice-recupero.rules
 install -D -m 755 progressi-giochi /usr/local/sbin/progressi-giochi
 install -D -m 755 progressi-bambina /usr/local/bin/progressi-bambina
 install -D -m 755 tempo-bambina /usr/local/bin/tempo-bambina

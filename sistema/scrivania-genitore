@@ -25,6 +25,7 @@ from gi.repository import Gdk, GdkPixbuf, GLib, Gtk  # noqa: E402
 
 SFONDO = Path("/usr/share/pixellino/sfondo.png")
 VERSIONE = Path("/etc/giochi/versione")
+CODICE_CREATO = Path("/etc/giochi/codice-recupero.creato")   # c'è un codice di recupero (codice-recupero)
 
 # (simbolo, nome, a cosa serve, comando, domanda prima di farlo)
 VOCI = [
@@ -35,6 +36,8 @@ VOCI = [
      ["progressi-bambina"], None),
     ("🔄", "Aggiorna il sistema", "Installa la nuova versione di Pixellino, se c'è", ["aggiornamenti"], None),
     ("💻", "Terminale", "Per dare comandi, per esempio se un aggiornamento non riesce", ["lxterminal"], None),
+    ("🔑", "Codice di recupero", "Per cambiare la password se la dimentichi" if CODICE_CREATO.exists()
+     else "Da creare: serve se dimentichi la password", ["codice-recupero-genitore"], None),
     ("🚪", "Esci", "Torna alla schermata di accesso", ["openbox", "--exit"], "Uscire dalla sessione del genitore?"),
 ]
 SOSTIENI = ("❤️", "Sostieni Pixellino", "Pixellino è gratuito: se vuoi, fai una donazione",

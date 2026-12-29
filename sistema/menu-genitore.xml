@@ -35,6 +35,11 @@
   <item label="Terminale">
     <action name="Execute"><execute>lxterminal</execute></action>
   </item>
+  <!-- Il codice di recupero della password del genitore: crearne uno nuovo (finestra
+       "codice-recupero-genitore", da sistema/). -->
+  <item label="Codice di recupero">
+    <action name="Execute"><execute>codice-recupero-genitore</execute></action>
+  </item>
   <separator />
   <!-- La pagina delle donazioni (Ko-fi): il codice QR da inquadrare con il telefono (finestra
        "sostieni-pixellino", da sistema/). Staccata dalle voci di gestione, come sulla scrivania. -->
