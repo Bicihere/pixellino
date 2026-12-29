@@ -10,15 +10,15 @@
 <menu id="root-menu" label="Menu">
   <!-- tempo-bambina: il pannello semplice del tempo (oggi e regole di ogni giorno), con il pannello completo di
        timekpr nelle "Impostazioni avanzate". Senza password: gli amministratori sono nel gruppo timekpr. -->
-  <item label="Tempo della bambina">
+  <item label="Tempo di gioco">
     <action name="Execute"><execute>tempo-bambina</execute></action>
   </item>
   <!-- Riavvia lightdm: questa sessione si chiude e parte quella della bambina.
        Serve dopo aver aggiunto tempo quando il suo era finito. Permesso dalla regola polkit
        /etc/polkit-1/rules.d/50-genitore-torna-ai-giochi.rules. -->
-  <item label="Torna ai giochi della bambina">
+  <item label="Torna ai giochi">
     <action name="Execute">
-      <prompt>Chiudere questa sessione e far ripartire i giochi della bambina?</prompt>
+      <prompt>Chiudere questa sessione e far ripartire i giochi?</prompt>
       <execute>systemctl restart lightdm</execute>
     </action>
   </item>

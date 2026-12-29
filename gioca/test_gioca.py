@@ -9,15 +9,20 @@ quando installa Pixellino e resta solo sul suo computer.
 import json
 import math
 import os
+import pwd
 import random
 import sys
 import tempfile
+import re
 import time
+import tomllib
 import unittest
+import unittest.mock
 from pathlib import Path
 
 os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+os.environ["PIXELLINO_GENERE"] = "bambina"   # i test sono scritti per le frasi al femminile
 import pygame  # noqa: E402
 
 import acchiappa  # noqa: E402
@@ -84,6 +89,41 @@ class Frasi(unittest.TestCase):
         self.assertEqual(frasi.testo("premi-lettera", lettera="bi"), "Premi la lettera bi!")
         self.assertEqual(frasi.testo("brava"), "Bravissima!")
         self.assertEqual(frasi.testo("frase-che-non-esiste"), "")
+
+    def test_per_un_bambino_le_frasi_al_maschile(self):
+        frasi = comune.Frasi(nome="Luca", maschile=True)
+        self.assertEqual(frasi.testo("brava"), "Bravissimo!")
+        self.assertEqual(frasi.testo("bentornata"), "Bentornato Luca! Vuoi fare un altro gioco?")
+        self.assertEqual(frasi.testo("premi-lettera", lettera="bi"), "Premi la lettera bi!")  # uguale per tutti
+
+    def test_il_genere_dal_file_o_dalla_variabile(self):
+        with tempfile.TemporaryDirectory() as cartella:
+            file = Path(cartella) / f"genere-{pwd.getpwuid(os.getuid()).pw_name}"      # quello di questo account
+            (Path(cartella) / "genere-un-altro-account").write_text("bambino\n", encoding="utf-8")
+            with unittest.mock.patch.object(comune, "CARTELLA_GENERE", Path(cartella)), \
+                    unittest.mock.patch.dict(os.environ, clear=False) as ambiente:
+                ambiente.pop("PIXELLINO_GENERE", None)
+                self.assertFalse(comune.gioca_un_bambino())          # senza il file: bambina
+                file.write_text("bambino\n", encoding="utf-8")
+                self.assertTrue(comune.gioca_un_bambino())
+                file.write_text("bambina\n", encoding="utf-8")
+                self.assertFalse(comune.gioca_un_bambino())
+                ambiente["PIXELLINO_GENERE"] = "bambino"
+                self.assertTrue(comune.gioca_un_bambino())
+
+    def test_ogni_frase_al_femminile_ha_il_maschile(self):
+        """Le parole al femminile rivolte a chi gioca: ogni frase che ne ha una deve avere il testo maschile,
+        diverso, senza più parole al femminile."""
+        femminile = re.compile(r"\b(brava|bravissima|bentornata|benvenuta|attenta|fermata|pronta|arrivata|"
+                               r"riuscita|stata|stanca|sicura|contenta|campionessa)\b", re.IGNORECASE)
+        with comune.FILE_FRASI.open("rb") as file:
+            frasi = tomllib.load(file)["frase"]
+        for frase in frasi:
+            if femminile.search(frase["testo"]):
+                self.assertIn("maschile", frase, frase["id"])
+            if "maschile" in frase:
+                self.assertNotEqual(frase["maschile"], frase["testo"], frase["id"])
+                self.assertIsNone(femminile.search(frase["maschile"]), frase["id"])
 
     def test_immagini_dei_giochi(self):
         risorse = comune.Risorse()
@@ -2637,6 +2677,15 @@ class Guardiano(unittest.TestCase):
     def scrivi(self, g, testo):
         for carattere in testo:
             g.gestisci(tasto(0, carattere))
+
+    def test_bentornato_per_un_bambino(self):
+        """Il fumetto e la frase di quando si torna da Sbuffo, con una torre già accesa."""
+        progressi_vuoti().torre_accesa(1)
+        for maschile, parola in ((False, "Bentornata!"), (True, "Bentornato!")):
+            g = guardiano.Guardiano(comune.Risorse(), self.voce, comune.Frasi(nome="Luca", maschile=maschile),
+                                    self.mondo, 1, caso=random.Random(3))
+            self.assertTrue(g.fumetto.startswith(parola), g.fumetto)
+            self.assertTrue(self.voce.dette[-1].startswith(parola), self.voce.dette[-1])
 
     def test_il_pulsante_ricomincia_solo_a_mondo_completato(self):
         p = progressi_vuoti()

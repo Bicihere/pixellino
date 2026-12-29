@@ -30,7 +30,7 @@
          stessa console (la 7). Prima si usava "dm-tool switch-to-greeter", che lascia aperta la sessione e
          mette la schermata di accesso sulla console 8: timekpr si annotava la 8 e, a tempo finito, portava lo
          schermo lì, quando la schermata di accesso era sulla 7 (PC fisso, 24 dicembre: schermo nero).
-         Per tornare ai giochi il genitore usa "Torna ai giochi della bambina", come prima.
+         Per tornare ai giochi il genitore usa "Torna ai giochi", come prima.
          La domanda la fa accesso-genitore, grande come la schermata dei giochi: il "prompt" di openbox era
          una finestrella minuscola, difficile da cliccare (visto nelle riprese del video, 27 dicembre). -->
     <keybind key="C-A-g">

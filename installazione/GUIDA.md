@@ -1,6 +1,6 @@
 # Guida: installare Pixellino accanto al sistema di sempre
 
-Pixellino è il computer dei giochi della bambina. Si installa sullo stesso disco del sistema che c'è già
+Pixellino è il computer dei giochi dei bambini. Si installa sullo stesso disco del sistema che c'è già
 (Linux Mint, Ubuntu, Windows, Fedora...), in uno spazio libero: l'altro sistema resta com'è e parte come
 sempre; Pixellino si sceglie all'accensione. Non si può installare accanto a Debian o a un sistema derivato
 che si avvia dalla stessa cartella (per esempio LMDE o MX Linux): l'installazione se ne accorge e si ferma
@@ -23,7 +23,7 @@ Servono:
 
 Servono **20 GB liberi** sul disco dell'altro sistema (bastano anche 15; sotto i 10 l'installazione si
 ferma). Pixellino appena installato ne occupa circa 4: il resto è margine per gli aggiornamenti, i giochi
-nuovi e i disegni della bambina. Lo spazio si ottiene riducendo la partizione dell'altro sistema.
+nuovi e i disegni. Lo spazio si ottiene riducendo la partizione dell'altro sistema.
 
 Prima, fai una copia dei documenti importanti: ridurre una partizione è sicuro, ma non a rischio zero.
 Non creare nessuna partizione nello spazio liberato: ci pensa l'installazione.
@@ -87,8 +87,9 @@ Al riavvio parte da sola la procedura guidata, con finestre azzurre. Si usano le
 Invio.
 
 1. Benvenuto: premi Invio **una volta** e aspetta il controllo della connessione a internet.
-2. Rispondi alle domande: nome della bambina, minuti di gioco al giorno (feriali e fine settimana), da che
-   ora a che ora può giocare, password per le impostazioni di "Esercizi" (serve a te, non alla bambina).
+2. Rispondi alle domande: chi giocherà (un bambino o una bambina: Pixellino userà le parole giuste) e il suo
+   nome, minuti di gioco al giorno (feriali e fine settimana), da che ora a che ora può giocare, password per
+   le impostazioni di "Esercizi" (serve a te, non a chi gioca).
 3. Nel riepilogo scegli **Installa**. Servono circa mezz'ora e internet: non spegnere il computer.
 4. Alla fine compare "Fatto!" e il computer si riavvia.
 
@@ -117,20 +118,20 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
 
 ## Uso di tutti i giorni
 
-- **Accensione:** nel menu scegli **Pixellino** (con BitLocker: dal menu di avvio del PC). Si apre da sola la schermata dei giochi della bambina,
-  senza password, con Pixellino che la saluta.
+- **Accensione:** nel menu scegli **Pixellino** (con BitLocker: dal menu di avvio del PC). Si apre da sola la schermata dei giochi,
+  senza password, con Pixellino che saluta.
 - **Il tempo:** in alto c'è quanto tempo resta; mentre gioca, in alto a destra sopra il gioco, un piccolo
   orologio con lo spicchio colorato mostra il tempo che resta (verde, poi arancione negli ultimi 10 minuti
   e rosso negli ultimi 5). Negli ultimi minuti Pixellino è stanco; quando il tempo
   finisce, o fuori dall'orario permesso, il gioco aperto si chiude e resta la buonanotte (Pixellino che
   dorme) con il tasto **Spegni il computer**.
-- **Entrare mentre la bambina gioca:** premi **Ctrl+Alt+G**. Compare la domanda "Vuoi entrare come
-  genitore?" con "No, continua a giocare" già selezionato: scegli **Sì, entra**. I giochi aperti si chiudono e il tempo della bambina
-  si ferma; con "Torna ai giochi della bambina" ricominciano da capo.
+- **Entrare durante i giochi:** premi **Ctrl+Alt+G**. Compare la domanda "Vuoi entrare come
+  genitore?" con "No, continua a giocare" già selezionato: scegli **Sì, entra**. I giochi aperti si chiudono e il tempo di gioco
+  si ferma; con "Torna ai giochi" ricominciano da capo.
 - **Il genitore:** nella schermata di accesso scrivi il nome **genitore** e la tua password. Sulla **scrivania**
   ci sono le icone delle tue funzioni (un clic per aprirle); le stesse voci sono anche nel menu del **tasto
   destro**:
-  - **Tempo della bambina:** a sinistra **Oggi**: quanto può ancora giocare, i pulsanti per aggiungere o
+  - **Tempo di gioco:** a sinistra **Oggi**: quanto può ancora giocare, i pulsanti per aggiungere o
     togliere minuti, "Porta il tempo rimasto a…", "Oggi può giocare fino alle…", **Senza limiti per oggi**,
     **Basta per oggi** e **Torna alle regole normali per oggi**. Quello che cambi qui vale solo per oggi:
     domani tornano le regole. Il tempo aggiunto si usa solo dentro l'orario: se l'orario lo taglia (per
@@ -138,8 +139,8 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
     allungare l'orario di oggi. A destra le **Regole di tutti i giorni**: minuti, dalle e alle per ogni giorno,
     anche a mezze ore, da confermare con **Salva le regole**. **Impostazioni avanzate** apre il pannello
     completo di timekpr, per i casi rari;
-  - **Torna ai giochi della bambina:** chiude la tua sessione e fa ripartire i giochi da capo;
-  - **Progressi dei giochi:** fin dove è arrivata la bambina in ogni gioco di "Gioca con Pixellino"
+  - **Torna ai giochi:** chiude la tua sessione e fa ripartire i giochi da capo;
+  - **Progressi dei giochi:** a che punto è chi gioca in ogni gioco di "Gioca con Pixellino"
     (livello, stelline, sfida), con il tasto **Cancella** per far ripartire un gioco dal livello 1 (per
     esempio dopo averlo provato voi);
   - **Aggiorna il sistema:** scarica e installa la nuova versione di Pixellino, se c'è (mostra prima le
@@ -154,7 +155,7 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
   l'indirizzo della pagina (ko-fi.com/pixellino).
 - **Il codice di recupero:** alla fine della procedura guidata Pixellino mostra un codice come
   `K7QM-3XRA-PZ9D`. Scrivilo su un foglio o fotografalo, e conservalo con i documenti, lontano dai bambini.
-  Se un giorno **dimentichi la password**: mentre la bambina gioca premi **Ctrl+Alt+G**, poi **Ho dimenticato
+  Se un giorno **dimentichi la password**: dalla schermata dei giochi premi **Ctrl+Alt+G**, poi **Ho dimenticato
   la password**, scrivi il codice e la password nuova (con la casella spuntata vale anche per "Esercizi").
   Il codice usato non vale più: compare quello nuovo, da conservare al posto del vecchio. Dopo tre codici
   sbagliati bisogna aspettare un po' prima di riprovare.
@@ -177,8 +178,9 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
 | Dopo l'installazione riparte l'installatore | La chiavetta è ancora inserita: spegni, togli la chiavetta, riaccendi |
 | La procedura guidata dice che non c'è internet | Controlla il cavo di rete e scegli "Riprova" |
 | La procedura guidata si ferma con un errore | Riaccendi il computer: la procedura riparte da capo |
-| Ho dimenticato la password del genitore | Mentre la bambina gioca premi **Ctrl+Alt+G** → **Ho dimenticato la password** e usa il codice di recupero (vedi "Uso di tutti i giorni"). Se sei già nella schermata di accesso: in alto a destra il simbolo di spegnimento → **Riavvia**, e ripartono i giochi |
+| Ho dimenticato la password del genitore | Dalla schermata dei giochi premi **Ctrl+Alt+G** → **Ho dimenticato la password** e usa il codice di recupero (vedi "Uso di tutti i giorni"). Se sei già nella schermata di accesso: in alto a destra il simbolo di spegnimento → **Riavvia**, e ripartono i giochi |
 | Ho dimenticato la password e ho perso anche il codice di recupero | Serve un altro sistema Linux: quello che c'è accanto a Pixellino (Mint, Ubuntu...) o una chiavetta "live" di Linux Mint (scegli "Prova Linux Mint"). Apri il Terminale e scrivi `lsblk -f`: la partizione di Pixellino è quella `ext4` di circa 20 GB creata con l'installazione (per esempio `/dev/sda5`). Poi `sudo mount /dev/sda5 /mnt`, `sudo chroot /mnt passwd genitore` (scrivi due volte la password nuova), `sudo umount /mnt` e riavvia. Da Pixellino crea poi un codice di recupero nuovo |
+| Voglio cambiare il nome o scegliere bambino/bambina | Entra come genitore, apri il Terminale e scrivi `sudo usermod -c "Luca" bambina` (al posto di Luca il nome nuovo) oppure `echo bambino \| sudo tee /etc/giochi/genere-bambina` (o `bambina`). Poi **Torna ai giochi**: Pixellino usa subito il nome e le parole nuove |
 | L'audio non si sente, anche con le casse accese e collegate al jack verde dietro | Alcune schede audio non si accorgono di cosa è collegato e mandano l'audio all'uscita digitale. Entra come genitore, apri il Terminale e scrivi `sudo sh /opt/sistema-bambini/sistema/audio-senza-rilevamento-jack`, poi riavvia. Per tornare come prima: lo stesso comando con `--togli` alla fine |
 
 

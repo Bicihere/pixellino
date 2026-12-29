@@ -1,5 +1,5 @@
 // Gli amministratori (gruppo sudo), seduti davanti allo schermo, possono riavviare lightdm
-// senza password: è la voce "Torna ai giochi della bambina" del loro menu di Openbox.
+// senza password: è la voce "Torna ai giochi" del loro menu di Openbox.
 // Nelle loro sessioni non c'è un programma che chieda la password (agente polkit).
 // Vale solo per "restart" di lightdm.service e solo dalla sessione attiva sul computer (non via SSH).
 polkit.addRule(function(action, subject) {

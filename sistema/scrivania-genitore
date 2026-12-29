@@ -29,10 +29,10 @@ CODICE_CREATO = Path("/etc/giochi/codice-recupero.creato")   # c'è un codice di
 
 # (simbolo, nome, a cosa serve, comando, domanda prima di farlo)
 VOCI = [
-    ("⏰", "Tempo della bambina", "Minuti e orari, di oggi e di ogni giorno", ["tempo-bambina"], None),
-    ("🎮", "Torna ai giochi", "Chiude questa sessione e riparte la schermata della bambina",
-     ["systemctl", "restart", "lightdm"], "Chiudere questa sessione e far ripartire i giochi della bambina?"),
-    ("⭐", "Progressi dei giochi", "Livelli e stelline della bambina in «Gioca con Pixellino»",
+    ("⏰", "Tempo di gioco", "Minuti e orari, di oggi e di ogni giorno", ["tempo-bambina"], None),
+    ("🎮", "Torna ai giochi", "Chiude questa sessione e riparte la schermata dei giochi",
+     ["systemctl", "restart", "lightdm"], "Chiudere questa sessione e far ripartire i giochi?"),
+    ("⭐", "Progressi dei giochi", "Livelli e stelline in «Gioca con Pixellino»",
      ["progressi-bambina"], None),
     ("🔄", "Aggiorna il sistema", "Installa la nuova versione di Pixellino, se c'è", ["aggiornamenti"], None),
     ("💻", "Terminale", "Per dare comandi, per esempio se un aggiornamento non riesce", ["lxterminal"], None),

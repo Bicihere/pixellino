@@ -182,11 +182,40 @@ def espressione_pixellino(secondi: int | None, finito: bool) -> str:
     return "normale"
 
 
-def leggi_frasi(percorso: Path = FILE_FRASI) -> dict[str, str]:
-    """Le frasi di Pixellino per id. Senza il file, nessuna frase (Pixellino dice solo i nomi e il tempo)."""
+CARTELLA_GENERE = Path("/etc/giochi")
+"""Il genere di ogni account dei giochi sta in CARTELLA_GENERE/genere-ACCOUNT ("bambino" o "bambina"; lo scrive
+la procedura guidata): un file per account, pronto per più bambini sullo stesso computer. Senza il file,
+bambina: è il caso dei computer installati prima della versione-40."""
+
+
+def file_genere() -> Path:
+    """Il file del genere dell'account che sta giocando (per l'account "bambina": genere-bambina)."""
+    try:
+        account = pwd.getpwuid(os.getuid()).pw_name
+    except KeyError:
+        account = "bambina"
+    return CARTELLA_GENERE / f"genere-{account}"
+
+
+def gioca_un_bambino() -> bool:
+    """True se chi gioca è un bambino: Pixellino usa allora le frasi al maschile (campo 'maschile' di
+    frasi.toml). PIXELLINO_GENERE=bambino|bambina, se c'è, vale al posto del file (prove e video)."""
+    valore = os.environ.get("PIXELLINO_GENERE")
+    if valore is None:
+        try:
+            valore = file_genere().read_text(encoding="utf-8")
+        except OSError:
+            valore = ""
+    return valore.strip() == "bambino"
+
+
+def leggi_frasi(percorso: Path = FILE_FRASI, maschile: bool | None = None) -> dict[str, str]:
+    """Le frasi di Pixellino per id; per un bambino, il testo 'maschile' delle frasi che lo hanno. Senza il
+    file, nessuna frase (Pixellino dice solo i nomi e il tempo)."""
+    campo = "maschile" if (gioca_un_bambino() if maschile is None else maschile) else "testo"
     try:
         with percorso.open("rb") as file:
-            return {f["id"]: f["testo"] for f in tomllib.load(file).get("frase", [])}
+            return {f["id"]: f.get(campo, f["testo"]) for f in tomllib.load(file).get("frase", [])}
     except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError) as errore:
         print(f"Frasi di Pixellino non lette da {percorso}: {errore}", file=sys.stderr)
         return {}

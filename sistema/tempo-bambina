@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Voce "Tempo della bambina" del menu del genitore: un pannello semplice al posto di quello di timekpr (timekpra).
+"""Voce "Tempo di gioco" del menu del genitore: un pannello semplice al posto di quello di timekpr (timekpra).
 
 In alto "Oggi": quanto può ancora giocare, i pulsanti per aggiungere o togliere minuti, l'orario solo per oggi,
 "Senza limiti per oggi", "Basta per oggi" e il ritorno alle regole normali. Sotto "Regole di tutti i giorni":
@@ -230,7 +230,7 @@ class Timekpr:
     def info(self) -> dict[str, str]:
         info = leggi_info(self._esegui("--userinfo", self.utente))
         if "ALLOWED_WEEKDAYS" not in info:
-            raise ErroreTimekpr("timekpr non conosce l'account della bambina.")
+            raise ErroreTimekpr("timekpr non conosce l'account dei giochi.")
         return info
 
     def tempo(self, operazione: str, secondi: int) -> None:
@@ -359,7 +359,7 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
 
     class Pannello(Gtk.Window):
         def __init__(self) -> None:
-            super().__init__(title="Tempo della bambina")
+            super().__init__(title="Tempo di gioco")
             self.set_position(Gtk.WindowPosition.CENTER)
             self.set_resizable(False)
             self.connect("destroy", Gtk.main_quit)
@@ -687,8 +687,8 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
         def _basta(self, _pulsante) -> None:
             domanda = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
                                         buttons=Gtk.ButtonsType.YES_NO, text="Basta per oggi?")
-            domanda.format_secondary_text("Il tempo di oggi finisce adesso: la bambina vedrà la buonanotte. "
-                                          "Si può sempre ridarle tempo da qui.")
+            domanda.format_secondary_text("Il tempo di oggi finisce adesso: nella schermata dei giochi compare la "
+                                          "buonanotte. Si può sempre ridare tempo da qui.")
             risposta = domanda.run()
             domanda.destroy()
             if risposta == Gtk.ResponseType.YES:

@@ -6,6 +6,16 @@ in alto. Per pubblicare una versione: aggiungere qui la sezione, fare il commit,
 Un'etichetta non si sposta più dopo che una chiavetta con quella versione è stata usata per installare, o dopo
 averla caricata su GitHub: per una correzione si fa una versione nuova.
 
+## versione-40
+
+- **Per bambini e per bambine:** la procedura guidata chiede chi giocherà, un bambino o una bambina, e
+  Pixellino usa le parole giuste ("Bravissimo!" o "Bravissima!", "Bentornato!" o "Bentornata!"). Su
+  questo computer non cambia niente: Pixellino continua a parlare al femminile. Per un bambino: entra come
+  genitore, apri il Terminale e scrivi `echo bambino | sudo tee /etc/giochi/genere-bambina`, poi **Torna ai giochi**.
+- **I nomi dei menu del genitore** sono uguali per tutti: **Tempo di gioco** (prima "Tempo della bambina"),
+  **Torna ai giochi**, e nei progressi la colonna **A che punto è**.
+- **La chiavetta di installazione:** l'avviso prima delle partizioni è più breve, un promemoria.
+
 ## versione-39
 
 - **Il codice di recupero della password:** se dimentichi la password del genitore, mentre la bambina gioca

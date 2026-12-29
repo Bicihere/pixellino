@@ -3,15 +3,15 @@
 # possono correggere qui. Campi:
 #   id      come la schermata trova la frase, unico
 #   testo   cosa dice Pixellino (con la punteggiatura che serve all'intonazione); {nome} diventa il nome
-#           della bambina, o sparisce se non c'è
+#           di chi gioca, o sparisce se non c'è
 #   quando  in che momento lo dice
 #   stato   detta  = la schermata la dice
 #           futura = per i mini giochi o altre idee non ancora fatte
+#   maschile  solo nelle frasi che cambiano con il genere: il testo da dire a un bambino ("Bravissimo!").
+#           "testo" è quello per una bambina. Chi gioca lo dice /etc/giochi/genere-ACCOUNT (genere-bambina),
+#           scritto dalla procedura guidata (versione-40); senza il file, bambina.
 #
-# Le frasi al femminile ("bentornata", "brava") sono per la bambina; con la versione 1.1 (Pixellino per
-# altre famiglie) servirà anche la versione al maschile: per queste c'è il campo maschile.
-#
-# La voce è sul PC (Piper): il nome della bambina non esce dal computer, e qualsiasi frase si può dire al
+# La voce è sul PC (Piper): il nome di chi gioca non esce dal computer, e qualsiasi frase si può dire al
 # momento. I nomi dei giochi li prende la schermata da app.toml.
 
 # --- Accensione e saluti ----------------------------------------------------------------------------
@@ -162,6 +162,7 @@ stato = "detta"
 [[frase]]
 id = "avventura-benvenuto"
 testo = "Benvenuta nell'avventura! Siamo nel mondo: {mondo}."
+maschile = "Benvenuto nell'avventura! Siamo nel mondo: {mondo}."
 quando = "la mappa dell'avventura, all'arrivo ({mondo}: Il regno incantato...)"
 stato = "detta"
 
@@ -174,6 +175,7 @@ stato = "detta"
 [[frase]]
 id = "casella-superata"
 testo = "Bravissima! Casella superata!"
+maschile = "Bravissimo! Casella superata!"
 quando = "avventura: il gioco di una casella è finito (al posto della frase del livello nuovo, che non comincia)"
 stato = "detta"
 
@@ -241,6 +243,7 @@ stato = "detta"
 [[frase]]
 id = "guardiano-bentornata"
 testo = "Bentornata! {drago} ti aspettava. Accendiamo le altre torri!"
+maschile = "Bentornato! {drago} ti aspettava. Accendiamo le altre torri!"
 quando = "il guardiano dell'avventura, tornando con qualche torre già accesa"
 stato = "detta"
 
@@ -265,6 +268,7 @@ stato = "detta"
 [[frase]]
 id = "guardiano-giusto"
 testo = "Bravissima! È giusto: {risposta}!"
+maschile = "Bravissimo! È giusto: {risposta}!"
 quando = "il guardiano: la risposta scritta è giusta"
 stato = "detta"
 
@@ -494,42 +498,49 @@ stato = "detta"
 [[frase]]
 id = "acchiappa-veloce"
 testo = "Bravissima! Adesso sono ancora più veloce!"
+maschile = "Bravissimo! Adesso sono ancora più veloce!"
 quando = "Acchiappa: livello nuovo (4-6 e 10-11), resta fermo meno"
 stato = "detta"
 
 [[frase]]
 id = "acchiappa-amica-arriva"
 testo = "Bravissima! Adesso a volte arriva la mia amica: clicca solo me, non lei!"
+maschile = "Bravissimo! Adesso a volte arriva la mia amica: clicca solo me, non lei!"
 quando = "Acchiappa: livello 7, compare l'amica"
 stato = "detta"
 
 [[frase]]
 id = "acchiappa-colonnina-arriva"
 testo = "Bravissima! Adesso arriva anche la colonnina: clicca solo me!"
+maschile = "Bravissimo! Adesso arriva anche la colonnina: clicca solo me!"
 quando = "Acchiappa: livello 8, compare la colonnina"
 stato = "detta"
 
 [[frase]]
 id = "acchiappa-tutti"
 testo = "Bravissima! Adesso siamo in tre: trova me!"
+maschile = "Bravissimo! Adesso siamo in tre: trova me!"
 quando = "Acchiappa: livello 9, l'amica e la colonnina insieme"
 stato = "detta"
 
 [[frase]]
 id = "acchiappa-cammino"
 testo = "Bravissima! Adesso cammino anche mentre aspetto: prendimi!"
+maschile = "Bravissimo! Adesso cammino anche mentre aspetto: prendimi!"
 quando = "Acchiappa: livello 12, Pixellino cammina"
 stato = "detta"
 
 [[frase]]
 id = "acchiappa-camminano"
 testo = "Bravissima! Adesso camminano anche i miei amici!"
+maschile = "Bravissimo! Adesso camminano anche i miei amici!"
 quando = "Acchiappa: livello 13, camminano anche gli amici"
 stato = "detta"
 
 [[frase]]
 id = "acchiappa-livello-nuovo"
 testo = "Bravissima! Un livello nuovo!"
+maschile = "Bravissimo! Un livello nuovo!"
 quando = "Acchiappa: gli altri livelli dal 14"
 stato = "detta"
 
@@ -567,42 +578,49 @@ stato = "detta"
 [[frase]]
 id = "lettere-maiuscole"
 testo = "Bravissima! Adesso le lettere arrivano maiuscole o minuscole: il tasto è sempre lo stesso!"
+maschile = "Bravissimo! Adesso le lettere arrivano maiuscole o minuscole: il tasto è sempre lo stesso!"
 quando = "Premi la lettera: livello 6"
 stato = "detta"
 
 [[frase]]
 id = "lettere-sillabe"
 testo = "Bravissima! Adesso le sillabe: premi le lettere una dopo l'altra!"
+maschile = "Bravissimo! Adesso le sillabe: premi le lettere una dopo l'altra!"
 quando = "Premi la lettera: livello 8"
 stato = "detta"
 
 [[frase]]
 id = "lettere-parole"
 testo = "Bravissima! Adesso scriviamo le parole!"
+maschile = "Bravissimo! Adesso scriviamo le parole!"
 quando = "Premi la lettera: livello 10"
 stato = "detta"
 
 [[frase]]
 id = "lettere-accenti"
 testo = "Bravissima! Adesso le lettere con l'accento: sono i tasti a destra, come è e à!"
+maschile = "Bravissimo! Adesso le lettere con l'accento: sono i tasti a destra, come è e à!"
 quando = "Premi la lettera: livello 13"
 stato = "detta"
 
 [[frase]]
 id = "lettere-apostrofo"
 testo = "Bravissima! Adesso l'apostrofo: è il tasto accanto allo zero!"
+maschile = "Bravissimo! Adesso l'apostrofo: è il tasto accanto allo zero!"
 quando = "Premi la lettera: livello 14"
 stato = "detta"
 
 [[frase]]
 id = "lettere-spazio"
 testo = "Bravissima! Adesso due parole: in mezzo c'è lo spazio, il tasto lungo in basso!"
+maschile = "Bravissimo! Adesso due parole: in mezzo c'è lo spazio, il tasto lungo in basso!"
 quando = "Premi la lettera: livello 15"
 stato = "detta"
 
 [[frase]]
 id = "lettere-livello-nuovo"
 testo = "Bravissima! Un livello nuovo!"
+maschile = "Bravissimo! Un livello nuovo!"
 quando = "Premi la lettera: gli altri livelli dal 7"
 stato = "detta"
 
@@ -663,6 +681,7 @@ stato = "detta"
 [[frase]]
 id = "labirinto-nuvola"
 testo = "Attenta alla nuvola: dove c'è lei non si passa. Aspetta che si sposti!"
+maschile = "Attento alla nuvola: dove c'è lei non si passa. Aspetta che si sposti!"
 quando = "Labirinto: livello 13, la nuvola"
 stato = "detta"
 
@@ -1025,6 +1044,7 @@ stato = "detta"
 [[frase]]
 id = "regali-pacchi-dentro"
 testo = "Attenta: in qualche pacco c'è un altro pacco! Aprilo e guarda dentro anche a quello."
+maschile = "Attento: in qualche pacco c'è un altro pacco! Aprilo e guarda dentro anche a quello."
 quando = "I regali di Pixellino: il primo livello con i pacchi nei pacchi (livello 13)"
 stato = "detta"
 

@@ -123,7 +123,7 @@ def main(argomenti: list[str]) -> int:
         return 0
     if argomenti == ["cancella-avventura"]:
         if giochi_aperti():
-            print("Gioca con Pixellino è aperto nella sessione della bambina: chiudilo e riprova.", file=sys.stderr)
+            print("Gioca con Pixellino è aperto nella sessione dei giochi: chiudilo e riprova.", file=sys.stderr)
             return 3
         cancella_avventura(file_della_bambina())
         return 0
@@ -133,7 +133,7 @@ def main(argomenti: list[str]) -> int:
             print(f"Gioco sconosciuto: {gioco}", file=sys.stderr)
             return 2
         if giochi_aperti():
-            print("Gioca con Pixellino è aperto nella sessione della bambina: chiudilo e riprova.", file=sys.stderr)
+            print("Gioca con Pixellino è aperto nella sessione dei giochi: chiudilo e riprova.", file=sys.stderr)
             return 3
         cancella(file_della_bambina(), gioco)
         return 0

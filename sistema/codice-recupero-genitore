@@ -88,8 +88,8 @@ class Recupero(Gtk.Window):
         self.codice.set_no_show_all(True)
         self.colonna.pack_start(self.codice, False, False, 4)
         self.colonna.pack_start(etichetta(
-            "Se un giorno dimentichi la password, con il codice di recupero ne scegli una nuova: mentre la "
-            "bambina gioca premi Ctrl+Alt+G e poi «Ho dimenticato la password».", "testo"), False, False, 0)
+            "Se un giorno dimentichi la password, con il codice di recupero ne scegli una nuova: dalla "
+            "schermata dei giochi premi Ctrl+Alt+G e poi «Ho dimenticato la password».", "testo"), False, False, 0)
         self.spiega = etichetta("Se ne crei uno nuovo, quello di prima non funzionerà più." if data else
                                 "Crealo adesso: ci vuole un attimo.", "testo")
         self.colonna.pack_start(self.spiega, False, False, 0)

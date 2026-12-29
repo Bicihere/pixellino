@@ -115,7 +115,9 @@ class Guardiano(c.Scena):
         primo = "guardiano-inizio" if self.torre == 0 else "guardiano-bentornata"
         self.voce.dici(" ".join((self.frasi.testo(primo, drago=self.nome), self.frase_torre())))
         self.fumetto = (f"Ciao, sono {self.nome}! Ho perso il mio fuoco: mi aiuti ad accendere le lanterne?"
-                        if self.torre == 0 else f"Bentornata! Andiamo nella {TITOLI.get(self.gruppo, 'torre')}!")
+                        if self.torre == 0 else
+                        f"{'Bentornato' if self.frasi.maschile else 'Bentornata'}! "
+                        f"Andiamo nella {TITOLI.get(self.gruppo, 'torre')}!")
         self._parla_da = 0.0
         self._sfondo: tuple | None = None
 

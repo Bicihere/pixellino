@@ -8,11 +8,14 @@ Non aprono finestre e non toccano il timekpr vero: ne usano uno finto su un bus 
 quando installa Pixellino e resta solo sul suo computer.
 """
 
+import os
 import tempfile
 import time
 import unittest
 from pathlib import Path
 from unittest import mock
+
+os.environ["PIXELLINO_GENERE"] = "bambina"   # i test sono scritti per le frasi al femminile
 
 import schermata as s
 from gi.repository import Gio, GLib, Gtk
@@ -100,6 +103,11 @@ class Frasi_di_Pixellino(unittest.TestCase):
                          "tempo-finito", "gioco-non-si-apre", "spegni-domanda", "spegni-ciao", "spegni-no"):
             self.assertTrue(frasi.get(id_frase), id_frase)
         self.assertEqual(s.leggi_frasi(Path("/non/esiste.toml")), {})
+
+    def test_frasi_per_un_bambino(self):
+        self.assertEqual(s.leggi_frasi(maschile=True)["bentornata"], "Bentornato {nome}! Vuoi fare un altro gioco?")
+        self.assertEqual(s.leggi_frasi(maschile=False)["bentornata"], "Bentornata {nome}! Vuoi fare un altro gioco?")
+        self.assertEqual(s.leggi_frasi(maschile=True)["stanco"], s.leggi_frasi(maschile=False)["stanco"])
 
 
 class Voce_di_Pixellino(unittest.TestCase):

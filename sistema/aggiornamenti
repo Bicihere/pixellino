@@ -103,7 +103,7 @@ class Finestra(Gtk.Window):
                 self.stato.set_markup(
                     f"<b>È disponibile {GLib.markup_escape_text(self.ultima)}</b> "
                     f"(ora c'è {GLib.markup_escape_text(installata)}). Qui sotto le novità.\n"
-                    "L'aggiornamento può durare qualche minuto; la bambina non deve giocare nel frattempo.")
+                    "L'aggiornamento può durare qualche minuto: nel frattempo non si gioca.")
                 for testo in novita[1:]:
                     self._scrivi(testo)
                 self.aggiorna.show()

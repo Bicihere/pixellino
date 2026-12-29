@@ -261,8 +261,8 @@ sshd -t
 if systemctl is-active --quiet ssh; then systemctl reload ssh; fi
 
 # --- Amministratori ----------------------------------------------------------------------------------
-# Amministratori (gruppo sudo): il gruppo timekpr apre loro "Tempo della bambina" e il pannello di timekpr senza password
-# (vale dal prossimo accesso) e il loro menu di Openbox ha "Tempo della bambina", "Torna ai giochi",
+# Amministratori (gruppo sudo): il gruppo timekpr apre loro "Tempo di gioco" e il pannello di timekpr senza password
+# (vale dal prossimo accesso) e il loro menu di Openbox ha "Tempo di gioco", "Torna ai giochi",
 # "Progressi dei giochi", "Aggiorna il sistema" e "Sostieni Pixellino"; le stesse voci sono icone sulla loro scrivania
 # (scrivania-genitore, avviata da ~/.config/openbox/autostart).
 # Un amministratore aggiunto più avanti ha bisogno di rieseguire questo script.

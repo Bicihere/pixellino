@@ -56,6 +56,33 @@ AZZURRO = (142, 227, 239)
 LILLA = (205, 180, 219)
 
 
+CARTELLA_GENERE = Path("/etc/giochi")
+"""Il genere di ogni account dei giochi sta in CARTELLA_GENERE/genere-ACCOUNT ("bambino" o "bambina"; lo scrive
+la procedura guidata): un file per account, pronto per più bambini sullo stesso computer. Senza il file,
+bambina: è il caso dei computer installati prima della versione-40."""
+
+
+def file_genere() -> Path:
+    """Il file del genere dell'account che sta giocando (per l'account "bambina": genere-bambina)."""
+    try:
+        account = pwd.getpwuid(os.getuid()).pw_name
+    except KeyError:
+        account = "bambina"
+    return CARTELLA_GENERE / f"genere-{account}"
+
+
+def gioca_un_bambino() -> bool:
+    """True se chi gioca è un bambino: Pixellino usa allora le frasi al maschile (campo 'maschile' di
+    frasi.toml). PIXELLINO_GENERE=bambino|bambina, se c'è, vale al posto del file (prove e video)."""
+    valore = os.environ.get("PIXELLINO_GENERE")
+    if valore is None:
+        try:
+            valore = file_genere().read_text(encoding="utf-8")
+        except OSError:
+            valore = ""
+    return valore.strip() == "bambino"
+
+
 def nome_bambina() -> str:
     """Il nome completo dell'account (lo mette la procedura guidata), senza le altre parti del campo."""
     try:
@@ -70,12 +97,15 @@ def con_nome(testo: str, nome: str) -> str:
 
 
 class Frasi:
-    """Le frasi di Pixellino (voce/frasi.toml), con {nome} e gli altri segnaposto."""
+    """Le frasi di Pixellino (voce/frasi.toml), con {nome} e gli altri segnaposto; per un bambino, il testo
+    'maschile' delle frasi che lo hanno."""
 
-    def __init__(self, percorso: Path = FILE_FRASI, nome: str | None = None):
+    def __init__(self, percorso: Path = FILE_FRASI, nome: str | None = None, maschile: bool | None = None):
+        self.maschile = gioca_un_bambino() if maschile is None else maschile
+        campo = "maschile" if self.maschile else "testo"
         try:
             with percorso.open("rb") as file:
-                self._testi = {f["id"]: f["testo"] for f in tomllib.load(file).get("frase", [])}
+                self._testi = {f["id"]: f.get(campo, f["testo"]) for f in tomllib.load(file).get("frase", [])}
         except (OSError, tomllib.TOMLDecodeError, KeyError, TypeError) as errore:
             print(f"Frasi non lette da {percorso}: {errore}", file=sys.stderr)
             self._testi = {}

@@ -32,8 +32,8 @@ I giochi sono pensati per due obiettivi insieme:
 - **le materie della scuola, giocando:** lettere e parole, ortografia, numeri e operazioni, logica e primi passi
   di programmazione, la geografia dell'Italia, qualche parola di inglese.
 
-Tutto è in italiano, con frasi brevi e parole adatte all'età. Pixellino è nato per una bambina, e per ora
-parla al femminile ("Bentornata!", "Bravissima!").
+Tutto è in italiano, con frasi brevi e parole adatte all'età. Durante l'installazione si sceglie se giocherà
+un bambino o una bambina, e Pixellino usa le parole giuste ("Bravissimo!" o "Bravissima!").
 
 ### Le regole di Pixellino
 
@@ -138,7 +138,8 @@ La guida completa, passo per passo e con le soluzioni ai problemi più comuni, �
 4. **Installa:** avvia il PC dalla chiavetta (la voce con "UEFI" nel nome) e scegli **Installa Pixellino**.
    Dopo un breve promemoria, l'installazione chiede solo dove metterlo (**"Installa Pixellino accanto a
    ..."**) e la password del genitore. Il nome utente del genitore è sempre `genitore`.
-5. **Primo avvio:** parte da sola una procedura guidata che chiede il nome del bambino, i minuti di gioco
+5. **Primo avvio:** parte da sola una procedura guidata che chiede chi giocherà (un bambino o una bambina)
+   e il suo nome, i minuti di gioco
    (feriali e fine settimana), l'orario e una password per le impostazioni di "Esercizi". Poi installa i giochi
    in circa mezz'ora e riavvia.
 
@@ -165,7 +166,7 @@ destro:
 
 | Icona | A che cosa serve |
 |---|---|
-| ⏰ **Tempo della bambina** | a sinistra **Oggi**: aggiungere o togliere minuti, cambiare l'orario solo per oggi, "Senza limiti per oggi", "Basta per oggi". A destra le **regole di tutti i giorni**: minuti e orario per ogni giorno della settimana, da confermare con **Salva le regole** |
+| ⏰ **Tempo di gioco** | a sinistra **Oggi**: aggiungere o togliere minuti, cambiare l'orario solo per oggi, "Senza limiti per oggi", "Basta per oggi". A destra le **regole di tutti i giorni**: minuti e orario per ogni giorno della settimana, da confermare con **Salva le regole** |
 | 🎮 **Torna ai giochi** | chiude la sessione del genitore e fa ripartire la schermata dei giochi |
 | ⭐ **Progressi dei giochi** | fin dove è arrivato il bambino in ogni gioco e nell'avventura (livelli, stelline, sfide), con il tasto **Cancella** per ricominciare un gioco da capo, per esempio dopo averlo provato tu |
 | 🔄 **Aggiorna il sistema** | controlla se c'è una versione nuova di Pixellino, mostra le novità e la installa dopo la tua conferma |
@@ -230,10 +231,10 @@ adatta da sola. Tra gli altri giochi, GCompris ha attività anche per i più pic
 
 </details>
 <details>
-<summary><b>Ho un figlio maschio: va bene lo stesso?</b></summary>
+<summary><b>Pixellino è per bambini o per bambine?</b></summary>
 
-Sì, i giochi sono gli stessi. Pixellino però è nato per una bambina e per ora le frasi sono al femminile
-("Bentornata!", "Bravissima!").
+Per tutti e due: i giochi sono gli stessi. Durante l'installazione si sceglie chi giocherà, e Pixellino usa
+le parole giuste: "Bentornato!" o "Bentornata!", "Bravissimo!" o "Bravissima!".
 
 </details>
 <details>

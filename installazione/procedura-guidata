@@ -72,10 +72,13 @@ fallito() {
 
 # --- Domande -----------------------------------------------------------------------------------------
 domande() {
-	NOME=$(chiedi --inputbox "Come si chiama la bambina?\n\nLa schermata dei giochi la saluterà con questo nome. Puoi lasciarlo vuoto." 0 60 "${NOME:-}") || return 1
+	# Il genere: Pixellino dice "Bravissima!" o "Bravissimo!" (le frasi con il campo maschile di frasi.toml)
+	GENERE=$(chiedi --notags --default-item "${GENERE:-bambina}" --menu "Chi giocherà con Pixellino?\n\nPixellino userà le parole giuste: \"Bravissima!\" o \"Bravissimo!\"." 14 64 2 \
+		bambina "Una bambina" bambino "Un bambino") || return 1
+	NOME=$(chiedi --inputbox "Come si chiama?\n\nPixellino userà questo nome per salutare. Puoi lasciarlo vuoto." 0 60 "${NOME:-}") || return 1
 	case "$NOME" in *[,:=\"\'\\\$\`]*) avvisa "Il nome non può contenere virgole, due punti, virgolette o simboli."; return 2 ;; esac
 
-	MINUTI_FERIALI=$(chiedi --inputbox "Quanti minuti al giorno può giocare dal lunedì al venerdì?\n\n(da 0 a 600; poi si cambia dal menu \"Tempo della bambina\")" 0 60 "${MINUTI_FERIALI:-30}") || return 1
+	MINUTI_FERIALI=$(chiedi --inputbox "Quanti minuti al giorno può giocare dal lunedì al venerdì?\n\n(da 0 a 600; poi si cambia dal menu \"Tempo di gioco\")" 0 60 "${MINUTI_FERIALI:-30}") || return 1
 	numero_tra "$MINUTI_FERIALI" 0 600 || { avvisa "Scrivi un numero di minuti da 0 a 600."; return 2; }
 	MINUTI_FESTIVI=$(chiedi --inputbox "Quanti minuti al giorno può giocare il sabato e la domenica?\n\n(da 0 a 600)" 0 60 "${MINUTI_FESTIVI:-60}") || return 1
 	numero_tra "$MINUTI_FESTIVI" 0 600 || { avvisa "Scrivi un numero di minuti da 0 a 600."; return 2; }
@@ -85,7 +88,7 @@ domande() {
 	ORA_FINE=$(chiedi --inputbox "Fino a che ora può giocare?\n\n(un'ora intera, da $((ORA_INIZIO + 1)) a 24: alle 20 vuol dire fino alle 20:00)" 0 60 "${ORA_FINE:-20}") || return 1
 	numero_tra "$ORA_FINE" $((ORA_INIZIO + 1)) 24 || { avvisa "Scrivi un'ora da $((ORA_INIZIO + 1)) a 24."; return 2; }
 
-	PASSWORD=$(chiedi --passwordbox "Scegli una password per le impostazioni di \"Esercizi\".\n\nServe a te per cambiarle; la bambina non la deve conoscere." 12 64) || return 1
+	PASSWORD=$(chiedi --passwordbox "Scegli una password per le impostazioni di \"Esercizi\".\n\nServe a te per cambiarle: non va detta a chi gioca." 12 64) || return 1
 	[ -n "$PASSWORD" ] || { avvisa "La password non può essere vuota."; return 2; }
 	# Le finestre della password hanno l'altezza fissa: con quella automatica whiptail ne mostra solo la
 	# prima riga di testo, o nessuna se è una sola (provato il 24 dicembre: compariva solo il campo)
@@ -95,8 +98,9 @@ domande() {
 }
 
 riepilogo() {
+	if [ "$GENERE" = bambino ]; then chi="un bambino"; else chi="una bambina"; fi
 	chiedi --yes-button "Installa" --no-button "Cambia" --yesno "Riepilogo\n
-Nome della bambina:     ${NOME:-(nessuno)}
+Chi gioca:              $chi${NOME:+, $NOME}
 Dal lunedì al venerdì:  $MINUTI_FERIALI minuti al giorno
 Sabato e domenica:      $MINUTI_FESTIVI minuti al giorno
 Orario permesso:        dalle $ORA_INIZIO alle $ORA_FINE
@@ -108,7 +112,7 @@ Alla fine il computer si riavvia da solo." 0 0
 
 # --- Esecuzione --------------------------------------------------------------------------------------
 aspetta_schermo
-avvisa "Benvenuto in Pixellino!\n\nQuesta procedura prepara Pixellino per la bambina: i giochi, il limite di tempo e le protezioni.\n\nTi farò poche domande. Si usano le frecce, il tasto Tab e Invio."
+avvisa "Benvenuto in Pixellino!\n\nQuesta procedura prepara Pixellino: i giochi, il limite di tempo e le protezioni.\n\nTi farò poche domande. Si usano le frecce, il tasto Tab e Invio."
 informa "Controllo la connessione a internet...\n\nPuò volerci fino a un minuto."
 aspetta_internet
 
@@ -152,7 +156,7 @@ applica_scelte() {
 		if timekpra --userinfo bambina 2>/dev/null | grep -q '^ALLOWED_WEEKDAYS'; then pronto=1; break; fi
 		sleep 1
 	done
-	[ -n "$pronto" ] || { echo "timekpr non conosce l'account della bambina"; return 1; }
+	[ -n "$pronto" ] || { echo "timekpr non conosce l'account dei giochi"; return 1; }
 	timekpra --setalloweddays bambina '1;2;3;4;5;6;7' || return 1
 	timekpra --settimelimits bambina "$f;$f;$f;$f;$f;$w;$w" || return 1
 	timekpra --setallowedhours bambina ALL "$ore" || return 1
@@ -173,10 +177,14 @@ applica_scelte() {
 	# sistema va configurato a mano (lo spiega il messaggio finale).
 	A_MANO=""
 	sh "$REPO/installazione/avvio-accanto" || { [ $? -eq 3 ] && A_MANO=si; } || return 1
+	# Chi gioca: lo leggono i giochi e la schermata (frasi al maschile o al femminile)
+	# (un file per account: genere-ACCOUNT, pronto per più bambini sullo stesso computer)
+	printf '%s\n' "$GENERE" >/etc/giochi/genere-bambina && chmod 644 /etc/giochi/genere-bambina || return 1
 	# Per ultimo: finché non c'è scelte.conf, la procedura riparte a ogni avvio (giochi-primo-avvio.service)
 	cat >"$SCELTE" <<-FINE || return 1
 		# Scelte fatte con la procedura guidata il $(date '+%d/%m/%Y'). Non servono agli aggiornamenti:
-		# tempi e orari si cambiano dal menu "Tempo della bambina".
+		# tempi e orari si cambiano dal menu "Tempo di gioco"; il genere sta in /etc/giochi/genere-bambina.
+		GENERE=$GENERE
 		NOME="$NOME"
 		MINUTI_FERIALI=$MINUTI_FERIALI
 		MINUTI_FESTIVI=$MINUTI_FESTIVI
@@ -192,14 +200,14 @@ applica_scelte >>"$REGISTRO" 2>&1 || fallito "non sono riuscito ad applicare le 
 CODICE=$(/usr/local/sbin/codice-recupero crea 2>>"$REGISTRO" | sed -n 's/^CODICE=//p')
 if [ -n "$CODICE" ]; then
 	while :; do
-		avvisa "Il tuo codice di recupero:\n\n                    $CODICE\n\nServe se un giorno dimentichi la password del genitore: mentre la bambina gioca premi Ctrl+Alt+G, poi \"Ho dimenticato la password\", scrivi il codice e scegli una password nuova.\n\nScrivilo su un foglio o fotografalo, e conservalo con i documenti, lontano dai bambini. Se lo perdi, potrai crearne uno nuovo dalla tua scrivania (\"Codice di recupero\")."
+		avvisa "Il tuo codice di recupero:\n\n                    $CODICE\n\nServe se un giorno dimentichi la password del genitore: dalla schermata dei giochi premi Ctrl+Alt+G, poi \"Ho dimenticato la password\", scrivi il codice e scegli una password nuova.\n\nScrivilo su un foglio o fotografalo, e conservalo con i documenti, lontano dai bambini. Se lo perdi, potrai crearne uno nuovo dalla tua scrivania (\"Codice di recupero\")."
 		chiedi --yes-button "Sì, l'ho scritto" --no-button "Mostralo di nuovo" --yesno "Hai scritto il codice di recupero?\n\n                    $CODICE" 0 0 && break
 	done
 else
 	avvisa "Non sono riuscito a creare il codice di recupero della password. Crealo dalla tua scrivania, alla voce \"Codice di recupero\": serve se un giorno dimentichi la password."
 fi
 
-DOPO="Quando la sessione della bambina si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi i tuoi comandi nel menu del tasto destro sul desktop. Mentre la bambina gioca, per entrare premi Ctrl+Alt+G."
+DOPO="Quando la sessione dei giochi si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi i tuoi comandi nel menu del tasto destro sul desktop. Durante i giochi, per entrare premi Ctrl+Alt+G."
 MENU=nessuno
 NOMI=""
 PRIMO=""

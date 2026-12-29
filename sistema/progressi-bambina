@@ -66,7 +66,7 @@ class Finestra(Gtk.Window):
         self.add(scatola)
         spiegazione = Gtk.Label(xalign=0, wrap=True)
         spiegazione.set_markup(
-            "<b>I progressi della bambina in «Gioca con Pixellino».</b>\n"
+            "<b>I progressi in «Gioca con Pixellino».</b>\n"
             "Cancellando i progressi di un gioco, riparte dal livello 1: senza stelline, stelle d'oro e record. "
             "Serve per esempio dopo aver provato un gioco che poi è cambiato. In fondo c'è l'avventura, che si "
             "può far ricominciare dalla prima casella.")
@@ -91,7 +91,7 @@ class Finestra(Gtk.Window):
         if not riuscito:
             self.stato.set_markup("<b>Non riesco a leggere i progressi.</b>\n" + GLib.markup_escape_text(uscita))
             return
-        for colonna, titolo in enumerate(("Gioco", "Fin dove è arrivata", "Stelline", "Sfida")):
+        for colonna, titolo in enumerate(("Gioco", "A che punto è", "Stelline", "Sfida")):
             etichetta = Gtk.Label(xalign=0)
             etichetta.set_markup(f"<b>{titolo}</b>")
             self.griglia.attach(etichetta, colonna, 0, 1, 1)
