@@ -45,11 +45,11 @@ particolare non si può:
 6. usare l'Opera, o una sua parte, per addestrare programmi di intelligenza artificiale;
 7. togliere o cambiare il nome del Titolare e questa licenza.
 
-## 4 bis. Licenza a pagamento
+## 4 bis. Organizzazioni
 
 Aziende, negozi, professionisti, scuole, associazioni, enti e ogni altra organizzazione possono usare l'Opera
-solo con una licenza a pagamento, concessa per iscritto dal Titolare con le condizioni e il prezzo concordati.
-Chi è interessato lo contatti come indicato al punto 9.
+solo con un permesso scritto del Titolare, alle condizioni concordate caso per caso, anche a pagamento. Chi è
+interessato lo contatti come indicato al punto 9.
 
 ## 5. Se non si rispetta la licenza
 
@@ -58,8 +58,16 @@ cancellarne le copie. Il Titolare conserva ogni altro diritto previsto dalla leg
 
 ## 6. Nessuna garanzia
 
-L'Opera è data così com'è, senza nessuna garanzia. Nei limiti permessi dalla legge, il Titolare non risponde
-di danni dovuti al suo uso.
+L'Opera è data così com'è, senza nessuna garanzia, esplicita o implicita, di funzionamento, di idoneità a uno
+scopo o di assenza di errori.
+
+Per installare l'Opera si libera spazio sul disco del computer; l'installazione vi crea delle partizioni e
+modifica l'avvio del computer. Chi installa l'Opera lo fa a proprio rischio e deve prima fare una copia dei
+propri dati.
+
+Nei limiti permessi dalla legge, il Titolare non risponde di nessun danno dovuto all'installazione, all'uso o
+alla rimozione dell'Opera, compresi la perdita di dati, i danni ad altri sistemi o programmi e l'impossibilità
+di usare il computer.
 
 ## 7. Legge
 
@@ -82,6 +90,17 @@ Questi file non sono del Titolare: restano con la licenza di chi li ha fatti, ch
 I programmi che Pixellino installa sul computer (Debian, GCompris, Tux Paint, la voce Piper e gli altri) non
 fanno parte dell'Opera: ognuno ha la sua licenza.
 
+Le voci di Pixellino si scaricano durante l'installazione, insieme alla loro scheda (`MODEL_CARD`):
+
+- la voce italiana "Serena" (Piper, `it_IT-serena-medium`), CC BY 4.0, addestrata sui dati
+  "serena-synthetic-it-27h" di Marco Baccarani, Committa (<https://committa.it>), CC BY 4.0:
+  <https://huggingface.co/datasets/committa/serena-synthetic-it-27h>;
+- la voce inglese "Cori" (Piper, `en_GB-cori-medium`), CC BY 4.0, addestrata sul "Hi-Fi Multi-Speaker
+  English TTS Dataset" di NVIDIA Corporation, CC BY 4.0 (<https://www.openslr.org/109/>), con le
+  registrazioni di Cori Samuel per LibriVox.
+
+L'effetto che dà alla voce il suono di Pixellino fa parte dell'Opera.
+
 Il file da scrivere sulla chiavetta (`pixellino-versione-N.iso`) è l'installatore ufficiale di Debian 13
 ("netinst"), con in più i file di Pixellino. I programmi di Debian che contiene restano con la loro licenza
 (per lo più libera, come la GPL); i loro sorgenti si trovano su <https://www.debian.org/distrib/> e
@@ -89,5 +108,5 @@ Il file da scrivere sulla chiavetta (`pixellino-versione-N.iso`) è l'installato
 
 ## 9. Contatti
 
-Per la licenza a pagamento e per ogni altro permesso si contatta il Titolare all'indirizzo
+Per l'uso da parte di organizzazioni e per ogni altro permesso si contatta il Titolare all'indirizzo
 <imparaconpixellino@gmail.com> o tramite la pagina del progetto: <https://github.com/Bicihere/pixellino>.

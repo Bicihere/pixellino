@@ -46,10 +46,10 @@ particular, you may not:
 6. use the Work, or any part of it, to train artificial intelligence software;
 7. remove or change the Owner's name and this license.
 
-## 4a. Paid license
+## 4a. Organizations
 
 Companies, shops, professionals, schools, associations, institutions and any other organization may use the
-Work only under a paid license, granted in writing by the Owner on the agreed terms and price. Anyone
+Work only with the Owner's written permission, on terms agreed case by case, which may include a fee. Anyone
 interested should contact the Owner as described in section 9.
 
 ## 5. Breach
@@ -59,8 +59,16 @@ using the Work and delete its copies. The Owner keeps every other right provided
 
 ## 6. No warranty
 
-The Work is provided as is, without any warranty. To the extent permitted by law, the Owner is not liable
-for damages arising from its use.
+The Work is provided as is, without any warranty, express or implied, of operation, fitness for a particular
+purpose or absence of errors.
+
+Installing the Work requires freeing space on the computer's disk; the installation then creates partitions
+in that space and changes how the computer starts. Anyone who installs the Work does so at their own risk and
+must back up their data first.
+
+To the extent permitted by law, the Owner is not liable for any damage arising from the installation, use or
+removal of the Work, including loss of data, damage to other systems or software, and inability to use the
+computer.
 
 ## 7. Law
 
@@ -74,11 +82,22 @@ openpolis/geojson-italy (CC BY 4.0), EOxCloudless 2025 satellite imagery by EOX 
 fonts, and Italian translations for Tux Paint and TuxMath (GPL). These keep their own licenses. The programs
 Pixellino installs (Debian, GCompris, Tux Paint, the Piper voice and others) are not part of the Work.
 
+Pixellino's voices are downloaded during installation, together with their model card (`MODEL_CARD`):
+
+- the Italian voice "Serena" (Piper, `it_IT-serena-medium`), CC BY 4.0, trained on the dataset
+  "serena-synthetic-it-27h" by Marco Baccarani, Committa (<https://committa.it>), CC BY 4.0:
+  <https://huggingface.co/datasets/committa/serena-synthetic-it-27h>;
+- the English voice "Cori" (Piper, `en_GB-cori-medium`), CC BY 4.0, trained on the "Hi-Fi Multi-Speaker
+  English TTS Dataset" by NVIDIA Corporation, CC BY 4.0 (<https://www.openslr.org/109/>), with the
+  recordings of Cori Samuel for LibriVox.
+
+The effect that gives the voice Pixellino's sound is part of the Work.
+
 The installation image (`pixellino-versione-N.iso`) is the official Debian 13 "netinst" installer with the
 Pixellino files added. The Debian programs it contains keep their own licenses (mostly free, such as the GPL);
 their sources are available at <https://www.debian.org/distrib/> and <https://snapshot.debian.org>.
 
 ## 9. Contact
 
-For the paid license and any other permission, contact the Owner at <imparaconpixellino@gmail.com> or through the
+For use by organizations and any other permission, contact the Owner at <imparaconpixellino@gmail.com> or through the
 project page: <https://github.com/Bicihere/pixellino>.

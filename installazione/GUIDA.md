@@ -6,6 +6,15 @@ sempre; Pixellino si sceglie all'accensione. Non si può installare accanto a De
 che si avvia dalla stessa cartella (per esempio LMDE o MX Linux): l'installazione se ne accorge e si ferma
 senza cambiare nulla.
 
+> [!WARNING]
+> **Installi Pixellino a tuo rischio.** Lo spazio sul disco lo liberi tu, prima, riducendo la partizione del
+> sistema che c'è già: è il passaggio più delicato. L'installazione poi crea le partizioni di Pixellino nello
+> spazio liberato e cambia l'avvio del computer. È stata provata, ma su pochi computer: non si possono
+> escludere problemi, fino alla perdita dei dati o a un computer che non si avvia più. **Prima di iniziare
+> fai una copia di tutti i documenti importanti.** Pixellino è un progetto personale e gratuito, dato così
+> com'è e senza garanzie: nei limiti consentiti dalla legge, l'autore non risponde di danni ai dati, ai
+> programmi o al computer (punto 6 della [licenza](../LICENZA.md)).
+
 Servono:
 
 - il computer, acceso almeno una volta con il suo sistema di sempre;

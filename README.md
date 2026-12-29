@@ -99,7 +99,14 @@ italiano.
 | Memoria | [Blinken](https://apps.kde.org/blinken/) | il gioco di memoria con luci e suoni |
 
 Pixellino usa anche [Debian](https://www.debian.org) come base, [timekpr-next](https://launchpad.net/timekpr-next)
-per il tempo di gioco e [Piper](https://github.com/rhasspy/piper) per la voce, che funziona senza internet.
+per il tempo di gioco e [Piper](https://github.com/OHF-Voice/piper1-gpl) per la voce, che funziona senza internet.
+
+La voce di Pixellino è la voce italiana **"Serena"** di Piper (CC BY 4.0), addestrata sui dati
+[serena-synthetic-it-27h](https://huggingface.co/datasets/committa/serena-synthetic-it-27h) di Marco Baccarani
+([Committa](https://committa.it)), CC BY 4.0; l'effetto da robottino è di Pixellino. Le parole in inglese le
+dice la voce **"Cori"** di Piper (CC BY 4.0), addestrata sul
+[Hi-Fi Multi-Speaker English TTS Dataset](https://www.openslr.org/109/) di NVIDIA (CC BY 4.0), con le
+registrazioni di Cori Samuel per [LibriVox](https://librivox.org).
 
 ## Che cosa serve
 
@@ -112,6 +119,15 @@ Pixellino non si può installare accanto a Debian o ai sistemi che si avviano da
 MX Linux): l'installazione se ne accorge e si ferma senza cambiare nulla.
 
 ## Installazione
+
+> [!WARNING]
+> **Installi Pixellino a tuo rischio.** Lo spazio sul disco lo liberi tu, prima, riducendo la partizione del
+> sistema che c'è già: è il passaggio più delicato. L'installazione poi crea le partizioni di Pixellino nello
+> spazio liberato e cambia l'avvio del computer. È stata provata, ma su pochi computer: non si possono
+> escludere problemi, fino alla perdita dei dati o a un computer che non si avvia più. **Prima di iniziare
+> fai una copia di tutti i documenti importanti.** Pixellino è un progetto personale e gratuito, dato così
+> com'è e senza garanzie: nei limiti consentiti dalla legge, l'autore non risponde di danni ai dati, ai
+> programmi o al computer (punto 6 della [licenza](LICENZA.md)).
 
 La guida completa, passo per passo e con le soluzioni ai problemi più comuni, è in
 **[installazione/GUIDA.md](installazione/GUIDA.md)**. In breve:
@@ -167,6 +183,98 @@ della pagina delle donazioni, da aprire con il telefono.
 Gli aggiornamenti di sicurezza del sistema si installano da soli ogni giorno. Le impostazioni di **Esercizi**
 si aprono dal programma stesso con la password scelta nella procedura guidata.
 
+## Domande frequenti
+
+<details>
+<summary><b>Quanto costa?</b></summary>
+
+Niente, per le famiglie. Non ci sono abbonamenti, versioni "premium" o acquisti dentro i giochi. Se vuoi, puoi
+[sostenere Pixellino](#sostieni-pixellino) con una donazione libera. Scuole e altre organizzazioni possono invece
+usarlo solo con un mio [permesso scritto](#licenza).
+
+</details>
+<details>
+<summary><b>Rischio di perdere Windows o i miei documenti?</b></summary>
+
+Pixellino si installa accanto al sistema che c'è già, in uno spazio libero del disco: Windows (o Linux) resta
+com'è e parte come sempre. Il passaggio più delicato è ridurre la partizione per fare spazio, che si fa prima
+dell'installazione; l'installazione poi cambia l'avvio del computer. Sono operazioni provate, ma su pochi
+computer e non a rischio zero: per questo, prima di iniziare, fai una copia dei documenti importanti e leggi
+l'[avviso](#installazione) all'inizio dell'installazione.
+
+</details>
+<details>
+<summary><b>Il mio PC va bene?</b></summary>
+
+Serve un PC a 64 bit, fisso o portatile, con almeno 3 GB di memoria e 20 GB liberi sul disco. Non serve un PC
+potente: Pixellino è un buon modo per dare nuova vita a un computer vecchio. Sui Mac non è stato provato.
+
+</details>
+<details>
+<summary><b>Serve internet?</b></summary>
+
+Solo al genitore: durante l'installazione, per scaricare i giochi, e poi per gli aggiornamenti. I programmi del
+bambino, invece, non possono collegarsi a internet in nessun caso.
+
+</details>
+<details>
+<summary><b>Il bambino può uscire dai giochi, navigare o cambiare le impostazioni?</b></summary>
+
+No. Vede solo la schermata dei giochi: niente desktop, niente browser, niente menu del sistema. Per uscire
+serve la password del genitore.
+
+</details>
+<details>
+<summary><b>Da che età?</b></summary>
+
+I giochi di Pixellino sono pensati dalla prima elementare in poi, quando si inizia a leggere; la difficoltà si
+adatta da sola. Tra gli altri giochi, GCompris ha attività anche per i più piccoli, dai 2 anni.
+
+</details>
+<details>
+<summary><b>Ho un figlio maschio: va bene lo stesso?</b></summary>
+
+Sì, i giochi sono gli stessi. Pixellino però è nato per una bambina e per ora le frasi sono al femminile
+("Bentornata!", "Bravissima!").
+
+</details>
+<details>
+<summary><b>Si può usare con più bambini?</b></summary>
+
+Per ora Pixellino prepara un solo profilo: un nome, un tempo di gioco e un registro dei progressi. Due fratelli
+possono giocare, ma con lo stesso nome e gli stessi progressi.
+
+</details>
+<details>
+<summary><b>Che dati raccoglie?</b></summary>
+
+Nessuno. Non servono account e non c'è pubblicità. Il nome del bambino, i progressi e la voce di Pixellino
+restano sul PC: niente viene inviato fuori.
+
+</details>
+<details>
+<summary><b>Come si aggiorna?</b></summary>
+
+Gli aggiornamenti di sicurezza si installano da soli ogni giorno. Le versioni nuove di Pixellino (giochi nuovi,
+correzioni) si installano dalla scrivania del genitore con **Aggiorna il sistema**, che prima mostra le novità.
+
+</details>
+<details>
+<summary><b>E se poi voglio toglierlo?</b></summary>
+
+Si può togliere in qualsiasi momento: le istruzioni sono in fondo alla
+[guida di installazione](installazione/GUIDA.md#togliere-pixellino). Il sistema di sempre resta com'è.
+
+</details>
+<details>
+<summary><b>Posso usarlo a scuola, in una ludoteca o in un'associazione?</b></summary>
+
+Solo con un mio permesso scritto, alle condizioni concordate caso per caso, anche a pagamento (vedi la
+[licenza](#licenza)). Se ti interessa, scrivimi a
+**[imparaconpixellino@gmail.com](mailto:imparaconpixellino@gmail.com)**.
+
+</details>
+
 ## Se qualcosa non va, o per togliere Pixellino
 
 Le soluzioni ai problemi più comuni (il menu all'accensione che non compare, BitLocker, l'ora di Windows,
@@ -185,8 +293,8 @@ si può donare con la carta o con PayPal, senza creare un account. Grazie!
   <a href="https://ko-fi.com/pixellino"><img src="grafica/qr-donazioni.png" alt="Codice QR della pagina delle donazioni di Pixellino" width="180"></a>
 </p>
 
-La donazione è libera e non sostituisce la [licenza a pagamento](#licenza) per scuole, associazioni, enti,
-aziende e professionisti.
+La donazione è libera e non vale come permesso d'uso per scuole, associazioni, enti, aziende e
+professionisti, che serve comunque (vedi la [licenza](#licenza)).
 
 ## Segnalazioni, contatti e contributi
 
@@ -194,16 +302,17 @@ Le segnalazioni di problemi e le idee sono benvenute: si possono aprire nella se
 pagina. Per domande, pareri o informazioni, anche senza un account GitHub, puoi scrivermi a
 **[imparaconpixellino@gmail.com](mailto:imparaconpixellino@gmail.com)**.
 
-Non accetto invece contributi di codice (pull request): Pixellino ha anche una licenza a pagamento, e ogni sua
-parte deve restare dell'autore.
+Non accetto invece contributi di codice (pull request): ogni parte di Pixellino deve restare dell'autore,
+che decide come può essere usata.
 
 ## Licenza
 
 Pixellino è **gratuito per le famiglie**: si può installare e usare sui propri computer, per sé e per i propri
 figli.
 
-**Scuole, associazioni, enti, aziende e professionisti** possono usarlo con una **licenza a pagamento**. Per
-informazioni scrivimi a **[imparaconpixellino@gmail.com](mailto:imparaconpixellino@gmail.com)**.
+**Scuole, associazioni, enti, aziende e professionisti** possono usarlo solo con un **permesso scritto**
+dell'autore, alle condizioni concordate caso per caso, anche a pagamento. Se ti interessa, scrivimi a
+**[imparaconpixellino@gmail.com](mailto:imparaconpixellino@gmail.com)**.
 
 Il codice è pubblico perché si possa vedere come funziona, ma non è open source: non si può modificare,
 ridistribuire o usare in altri progetti. Le condizioni complete sono in [LICENZA.md](LICENZA.md) (in inglese
