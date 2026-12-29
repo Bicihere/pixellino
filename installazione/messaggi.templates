@@ -24,3 +24,17 @@ Description: Non c'è abbastanza spazio libero
  .
  Premi Continua per spegnere il computer. Poi fai spazio come spiega la guida (punto 1) e rifai
  l'installazione.
+
+Template: pixellino/avviso
+Type: note
+Description: Prima di continuare: installi Pixellino a tuo rischio
+ Pixellino sta per essere installato accanto a ${NOME}. L'installazione crea le sue partizioni nello spazio
+ libero del disco e cambia l'avvio del computer. È stata provata, ma su pochi computer: non si possono
+ escludere problemi, fino alla perdita dei dati o a un computer che non si avvia più.
+ .
+ Pixellino è dato così com'è, senza garanzie: l'installazione è a tuo rischio e l'autore non risponde dei
+ danni (punto 6 della licenza). Per questo è consigliata, prima, una copia dei documenti importanti; chi sa
+ farlo può copiare anche l'intero disco, avvio compreso, per esempio con Clonezilla.
+ .
+ Premi Continua per scegliere dove installare Pixellino. Finora sul disco non è cambiato nulla: se vuoi
+ fermarti per fare la copia, puoi spegnere il computer.

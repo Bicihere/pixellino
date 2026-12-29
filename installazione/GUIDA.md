@@ -75,7 +75,9 @@ partono. La chiavetta scritta così parte anche con il Secure Boot acceso: non s
    nel nome** se compare due volte. Se scegli l'altra, l'installazione se ne accorge, lo dice e riavvia.
 2. Compare il menu di Pixellino: scegli **Installa Pixellino** (la voce "solo testo" serve solo se la
    grafica non si vede bene).
-3. Lingua, tastiera, rete e programmi sono già impostati. L'installatore chiede solo due cose:
+3. Lingua, tastiera, rete e programmi sono già impostati. Prima delle partizioni compare un **avviso** sui
+   rischi dell'installazione, che consiglia una copia dei dati: premi **Continua**. Poi l'installatore chiede
+   solo due cose:
    - **Metodo di partizionamento:** la prima voce è **"Installa Pixellino accanto a ..."**, con il nome del
      sistema che c'è già e lo spazio libero trovato: sceglila. Nel riepilogo controlla che le partizioni
      nuove siano nello spazio libero (circa 20 GB) e che quelle dell'altro sistema restino come sono, poi

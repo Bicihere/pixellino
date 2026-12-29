@@ -141,8 +141,8 @@ La guida completa, passo per passo e con le soluzioni ai problemi più comuni, �
 3. **Prepara la chiavetta:** scrivi il file sulla chiavetta così com'è, con "Scrittura immagine USB" su Linux
    Mint o con Rufus su Windows (modalità DD).
 4. **Installa:** avvia il PC dalla chiavetta (la voce con "UEFI" nel nome) e scegli **Installa Pixellino**.
-   L'installazione chiede solo dove metterlo (**"Installa Pixellino accanto a ..."**) e la password del
-   genitore. Il nome utente del genitore è sempre `genitore`.
+   Dopo un avviso sui rischi, l'installazione chiede solo dove metterlo (**"Installa Pixellino accanto a
+   ..."**) e la password del genitore. Il nome utente del genitore è sempre `genitore`.
 5. **Primo avvio:** parte da sola una procedura guidata che chiede il nome del bambino, i minuti di gioco
    (feriali e fine settimana), l'orario e una password per le impostazioni di "Esercizi". Poi installa i giochi
    in circa mezz'ora e riavvia.

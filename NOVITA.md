@@ -14,6 +14,8 @@ averla caricata su GitHub: per una correzione si fa una versione nuova.
   questo computer il codice non c'è ancora:** crealo dalla scrivania, con l'icona nuova **Codice di
   recupero**, e conservalo su un foglio con i documenti. Nelle installazioni nuove lo mostra la procedura
   guidata, alla fine.
+- **La chiavetta di installazione** mostra un avviso sui rischi prima di cambiare qualsiasi cosa sul disco,
+  e consiglia una copia dei dati. Il README e la guida hanno anche le domande frequenti.
 
 ## versione-38
 
