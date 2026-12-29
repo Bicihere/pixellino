@@ -1,0 +1,57 @@
+#!/bin/sh
+# Prepara un account dei giochi (progetto-multi-account.md): lo mette nel gruppo "giochi" e gli dà le
+# impostazioni dei giochi. Come root, dalla cartella sistema/ del progetto (usa i file che stanno qui):
+#
+#     sh prepara-account ACCOUNT
+#
+# Lo esegue installa.sh per ogni account dei giochi (a ogni aggiornamento) e, più avanti, account-giochi
+# quando ne crea uno nuovo. Si può rieseguire: non cambia quello che il bambino ha già scelto.
+# Non tocca la rete: il blocco lo rifà blocco-rete, che va eseguito subito dopo aver creato un account.
+set -eu
+cd "$(dirname "$0")"
+
+ACCOUNT=${1:?manca il nome dell account}
+CASA=$(getent passwd "$ACCOUNT" | cut -d: -f6)
+[ -n "$CASA" ] || { echo "Account $ACCOUNT inesistente" >&2; exit 1; }
+
+# Il gruppo dei bambini: lo usano il blocco della rete, le regole polkit e l'elenco degli account
+getent group giochi >/dev/null || addgroup --quiet giochi
+id -nG "$ACCOUNT" | tr ' ' '\n' | grep -qx giochi || adduser --quiet "$ACCOUNT" giochi
+
+install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 755 "$CASA/.config"
+
+# GCompris: il file è dell'account, così GCompris ricorda preferiti e livelli. Le impostazioni importanti
+# (lingua, schermo intero, niente scaricamenti, i percorsi della casa...) le rimette gcompris-giochi a ogni
+# avvio. Nelle installazioni fatte prima della fase 6 file e cartella erano di root (sola lettura): li si
+# restituisce all'account.
+install -d -o "$ACCOUNT" -g "$ACCOUNT" -m 755 "$CASA/.config/gcompris"
+if [ -e "$CASA/.config/gcompris/gcompris-qt.conf" ]; then
+	chown "$ACCOUNT:$ACCOUNT" "$CASA/.config/gcompris/gcompris-qt.conf"
+else
+	sed "s#/home/bambina/#$CASA/#g" gcompris-qt.conf >"$CASA/.config/gcompris/gcompris-qt.conf"
+	chown "$ACCOUNT:$ACCOUNT" "$CASA/.config/gcompris/gcompris-qt.conf"
+	chmod 644 "$CASA/.config/gcompris/gcompris-qt.conf"
+fi
+
+# KGeography: senza questo file, al primo avvio chiede quale carta usare (con un elenco lunghissimo).
+# La carta poi la sceglie carte-geografiche a ogni avvio, secondo il riquadro.
+if [ ! -e "$CASA/.config/kgeographyrc" ]; then
+	install -o "$ACCOUNT" -g "$ACCOUNT" -m 644 kgeographyrc "$CASA/.config/kgeographyrc"
+fi
+
+# Risorse di GCompris che Debian non ha (voci italiane, immagini, musica): dal secondo account in poi si
+# copiano da un account che le ha già
+sh ./voci-gcompris.sh "$ACCOUNT"
+
+# A tempo finito la sessione non si chiude: la schermata dei giochi resta sulla buonanotte, con il tasto
+# Spegni ("lock" in questa sessione non fa nulla). timekpr conosce solo gli account che c'erano quando è
+# partito: un account appena creato lo imposta account-giochi, dopo aver riavviato timekpr.
+if [ -z "${IN_AVVIO:-}" ] && command -v timekpra >/dev/null; then
+	for _ in $(seq 1 20); do
+		timekpra --userinfo "$ACCOUNT" 2>/dev/null | grep -q '^LOCKOUT_TYPE' && break
+		sleep 1
+	done
+	timekpra --setlockouttype "$ACCOUNT" lock >/dev/null 2>&1 ||
+		echo "Attenzione: timekpr non impostato su lock per $ACCOUNT" >&2
+fi
+echo "Account dei giochi pronto: $ACCOUNT"

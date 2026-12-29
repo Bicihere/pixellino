@@ -1,8 +1,9 @@
 // Il codice di recupero della password del genitore (/usr/local/sbin/codice-recupero, con pkexec):
 // - gli amministratori (gruppo sudo), davanti allo schermo, possono crearne uno nuovo senza password
 //   (finestra "Codice di recupero" della loro scrivania; nelle loro sessioni non c'è un agente polkit);
-// - la bambina, davanti allo schermo, può solo provare a usarlo ("Ho dimenticato la password" nella domanda
-//   di Ctrl+Alt+G): senza il codice giusto non cambia niente. Mai "crea": vedrebbe il codice nuovo.
+// - i bambini (gli account del gruppo giochi), davanti allo schermo, possono solo provare a usarlo ("Ho
+//   dimenticato la password" nella domanda di Ctrl+Alt+G): senza il codice giusto non cambia niente. Mai
+//   "crea": vedrebbero il codice nuovo.
 // La installa sistema/installa.sh in /etc/polkit-1/rules.d/50-codice-recupero.rules.
 polkit.addRule(function(action, subject) {
     if (action.id != "org.freedesktop.policykit.exec" ||
@@ -13,7 +14,7 @@ polkit.addRule(function(action, subject) {
     if (subject.isInGroup("sudo")) {
         return polkit.Result.YES;
     }
-    if (subject.user == "bambina" &&
+    if (subject.isInGroup("giochi") &&
         action.lookup("command_line") == "/usr/local/sbin/codice-recupero reimposta") {
         return polkit.Result.YES;
     }

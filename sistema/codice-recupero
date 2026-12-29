@@ -33,6 +33,10 @@ import sys
 import time
 from pathlib import Path
 
+# Il modulo degli account dei giochi: installato in /usr/local/lib/pixellino, o accanto a questo file
+sys.path[:0] = ["/usr/local/lib/pixellino", str(Path(__file__).resolve().parent)]
+import account_giochi  # noqa: E402
+
 IMPRONTA = Path("/etc/giochi/codice-recupero")
 CREATO = Path("/etc/giochi/codice-recupero.creato")
 TENTATIVI = Path("/var/lib/giochi/codice-recupero-tentativi.json")
@@ -134,8 +138,17 @@ def cambia_password_genitore(utente: str, password: str) -> None:
 
 
 def cambia_password_esercizi(utente: str, password: str) -> None:
-    subprocess.run(["runuser", "-u", "bambina", "--", "python3", "-I", str(PREPARA_ESERCIZI), utente],
-                   input=password, text=True, check=True, capture_output=True)
+    """La password delle impostazioni di Esercizi, in ogni account dei giochi (ognuno ha le sue
+    impostazioni). Prova in tutti; se uno non riesce, alla fine l'errore."""
+    errore = None
+    for account in account_giochi.elenco():
+        try:
+            subprocess.run(["runuser", "-u", account, "--", "python3", "-I", str(PREPARA_ESERCIZI), utente],
+                           input=password, text=True, check=True, capture_output=True)
+        except subprocess.CalledProcessError as e:
+            errore = e
+    if errore:
+        raise errore
 
 
 def reimposta(righe: list[str]) -> tuple[int, str]:

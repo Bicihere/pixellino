@@ -59,9 +59,15 @@ fi
 # Aggiornamenti di Debian automatici, ogni giorno (configurazione standard di unattended-upgrades)
 install -m 644 aggiornamenti-automatici.conf /etc/apt/apt.conf.d/52giochi-aggiornamenti-automatici
 
-# --- Account della bambina --------------------------------------------------------------------------
-# Senza password (bloccata): entra solo con l'accesso automatico. Il nome vero lo mette la procedura guidata.
+# --- Account dei giochi ------------------------------------------------------------------------------
+# Il primo account dei giochi, "bambina": senza password (bloccata), entra solo con l'accesso automatico. Il
+# nome vero e il genere li mette la procedura guidata. Tutti gli account dei giochi stanno nel gruppo
+# "giochi" (progetto-multi-account.md): lo usano il blocco della rete, le regole polkit e
+# account_giochi.py. Il resto della preparazione di ogni account è più sotto (prepara-account).
 id bambina >/dev/null 2>&1 || adduser --disabled-password --comment "" bambina
+getent group giochi >/dev/null || addgroup --quiet giochi
+id -nG bambina | tr ' ' '\n' | grep -qx giochi || adduser --quiet bambina giochi
+install -D -m 644 account_giochi.py /usr/local/lib/pixellino/account_giochi.py
 
 # --- Sessione "Giochi", schermata, protezioni --------------------------------------------------------
 install -d -m 755 /opt/schermata
@@ -117,24 +123,19 @@ fi
 install -D -m 644 pixellino-bitlocker.service /etc/systemd/system/pixellino-bitlocker.service
 systemctl daemon-reload
 systemctl enable pixellino-bitlocker.service
-# A tempo finito la sessione della bambina non si chiude più: la schermata dei giochi resta sulla buonanotte,
-# con il tasto Spegni; il genitore entra con Ctrl+Alt+G. timekpr "lock" in questa sessione non fa nulla.
-# Al primo avvio lo imposta la procedura guidata; qui per i sistemi già installati.
-if [ -z "$IN_AVVIO" ] && id bambina >/dev/null 2>&1 && command -v timekpra >/dev/null; then
-	for _ in $(seq 1 20); do
-		timekpra --userinfo bambina 2>/dev/null | grep -q '^LOCKOUT_TYPE' && break
-		sleep 1
-	done
-	timekpra --setlockouttype bambina lock >/dev/null 2>&1 || echo "Attenzione: timekpr non impostato su lock" >&2
-fi
 install -D -m 644 lightdm-bambina.conf /etc/lightdm/lightdm.conf.d/50-bambina.conf
 install -D -m 644 xorg-niente-console.conf /etc/X11/xorg.conf.d/50-niente-console.conf
 install -D -m 644 sysrq-bambini.conf /etc/sysctl.d/50-sysrq-bambini.conf
 sysctl -q -p /etc/sysctl.d/50-sysrq-bambini.conf
-install -D -m 644 blocco-rete-bambina.nft /etc/giochi/blocco-rete-bambina.nft
+# Nessuna rete per gli account dei giochi: le regole le scrive blocco-rete con gli account del gruppo
+# "giochi" (fino alla versione-40 erano in un file fisso, /etc/giochi/blocco-rete-bambina.nft)
+install -D -m 755 blocco-rete /usr/local/sbin/blocco-rete
+rm -f /etc/giochi/blocco-rete-bambina.nft
 install -D -m 644 blocco-rete-bambina.service /etc/systemd/system/blocco-rete-bambina.service
 systemctl daemon-reload
 systemctl enable --now blocco-rete-bambina.service
+# Le regole nuove subito, in una transazione (un restart del servizio toglierebbe la tabella per un attimo)
+/usr/local/sbin/blocco-rete
 
 # --- Pixellino: schermata di accensione e sfondo dell'accesso del genitore -----------------------------
 install -d -m 755 /usr/share/pixellino
@@ -212,28 +213,13 @@ if [ ! -e /var/lib/alsa/asound.state ]; then
 	amixer -q sset Master 80% unmute 2>/dev/null && alsactl store || true
 fi
 
-# --- Impostazioni dei giochi nell'account della bambina ---------------------------------------------
-install -d -o bambina -g bambina -m 755 /home/bambina/.config
-
-# GCompris: il file è della bambina, così GCompris ricorda preferiti e livelli. Le impostazioni
-# importanti (lingua, schermo intero, niente scaricamenti...) le rimette gcompris-giochi a ogni avvio.
-# Nelle installazioni fatte prima della fase 6 file e cartella erano di root (sola lettura): li si
-# restituisce alla bambina.
-install -d -o bambina -g bambina -m 755 /home/bambina/.config/gcompris
-if [ -e /home/bambina/.config/gcompris/gcompris-qt.conf ]; then
-	chown bambina:bambina /home/bambina/.config/gcompris/gcompris-qt.conf
-else
-	install -o bambina -g bambina -m 644 gcompris-qt.conf /home/bambina/.config/gcompris/gcompris-qt.conf
-fi
-
-# KGeography: senza questo file, al primo avvio chiede quale carta usare (con un elenco lunghissimo).
-# La carta poi la sceglie carte-geografiche a ogni avvio, secondo il riquadro.
-if [ ! -e /home/bambina/.config/kgeographyrc ]; then
-	install -o bambina -g bambina -m 644 kgeographyrc /home/bambina/.config/kgeographyrc
-fi
-
-# Risorse di GCompris che Debian non ha (voci italiane, immagini, musica); salta quelle già a posto
-sh ./voci-gcompris.sh
+# --- Impostazioni dei giochi in ogni account dei giochi ---------------------------------------------
+# GCompris, KGeography, le risorse di GCompris e timekpr ("lock"): prepara-account, per ogni account del
+# gruppo "giochi". Al primo avvio timekpr lo imposta la procedura guidata (IN_AVVIO).
+export IN_AVVIO
+for account in $(getent group giochi | cut -d: -f4 | tr ',' ' '); do
+	id "$account" >/dev/null 2>&1 && sh ./prepara-account "$account"
+done
 
 # --- Traduzioni --------------------------------------------------------------------------------------
 # Traduzioni italiane mancanti nei pacchetti (traduzioni/NOME.po per il catalogo NOME.mo).

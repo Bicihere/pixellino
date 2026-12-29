@@ -1,0 +1,40 @@
+#!/bin/sh
+# Nessuna connessione di rete per i programmi degli account dei giochi (i bambini: gruppo "giochi"; sui
+# computer di prima del gruppo, l'account "bambina"): né internet né la macchina stessa (127.0.0.1, ::1).
+# Gli altri utenti, gli aggiornamenti e la sincronizzazione dell'orologio non cambiano. Le comunicazioni
+# locali tra i programmi (X, audio, D-Bus) usano socket Unix e non passano da qui.
+#
+# La regola si scrive con gli uid degli account ("meta skgid" non basterebbe: guarda solo il gruppo
+# principale del processo, e quello di ogni account è il suo). Tutto in una transazione: la tabella vecchia
+# sparisce e la nuova compare insieme, senza un momento con la rete aperta.
+#
+# Lo esegue blocco-rete-bambina.service all'accensione, prima della rete e della sessione grafica, e va
+# rieseguito quando si aggiunge o si toglie un account. Come root. Con --stampa scrive le regole senza
+# caricarle.
+set -eu
+
+account=$(getent group giochi | cut -d: -f4 | tr ',' ' ')
+[ -n "$account" ] || account=bambina
+
+uid=""
+for a in $account; do
+	numero=$(id -u "$a" 2>/dev/null) || continue
+	uid="${uid:+$uid, }$numero"
+done
+
+regole() {
+	echo "table inet blocco_bambina"
+	echo "delete table inet blocco_bambina"
+	echo "table inet blocco_bambina {"
+	echo "    chain uscita {"
+	echo "        type filter hook output priority filter; policy accept;"
+	[ -z "$uid" ] || echo "        meta skuid { $uid } counter reject"
+	echo "    }"
+	echo "}"
+}
+
+if [ "${1:-}" = --stampa ]; then
+	regole
+else
+	regole | nft -f -
+fi

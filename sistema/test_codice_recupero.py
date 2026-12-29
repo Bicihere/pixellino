@@ -11,6 +11,7 @@ import stat
 import subprocess
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 QUI = Path(__file__).resolve().parent
@@ -127,6 +128,21 @@ class CodiceRecupero(unittest.TestCase):
         cr.scrivi_sicuro(cr.TENTATIVI, '{"sbagliati": 40, "ultimo": 1000}', 0o600)
         self.assertEqual(cr.attesa(1000), cr.ATTESA_MASSIMA)
 
+    def test_la_password_di_esercizi_in_ogni_account_dei_giochi(self):
+        cr.cambia_password_esercizi = self.originali[4]
+        lanciati = []
+
+        def finto_run(comando, **_opzioni):
+            lanciati.append(comando[2])                          # runuser -u ACCOUNT ...
+            if comando[2] == "gioca2":
+                raise subprocess.CalledProcessError(1, comando)
+            return subprocess.CompletedProcess(comando, 0)
+        with mock.patch.object(cr.account_giochi, "elenco", return_value=["bambina", "gioca2", "gioca3"]), \
+                mock.patch.object(cr.subprocess, "run", finto_run):
+            with self.assertRaises(subprocess.CalledProcessError):     # uno non riesce: errore alla fine,
+                cr.cambia_password_esercizi("genitore", "x")
+        self.assertEqual(lanciati, ["bambina", "gioca2", "gioca3"])     # ma ci prova in tutti
+
     def test_il_codice_giusto_azzera_i_tentativi(self):
         codice = cr.crea()
         cr.reimposta(["AAAA-AAAA-AAAA", "x", "esercizi"])
@@ -134,10 +150,10 @@ class CodiceRecupero(unittest.TestCase):
         self.assertEqual(cr.reimposta([codice, "x", "esercizi"])[0], cr.FATTO)
         self.assertEqual(cr.leggi_tentativi()["sbagliati"], 0)
 
-    def test_la_regola_polkit_permette_alla_bambina_solo_reimposta(self):
+    def test_la_regola_polkit_permette_ai_bambini_solo_reimposta(self):
         regola = (QUI / "codice-recupero.rules").read_text()
         self.assertIn('"/usr/local/sbin/codice-recupero reimposta"', regola)
-        self.assertIn('subject.user == "bambina"', regola)
+        self.assertIn('subject.isInGroup("giochi")', regola)
         # e la domanda di Ctrl+Alt+G chiama proprio quel comando
         accesso = (QUI / "accesso-genitore").read_text()
         self.assertIn('["pkexec", "/usr/local/sbin/codice-recupero", "reimposta"]', accesso)
