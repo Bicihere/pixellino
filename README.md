@@ -14,6 +14,8 @@
 
 https://github.com/user-attachments/assets/9d335f8c-30e2-4543-9b08-79621dff32d0
 
+<p align="center"><a href="https://youtu.be/fwJAI4RhXQo">▶️ Guarda il trailer su YouTube</a></p>
+
 ## Che cos'è Pixellino
 
 Pixellino è un progetto nato per **insegnare a usare il computer ai bambini, dalla prima elementare in poi**.
