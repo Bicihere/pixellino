@@ -6,14 +6,9 @@ sempre; Pixellino si sceglie all'accensione. Non si può installare accanto a De
 che si avvia dalla stessa cartella (per esempio LMDE o MX Linux): l'installazione se ne accorge e si ferma
 senza cambiare nulla.
 
-> [!WARNING]
-> **Installi Pixellino a tuo rischio.** Lo spazio sul disco lo liberi tu, prima, riducendo la partizione del
-> sistema che c'è già: è il passaggio più delicato. L'installazione poi crea le partizioni di Pixellino nello
-> spazio liberato e cambia l'avvio del computer. È stata provata, ma su pochi computer: non si possono
-> escludere problemi, fino alla perdita dei dati o a un computer che non si avvia più. **Prima di iniziare
-> fai una copia di tutti i documenti importanti.** Pixellino è un progetto personale e gratuito, dato così
-> com'è e senza garanzie: nei limiti consentiti dalla legge, l'autore non risponde di danni ai dati, ai
-> programmi o al computer (punto 6 della [licenza](../LICENZA.md)).
+> [!NOTE]
+> Pixellino modifica l'avvio del computer: l'installazione è a tuo rischio (punto 6 della [licenza](../LICENZA.md)).
+> Come prima di ogni intervento sul disco, è una buona idea fare una copia dei documenti importanti.
 
 Servono:
 
@@ -75,8 +70,8 @@ partono. La chiavetta scritta così parte anche con il Secure Boot acceso: non s
    nel nome** se compare due volte. Se scegli l'altra, l'installazione se ne accorge, lo dice e riavvia.
 2. Compare il menu di Pixellino: scegli **Installa Pixellino** (la voce "solo testo" serve solo se la
    grafica non si vede bene).
-3. Lingua, tastiera, rete e programmi sono già impostati. Prima delle partizioni compare un **avviso** sui
-   rischi dell'installazione, che consiglia una copia dei dati: premi **Continua**. Poi l'installatore chiede
+3. Lingua, tastiera, rete e programmi sono già impostati. Prima delle partizioni compare un breve
+   promemoria: premi **Continua**. Poi l'installatore chiede
    solo due cose:
    - **Metodo di partizionamento:** la prima voce è **"Installa Pixellino accanto a ..."**, con il nome del
      sistema che c'è già e lo spazio libero trovato: sceglila. Nel riepilogo controlla che le partizioni

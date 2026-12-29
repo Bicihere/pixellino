@@ -5,7 +5,7 @@
 #   (altrimenti la ricetta delle partizioni fallisce con "Nessun file system di root", che non dice perché);
 # - se c'è già un altro Debian (non Pixellino), o un derivato che usa EFI/debian (LMDE, MX...): si ferma
 #   (Pixellino userebbe la sua stessa cartella EFI);
-# - mostra l'avviso sui rischi dell'installazione e consiglia una copia dei dati (solo Continua);
+# - mostra un breve promemoria: installazione a proprio rischio, meglio una copia dei dati (solo Continua);
 # - se la partizione EFI dell'altro sistema non ha il suo tipo: glielo mette, così l'installatore la riusa
 #   invece di crearne una seconda (PC fisso, 24 dicembre);
 # - nel menu "Metodo di partizionamento" mette per prima la voce "Installa Pixellino accanto a ...", che usa
@@ -81,12 +81,11 @@ altro_debian=$(echo "$sistemi" | sed -n 's/^debian|\([^|]*\)|.*/\1/p' | head -n 
 disco=$(disco_di "$scelta")
 nomi=$(echo "$sistemi" | elenco_nomi)
 
-# --- L'avviso sui rischi, prima di cambiare qualsiasi cosa sul disco (solo Continua, non ferma nulla) ------
-db_subst pixellino/avviso NOME "$nomi"
+# --- Il promemoria sui rischi, prima di cambiare qualsiasi cosa sul disco (solo Continua, non ferma nulla) -
 db_fset pixellino/avviso seen false
 db_input critical pixellino/avviso || true
 db_go || true
-registra "avviso sui rischi mostrato"
+registra "promemoria sui rischi mostrato"
 
 # --- Il tipo della partizione EFI, se manca ------------------------------------------------------------
 case " $efi_senza " in *" $scelta "*)

@@ -120,14 +120,9 @@ MX Linux): l'installazione se ne accorge e si ferma senza cambiare nulla.
 
 ## Installazione
 
-> [!WARNING]
-> **Installi Pixellino a tuo rischio.** Lo spazio sul disco lo liberi tu, prima, riducendo la partizione del
-> sistema che c'è già: è il passaggio più delicato. L'installazione poi crea le partizioni di Pixellino nello
-> spazio liberato e cambia l'avvio del computer. È stata provata, ma su pochi computer: non si possono
-> escludere problemi, fino alla perdita dei dati o a un computer che non si avvia più. **Prima di iniziare
-> fai una copia di tutti i documenti importanti.** Pixellino è un progetto personale e gratuito, dato così
-> com'è e senza garanzie: nei limiti consentiti dalla legge, l'autore non risponde di danni ai dati, ai
-> programmi o al computer (punto 6 della [licenza](LICENZA.md)).
+> [!NOTE]
+> Pixellino modifica l'avvio del computer: l'installazione è a tuo rischio (punto 6 della [licenza](LICENZA.md)).
+> Come prima di ogni intervento sul disco, è una buona idea fare una copia dei documenti importanti.
 
 La guida completa, passo per passo e con le soluzioni ai problemi più comuni, è in
 **[installazione/GUIDA.md](installazione/GUIDA.md)**. In breve:
@@ -141,7 +136,7 @@ La guida completa, passo per passo e con le soluzioni ai problemi più comuni, �
 3. **Prepara la chiavetta:** scrivi il file sulla chiavetta così com'è, con "Scrittura immagine USB" su Linux
    Mint o con Rufus su Windows (modalità DD).
 4. **Installa:** avvia il PC dalla chiavetta (la voce con "UEFI" nel nome) e scegli **Installa Pixellino**.
-   Dopo un avviso sui rischi, l'installazione chiede solo dove metterlo (**"Installa Pixellino accanto a
+   Dopo un breve promemoria, l'installazione chiede solo dove metterlo (**"Installa Pixellino accanto a
    ..."**) e la password del genitore. Il nome utente del genitore è sempre `genitore`.
 5. **Primo avvio:** parte da sola una procedura guidata che chiede il nome del bambino, i minuti di gioco
    (feriali e fine settimana), l'orario e una password per le impostazioni di "Esercizi". Poi installa i giochi
@@ -202,10 +197,8 @@ usarlo solo con un mio [permesso scritto](#licenza).
 <summary><b>Rischio di perdere Windows o i miei documenti?</b></summary>
 
 Pixellino si installa accanto al sistema che c'è già, in uno spazio libero del disco: Windows (o Linux) resta
-com'è e parte come sempre. Il passaggio più delicato è ridurre la partizione per fare spazio, che si fa prima
-dell'installazione; l'installazione poi cambia l'avvio del computer. Sono operazioni provate, ma su pochi
-computer e non a rischio zero: per questo, prima di iniziare, fai una copia dei documenti importanti e leggi
-l'[avviso](#installazione) all'inizio dell'installazione.
+com'è e parte come sempre. Come prima di ogni intervento sul disco, è una buona idea fare una copia dei
+documenti importanti.
 
 </details>
 <details>
