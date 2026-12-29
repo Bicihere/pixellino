@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Pixellino
+Description=Pixellino che saluta, con i quadratini colorati che si accendono durante l'avvio
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/pixellino
+ScriptFile=/usr/share/plymouth/themes/pixellino/pixellino.script

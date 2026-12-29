@@ -1,0 +1,288 @@
+# Gli indovinelli del guardiano dell'avventura (progetto-avventura.md, punto 8). La risposta si scrive con la
+# tastiera, una lettera (o una cifra) per casella. Si possono correggere e aggiungere qui; ogni torre ne pesca
+# alcuni a caso dal suo gruppo (il mondo dice quali gruppi e quanti, in avventura.toml).
+#
+#   domanda   quello che dice il drago (e si legge nel fumetto)
+#   risposta  la parola o il numero, senza accenti né spazi (le parole in maiuscolo)
+#   traduzione   solo per l'inglese: la domanda in italiano (il pulsante "In italiano")
+#
+# Per una bambina di seconda elementare: parole che conosce, da 3 a 10 lettere, con le doppie e i suoni
+# difficili del dettato (gn, gl, sc, ch); numeri fino a 1000; in inglese, animali e oggetti di scuola.
+
+[[parole]]
+domanda = "Ho quattro zampe, i baffi e la coda. Faccio miao. Chi sono?"
+risposta = "GATTO"
+
+[[parole]]
+domanda = "Sono gialla e curva, e le scimmie mi adorano. Che frutto sono?"
+risposta = "BANANA"
+
+[[parole]]
+domanda = "Cado dal cielo quando è nuvoloso e ti bagno. Che cosa sono?"
+risposta = "PIOGGIA"
+
+[[parole]]
+domanda = "Ho tante pagine e dentro ci sono le storie. Che cosa sono?"
+risposta = "LIBRO"
+
+[[parole]]
+domanda = "Sono bianca e fredda, e d'inverno con me fai il pupazzo. Che cosa sono?"
+risposta = "NEVE"
+
+[[parole]]
+domanda = "Brillo di notte nel cielo: a volte sono tonda, a volte a spicchio. Chi sono?"
+risposta = "LUNA"
+
+[[parole]]
+domanda = "Sono arancione e lunga, e piaccio tanto ai conigli. Che cosa sono?"
+risposta = "CAROTA"
+
+[[parole]]
+domanda = "Ho tanti tasti, e con me scrivi le lettere sul computer. Che cosa sono?"
+risposta = "TASTIERA"
+
+[[parole]]
+domanda = "Vivo nel mare, ho le pinne e nuoto tutto il giorno. Chi sono?"
+risposta = "PESCE"
+
+[[parole]]
+domanda = "Mi metti in testa quando fa freddo o quando c'è tanto sole. Che cosa sono?"
+risposta = "CAPPELLO"
+
+[[parole]]
+domanda = "Sono il re della savana e ho una grande criniera. Chi sono?"
+risposta = "LEONE"
+
+[[parole]]
+domanda = "Sono verde, salto negli stagni e faccio cra cra. Chi sono?"
+risposta = "RANA"
+
+[[parole]]
+domanda = "Ho sette colori e compaio nel cielo dopo la pioggia. Chi sono?"
+risposta = "ARCOBALENO"
+
+[[parole]]
+domanda = "Quando sei stanca, la sera, vai a dormire dentro di me. Che cosa sono?"
+risposta = "LETTO"
+
+[[parole]]
+domanda = "Sono un dolce, e al compleanno sopra di me ci sono le candeline. Che cosa sono?"
+risposta = "TORTA"
+
+[[parole]]
+domanda = "Mi guardi e vedi la tua faccia. Che cosa sono?"
+risposta = "SPECCHIO"
+
+[[parole]]
+domanda = "Ho otto zampe e faccio la ragnatela. Chi sono?"
+risposta = "RAGNO"
+
+[[parole]]
+domanda = "Sono verde, sto sugli alberi, e in autunno cado per terra. Che cosa sono?"
+risposta = "FOGLIA"
+
+[[parole]]
+domanda = "Mi metti ai piedi per camminare e correre. Che cosa sono?"
+risposta = "SCARPA"
+
+[[parole]]
+domanda = "Sono piccola, di metallo, e apro le porte. Che cosa sono?"
+risposta = "CHIAVE"
+
+[[parole]]
+domanda = "Ho le ali e le piume, e faccio il nido sugli alberi. Chi sono?"
+risposta = "UCCELLO"
+
+[[parole]]
+domanda = "Mi usi per tagliare la carta e ho due lame. Che cosa sono?"
+risposta = "FORBICI"
+
+[[numeri]]
+domanda = "10, 20, 30... Che numero viene dopo?"
+risposta = "40"
+
+[[numeri]]
+domanda = "Che numero viene subito dopo il 99?"
+risposta = "100"
+
+[[numeri]]
+domanda = "2, 4, 6, 8... Che numero viene dopo?"
+risposta = "10"
+
+[[numeri]]
+domanda = "100, 200, 300... Che numero viene dopo?"
+risposta = "400"
+
+[[numeri]]
+domanda = "Ho tre gatti, e ognuno ha quattro zampe. Quante zampe ci sono in tutto?"
+risposta = "12"
+
+[[numeri]]
+domanda = "Quanti giorni ci sono in una settimana?"
+risposta = "7"
+
+[[numeri]]
+domanda = "Quanti mesi ci sono in un anno?"
+risposta = "12"
+
+[[numeri]]
+domanda = "5, 10, 15... Che numero viene dopo?"
+risposta = "20"
+
+[[numeri]]
+domanda = "Che numero viene subito prima del 1000?"
+risposta = "999"
+
+[[numeri]]
+domanda = "Ho 8 caramelle e ne mangio 3. Quante me ne restano?"
+risposta = "5"
+
+[[numeri]]
+domanda = "Un ragno ha 8 zampe. Quante zampe hanno due ragni?"
+risposta = "16"
+
+[[numeri]]
+domanda = "Quanti minuti ci sono in un'ora?"
+risposta = "60"
+
+[[numeri]]
+domanda = "Una mano ha 5 dita. Quante dita hanno due mani?"
+risposta = "10"
+
+[[numeri]]
+domanda = "Il mio castello ha 3 torri e io ne ho accese 2. Quante ne mancano?"
+risposta = "1"
+
+[[numeri]]
+domanda = "50, 60, 70... Che numero viene dopo?"
+risposta = "80"
+
+[[numeri]]
+domanda = "Quanto fa 500 più 500?"
+risposta = "1000"
+
+[[numeri]]
+domanda = "Quanto fa 25 più 25?"
+risposta = "50"
+
+[[numeri]]
+domanda = "Ho 20 biscotti e ne do 5 a Pixellino. Quanti me ne restano?"
+risposta = "15"
+
+# L'inglese delle prime lezioni (il genitore: animali facili e oggetti di scuola), con frasi corte:
+# I am, I have got, I can. L'inglese è quello britannico della scuola (RUBBER, la gomma).
+
+[[inglese]]
+domanda = "I say meow and I like milk. What am I?"
+risposta = "CAT"
+traduzione = "Faccio miao e mi piace il latte. Chi sono?"
+
+[[inglese]]
+domanda = "I say woof woof. What am I?"
+risposta = "DOG"
+traduzione = "Faccio bau bau. Chi sono?"
+
+[[inglese]]
+domanda = "I live in the water and I can swim. What am I?"
+risposta = "FISH"
+traduzione = "Vivo nell'acqua e so nuotare. Chi sono?"
+
+[[inglese]]
+domanda = "I have got wings and I can fly. What am I?"
+risposta = "BIRD"
+traduzione = "Ho le ali e so volare. Chi sono?"
+
+[[inglese]]
+domanda = "I say moo and I give you milk. What am I?"
+risposta = "COW"
+traduzione = "Faccio muu e ti do il latte. Chi sono?"
+
+[[inglese]]
+domanda = "I am yellow and I say quack quack. What am I?"
+risposta = "DUCK"
+traduzione = "Sono giallo e faccio qua qua. Chi sono?"
+
+[[inglese]]
+domanda = "I am pink and I say oink oink. What am I?"
+risposta = "PIG"
+traduzione = "Sono rosa e faccio oink oink. Chi sono?"
+
+[[inglese]]
+domanda = "I am white and I say baa. What am I?"
+risposta = "SHEEP"
+traduzione = "Sono bianca e faccio bee. Chi sono?"
+
+[[inglese]]
+domanda = "I am green, I can jump and I say ribbit. What am I?"
+risposta = "FROG"
+traduzione = "Sono verde, so saltare e faccio cra cra. Chi sono?"
+
+[[inglese]]
+domanda = "I am the king of the animals and I say roar! What am I?"
+risposta = "LION"
+traduzione = "Sono il re degli animali e faccio roar! Chi sono?"
+
+[[inglese]]
+domanda = "I am small and grey, and I like cheese. What am I?"
+risposta = "MOUSE"
+traduzione = "Sono piccolo e grigio, e mi piace il formaggio. Chi sono?"
+
+[[inglese]]
+domanda = "I have got long ears and I like carrots. What am I?"
+risposta = "RABBIT"
+traduzione = "Ho le orecchie lunghe e mi piacciono le carote. Chi sono?"
+
+[[inglese]]
+domanda = "I can run fast and you can ride me. What am I?"
+risposta = "HORSE"
+traduzione = "So correre veloce e puoi salire sulla mia groppa. Chi sono?"
+
+[[inglese]]
+domanda = "I am big and grey, and I have got a long nose. What am I?"
+risposta = "ELEPHANT"
+traduzione = "Sono grande e grigio, e ho un naso lunghissimo. Chi sono?"
+
+[[inglese]]
+domanda = "You read me and I have got pages. What am I?"
+risposta = "BOOK"
+traduzione = "Mi leggi e ho tante pagine. Che cosa sono?"
+
+[[inglese]]
+domanda = "You write with me. I am blue or black. What am I?"
+risposta = "PEN"
+traduzione = "Scrivi con me, e sono blu o nera. Che cosa sono?"
+
+[[inglese]]
+domanda = "You write and draw with me, and I am made of wood. What am I?"
+risposta = "PENCIL"
+traduzione = "Con me scrivi e disegni, e sono fatta di legno. Che cosa sono?"
+
+[[inglese]]
+domanda = "I am small and I clean your mistakes. What am I?"
+risposta = "RUBBER"
+traduzione = "Sono piccola e cancello i tuoi errori. Che cosa sono?"
+
+[[inglese]]
+domanda = "I am long and straight, and you draw lines with me. What am I?"
+risposta = "RULER"
+traduzione = "Sono lungo e dritto, e con me tiri le righe. Che cosa sono?"
+
+[[inglese]]
+domanda = "You cut paper with me. What am I?"
+risposta = "SCISSORS"
+traduzione = "Con me tagli la carta. Che cosa sono?"
+
+[[inglese]]
+domanda = "I am sticky and you stick paper with me. What am I?"
+risposta = "GLUE"
+traduzione = "Sono appiccicosa, e con me attacchi la carta. Che cosa sono?"
+
+[[inglese]]
+domanda = "You put your books in me and you take me to school. What am I?"
+risposta = "SCHOOLBAG"
+traduzione = "Metti i libri dentro di me e mi porti a scuola. Che cosa sono?"
+
+[[inglese]]
+domanda = "You sit on me in the classroom. What am I?"
+risposta = "CHAIR"
+traduzione = "In classe ti siedi su di me. Che cosa sono?"

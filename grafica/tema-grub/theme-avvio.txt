@@ -1,0 +1,90 @@
+# Tema del menu di accensione: il menu dell'altro sistema (Linux Mint, Ubuntu...) con la voce "Pixellino"
+# (configura-menu-altro.sh lo copia lì come theme.txt), oppure il menu di Pixellino accanto a Windows, Fedora
+# e agli altri (installazione/avvio-accanto). È il menu di tutto il computer, non di Pixellino: fondo scuro e
+# neutro, e solo la riga di Pixellino è colorata, con il suo disegno. "Linux Mint" nella seconda scritta è un
+# segnaposto: i due script lo sostituiscono con i nomi veri degli altri sistemi. La chiavetta di installazione usa invece
+# theme-comune.txt + theme-chiavetta.txt (il paesaggio di Pixellino).
+#
+# GRUB non sa colorare una voce sola: la riga colorata è un'immagine messa esattamente dietro la prima voce,
+# che è sempre "Pixellino" (/etc/grub.d/09_pixellino prima delle voci dell'altro sistema, oppure
+# /boot/grub/pixellino-menu.cfg nel menu di Pixellino). Le misure sono legate:
+# - immagine: a sinistra del menu + item_padding, in alto come il menu + item_padding;
+#   larghezza = larghezza del menu - 2 x item_padding - 2; altezza = item_height + 12 (la cornice della
+#   voce scelta ha 6 pixel per lato, fuori dalla voce)
+# - il disegno è grafica/pixellino.py (riga_avvio), che va rifatto se cambiano queste misure.
+# Le voci sono basse e il menu lungo fino in fondo, perché GRUB non debba farlo scorrere: se scorre, la riga
+# colorata non è più dietro "Pixellino".
+title-text: ""
+desktop-color: "#1b1c22"
+message-color: "#2b2d42"
+message-bg-color: "#ffffff"
+terminal-font: "DejaVu Sans Regular 18"
+terminal-box: "scelta_*.png"
+
++ label {
+  left = 50%-360
+  top = 9%
+  width = 720
+  align = "left"
+  font = "DejaVu Sans Bold 28"
+  color = "#f2f2f7"
+  text = "Quale sistema vuoi avviare?"
+}
++ label {
+  left = 50%-360
+  top = 9%+44
+  width = 720
+  align = "left"
+  font = "DejaVu Sans Regular 18"
+  color = "#a6a8b8"
+  text = "Pixellino: i giochi.     Linux Mint: il computer di sempre."
+}
+
+# Tutte le voci in bianco (anche quella di Pixellino, sul viola); la voce scelta ha la cornice gialla
++ boot_menu {
+  left = 50%-360
+  top = 22%
+  width = 720
+  height = 64%
+  item_font = "DejaVu Sans Bold 28"
+  item_color = "#ececf2"
+  selected_item_font = "DejaVu Sans Bold 28"
+  selected_item_color = "#ffffff"
+  selected_item_pixmap_style = "cornice_*.png"
+  item_height = 64
+  item_padding = 24
+  item_spacing = 24
+  icon_width = 0
+  icon_height = 0
+  scrollbar = false
+}
+
+# La riga di Pixellino: dichiarata dopo il menu, GRUB la disegna sotto le scritte
++ image {
+  left = 50%-336
+  top = 22%+24
+  width = 670
+  height = 76
+  file = "riga-pixellino.png"
+}
+
+# Il conto alla rovescia (GRUB scrive lui il testo, con i secondi che mancano)
++ label {
+  id = "__timeout__"
+  left = 50%-360
+  top = 88%
+  width = 720
+  align = "left"
+  font = "DejaVu Sans Regular 18"
+  color = "#a6a8b8"
+  text = "Parte da solo tra %d secondi"
+}
++ label {
+  left = 50%-360
+  top = 88%+30
+  width = 720
+  align = "left"
+  font = "DejaVu Sans Regular 18"
+  color = "#a6a8b8"
+  text = "Frecce: scegli     Invio: avvia"
+}

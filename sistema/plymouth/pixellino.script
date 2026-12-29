@@ -1,0 +1,45 @@
+# Schermata di accensione di Pixellino (Plymouth, modulo "script"). La installa sistema/installa.sh.
+# Sfondo che sfuma dall'azzurro al rosa (i colori del cielo di Pixellino), Pixellino con la scritta al
+# centro, sotto cinque quadratini che si accendono man mano che l'avvio procede.
+Window.SetBackgroundTopColor(0.741, 0.878, 0.996);      # #bde0fe
+Window.SetBackgroundBottomColor(1.000, 0.784, 0.867);   # #ffc8dd
+
+larghezza = Window.GetWidth();
+altezza = Window.GetHeight();
+
+logo.image = Image("accensione.png");
+logo.sprite = Sprite(logo.image);
+logo.x = Window.GetX() + larghezza / 2 - logo.image.GetWidth() / 2;
+logo.y = Window.GetY() + altezza / 2 - logo.image.GetHeight() / 2 - 40;
+logo.sprite.SetPosition(logo.x, logo.y, 1);
+
+spento = Image("quadratino-spento.png");
+passo = spento.GetWidth() + 12;
+inizio = Window.GetX() + larghezza / 2 - (5 * passo - 12) / 2;
+riga_y = logo.y + logo.image.GetHeight() + 50;
+for (i = 0; i < 5; i++) {
+    sotto[i] = Sprite(spento);
+    sotto[i].SetPosition(inizio + i * passo, riga_y, 1);
+    acceso[i] = Sprite(Image("quadratino-" + (i + 1) + ".png"));
+    acceso[i].SetPosition(inizio + i * passo, riga_y, 2);
+    acceso[i].SetOpacity(0);
+}
+
+fun avanzamento(durata, progresso) {
+    for (i = 0; i < 5; i++) {
+        if (progresso * 5 > i)
+            acceso[i].SetOpacity(1);
+        else
+            acceso[i].SetOpacity(0);
+    }
+}
+Plymouth.SetBootProgressFunction(avanzamento);
+
+# Messaggi (per esempio il controllo dei dischi): una riga sotto i quadratini
+messaggio.sprite = Sprite();
+fun mostra_messaggio(testo) {
+    messaggio.image = Image.Text(testo, 0.169, 0.176, 0.259);
+    messaggio.sprite.SetImage(messaggio.image);
+    messaggio.sprite.SetPosition(Window.GetX() + larghezza / 2 - messaggio.image.GetWidth() / 2, riga_y + 60, 3);
+}
+Plymouth.SetMessageFunction(mostra_messaggio);

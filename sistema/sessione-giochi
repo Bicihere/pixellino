@@ -1,0 +1,11 @@
+#!/bin/sh
+# Sessione "Giochi": solo openbox e la schermata. Se la schermata si chiude, riparte.
+# La avvia lightdm, tramite /etc/X11/Xsession; i messaggi vanno in ~/.xsession-errors.
+
+openbox --config-file /etc/giochi/openbox.xml &
+
+while :; do
+    python3 /opt/schermata/schermata.py
+    echo "sessione-giochi: schermata terminata con codice $?, riparto tra 2 secondi" >&2
+    sleep 2
+done

@@ -1,0 +1,239 @@
+#!/bin/sh
+# Pixellino accanto agli altri sistemi del computer (UEFI). Lo lancia la procedura guidata alla fine, come
+# root; gli aggiornamenti (sistema/installa.sh) lo rilanciano una volta quando cambia VERSIONE_MENU.
+#
+# Guarda che cosa c'è (riconosci.sh) e sceglie come si accende il computer:
+# - menu dell'altro: accanto a un sistema della famiglia Debian/Ubuntu con GRUB (Linux Mint, Ubuntu,
+#   Zorin...). All'accensione parte il suo menu (resta il primo nell'ordine di avvio, così i suoi
+#   aggiornamenti non cambiano nulla), con la voce "Pixellino": la mette configura-menu-altro.sh, eseguito
+#   dentro l'altro sistema (chroot). Se non ci riesce (sistema cifrato...) esce con 3: la procedura guidata
+#   spiega come lanciarlo a mano. Il menu di Pixellino resta nascosto, come riserva, con la voce dell'altro.
+# - menu di Pixellino: accanto a Windows, Fedora, openSUSE e agli altri. All'accensione il menu di Pixellino,
+#   con il tema e una riga per sistema: Pixellino e gli altri, il primo dei quali già scelto per 10 secondi.
+#   Ogni voce avvia il caricatore firmato del suo sistema (va con il Secure Boot). Pixellino diventa il primo
+#   nell'ordine di avvio. Alcuni grandi aggiornamenti di Windows si rimettono al primo posto: lo spiega la
+#   guida.
+# - menu del PC: Windows con BitLocker. Avviato dal menu di Pixellino chiederebbe la chiave di ripristino
+#   (con il Secure Boot, BitLocker si accorge che Windows non è partito direttamente dal computer). Windows
+#   resta il primo all'accensione e Pixellino si sceglie dal menu di avvio del PC (F12, F11, F8 o Esc).
+# In tutti i casi nel menu di avvio del PC la voce di Pixellino si chiama "Pixellino"; con Windows,
+# l'orologio del computer segna l'ora italiana, come vuole Windows (non l'ora UTC).
+#
+# Scrive in /var/lib/pixellino/accanto il menu scelto e i nomi degli altri sistemi: li legge la procedura
+# guidata per il messaggio finale. Senza UEFI o senza altri sistemi non cambia nulla.
+set -eu
+
+# Versione del menu (voci, tema): se cambia, gli aggiornamenti rilanciano questo script, per portare il menu
+# nuovo anche nei computer già installati. 2: il menu di Mint con il tema scuro (versione 1).
+VERSIONE_MENU=2
+STATO=/var/lib/pixellino
+SEGNO=$STATO/menu-avvio
+ACCANTO=$STATO/accanto
+
+QUI=$(cd "$(dirname "$0")" && pwd)
+REPO=$(dirname "$QUI")
+. "$QUI/riconosci.sh"
+
+install -d -m 755 "$STATO"
+accanto() {   # accanto MENU NOMI PRIMO (PRIMO: il sistema che parte se non si tocca niente)
+	# I nomi vengono dagli altri sistemi (os-release) e il file si legge con ".": niente virgolette, $, ` e \
+	n=$(printf '%s' "$2" | tr -d '"$`\\')
+	p=$(printf '%s' "${3:-}" | tr -d '"$`\\')
+	printf '# Scritto da installazione/avvio-accanto\nMENU=%s\nNOMI="%s"\nPRIMO="%s"\n' "$1" "$n" "$p" >"$ACCANTO"
+	echo "$VERSIONE_MENU" >"$SEGNO"     # anche se poi non riesce: gli aggiornamenti non riprovano ogni volta
+	rm -f "$STATO/menu-mint"            # il segno delle versioni precedenti
+}
+
+[ -d /sys/firmware/efi ] || { echo "avvio-accanto: avvio non UEFI, nulla da fare"; accanto nessuno ""; exit 0; }
+esp=$(findmnt -n -o UUID /boot/efi)
+noi=$(findmnt -n -o SOURCE /)
+sistemi=$(altri_sistemi /boot/efi "$esp" "$noi")
+if [ -z "$sistemi" ]; then
+	echo "avvio-accanto: nessun altro sistema, nulla da fare"
+	accanto nessuno ""
+	exit 0
+fi
+nomi=$(echo "$sistemi" | elenco_nomi)
+echo "avvio-accanto: accanto a $nomi:"
+echo "$sistemi" | sed 's/^/  /'
+
+if echo "$sistemi" | grep -q '^grub|'; then
+	menu=altro
+elif echo "$sistemi" | grep -q '^windows|' && windows_con_bitlocker; then
+	menu=pc
+else
+	menu=pixellino
+fi
+echo "avvio-accanto: menu $menu"
+
+# --- Comune: niente os-prober, l'ordine di avvio non lo cambiano gli aggiornamenti di GRUB ---------------
+# os-prober troverebbe gli altri sistemi, ma le sue voci avviano i loro kernel con il GRUB di Debian, che con
+# il Secure Boot non partono: al loro posto le voci che passano dal caricatore firmato di ogni sistema.
+echo "grub-efi-amd64 grub2/update_nvram boolean false" | debconf-set-selections
+install -d -m 755 /etc/default/grub.d
+rm -f /etc/default/grub.d/50-giochi.cfg /etc/grub.d/45_linux_mint /etc/grub.d/45_altri_sistemi \
+	/etc/grub.d/07_pixellino_menu /etc/grub.d/99_pixellino_menu /boot/grub/pixellino-menu.cfg
+
+# Il tema del menu di accensione (grafica/tema-grub/theme-avvio.txt) con i nomi veri al posto di "Linux Mint"
+tema() {   # tema CARTELLA NOMI
+	rm -rf "$1"
+	install -d -m 755 "$1"
+	t=$(printf '%s' "$2" | tr -d '|&\\"')         # per sed e per le virgolette del tema
+	sed "s|Linux Mint: il computer di sempre|$t: il computer di sempre|" "$REPO/grafica/tema-grub/theme-avvio.txt" >"$1/theme.txt"
+	chmod 644 "$1/theme.txt"
+	install -m 644 "$REPO"/grafica/tema-grub/riga-pixellino.png "$REPO"/grafica/tema-grub/cornice_*.png \
+		"$REPO"/grafica/tema-grub/scelta_*.png "$REPO"/grafica/tema-grub/*.pf2 "$1/"
+}
+
+# voce_altro TITOLO ID CARICATORE: una voce del menu di GRUB che avvia il caricatore di un altro sistema
+voce_altro() {
+	cat <<-FINE
+	menuentry "$1" --id $2 {
+		insmod part_gpt
+		insmod fat
+		insmod chain
+		search --no-floppy --fs-uuid --set=root $esp
+		chainloader $3
+	}
+	FINE
+}
+
+# --- Il menu di GRUB di Pixellino ------------------------------------------------------------------------
+if [ "$menu" = pixellino ]; then
+	# Il menu di accensione è un file a parte, /boot/grub/pixellino-menu.cfg, con solo le righe "Pixellino" e
+	# gli altri sistemi. Il grub.cfg normale lo apre subito (07_pixellino_menu, dopo il tema caricato da
+	# 00_header); la voce "Pixellino" rilegge il grub.cfg normale con pixellino_avvia=1, che allora avvia
+	# subito Debian, senza menu. Così nel menu non ci sono "Opzioni avanzate" né le voci dei kernel vecchi.
+	# (Avvolgere le voci di Debian in un "if" non si può: 10_linux definisce una funzione, e GRUB non le
+	# vuole dentro un "if".)
+	tema /boot/grub/themes/pixellino "$nomi"
+	{
+		echo '# Menu di accensione di Pixellino, scritto da installazione/avvio-accanto (lo apre 07_pixellino_menu)'
+		echo 'set timeout_style=menu'
+		echo 'set timeout=10'
+		echo 'menuentry "Pixellino" --id pixellino {'
+		echo '	set pixellino_avvia=1'
+		echo '	export pixellino_avvia'
+		echo '	configfile "${prefix}/grub.cfg"'
+		echo '}'
+		n=0
+		echo "$sistemi" | while IFS='|' read -r tipo nome cartella file partizione radice; do
+			n=$((n + 1))
+			voce_altro "$nome" "altro$n" "$file"
+		done
+		echo 'set default=altro1'
+	} >/boot/grub/pixellino-menu.cfg
+	cat >/etc/grub.d/07_pixellino_menu <<-'FINE'
+	#!/bin/sh
+	exec tail -n +3 $0
+	# Pixellino (installazione/avvio-accanto): all'accensione il menu dei sistemi, se c'è
+	if [ "${pixellino_avvia}" != 1 ]; then
+		if [ -f "${prefix}/pixellino-menu.cfg" ]; then
+			configfile "${prefix}/pixellino-menu.cfg"
+		fi
+	fi
+	FINE
+	chmod 755 /etc/grub.d/07_pixellino_menu
+	cat >/etc/default/grub.d/50-pixellino.cfg <<-FINE
+	# Pixellino accanto a $nomi (installazione/avvio-accanto): il menu dei sistemi è in
+	# /boot/grub/pixellino-menu.cfg, con il tema; il menu normale di Debian parte subito, senza mostrarsi.
+	GRUB_DISABLE_OS_PROBER=true
+	GRUB_TIMEOUT_STYLE=hidden
+	GRUB_TIMEOUT=0
+	GRUB_TERMINAL_OUTPUT=gfxterm
+	GRUB_THEME=/boot/grub/themes/pixellino/theme.txt
+	FINE
+else
+	# Menu nascosto, di riserva: si vede premendo Esc nei 3 secondi d'attesa (se un giorno il computer partisse
+	# da Pixellino, per esempio dopo un aggiornamento del BIOS). Con il menu dell'altro ha le voci degli altri
+	# sistemi; con il menu del PC no (Windows con BitLocker chiederebbe la chiave).
+	rm -rf /boot/grub/themes/pixellino
+	cat >/etc/default/grub.d/50-pixellino.cfg <<-FINE
+	# Pixellino accanto a $nomi (installazione/avvio-accanto): menu nascosto, di riserva
+	GRUB_DISABLE_OS_PROBER=true
+	GRUB_TIMEOUT_STYLE=hidden
+	GRUB_TIMEOUT=3
+	FINE
+	if [ "$menu" = altro ]; then
+		{
+			echo '#!/bin/sh'
+			echo 'exec tail -n +3 $0'
+			echo '# Voci aggiunte da installazione/avvio-accanto: avviano il caricatore firmato degli altri sistemi.'
+			n=0
+			echo "$sistemi" | while IFS='|' read -r tipo nome cartella file partizione radice; do
+				n=$((n + 1))
+				voce_altro "$nome" "altro$n" "$file"
+			done
+		} >/etc/grub.d/45_altri_sistemi
+		chmod 755 /etc/grub.d/45_altri_sistemi
+	fi
+fi
+update-grub
+
+# --- Windows: l'orologio con l'ora italiana ----------------------------------------------------------------
+if echo "$sistemi" | grep -q '^windows|'; then
+	timedatectl set-local-rtc 1 || echo "avvio-accanto: orologio non cambiato" >&2
+fi
+
+# --- La voce "Pixellino" nel menu di avvio del PC: prima o in fondo ----------------------------------------
+voce() { efibootmgr | sed -n "s/^Boot\\([0-9A-Fa-f]\\{4\\}\\)\\*\\{0,1\\} $1\\b.*/\\1/p" | head -n 1; }
+debian=$(voce debian)
+pixellino=$(voce Pixellino)
+if [ -z "$pixellino" ] && [ -n "$debian" ]; then
+	sorgente=$(findmnt -n -o SOURCE /boot/efi)
+	efibootmgr -q -c -d "$(disco_di "$sorgente")" -p "$(numero_partizione "$sorgente")" -L Pixellino -l '\EFI\debian\shimx64.efi'
+	efibootmgr -q -b "$debian" -B
+	pixellino=$(voce Pixellino)
+fi
+ordine=$(efibootmgr | sed -n 's/^BootOrder: //p')
+if [ -n "$pixellino" ] && [ -n "$ordine" ]; then
+	resto=$(echo "$ordine" | tr , '\n' | grep -v -i "^$pixellino\$" | paste -s -d , -)
+	if [ "$menu" = pixellino ]; then nuovo="$pixellino${resto:+,$resto}"; else nuovo="${resto:+$resto,}$pixellino"; fi
+	efibootmgr -q -o "$nuovo"
+	echo "avvio-accanto: ordine di avvio $ordine -> $nuovo"
+else
+	echo "avvio-accanto: voce di Pixellino o ordine di avvio non trovati, ordine non cambiato" >&2
+fi
+
+primo=$(echo "$sistemi" | head -n 1 | cut -d'|' -f2)
+[ "$menu" = altro ] && primo=$(echo "$sistemi" | grep '^grub|' | head -n 1 | cut -d'|' -f2)
+[ "$menu" = pc ] && primo=Windows
+accanto "$menu" "$nomi" "$primo"
+[ "$menu" = altro ] || exit 0
+
+# --- Il menu dell'altro sistema, con la voce "Pixellino" -----------------------------------------------------
+riga=$(echo "$sistemi" | grep '^grub|' | head -n 1)
+partizione=$(echo "$riga" | cut -d'|' -f5)
+radice=$(echo "$riga" | cut -d'|' -f6)
+nome=$(echo "$riga" | cut -d'|' -f2)
+echo "avvio-accanto: $nome in $partizione"
+M=$(mktemp -d)
+R="$M/$radice"
+esito=0
+mount "$partizione" "$M"
+for d in dev proc sys run; do mount --rbind "/$d" "$R/$d" && mount --make-rslave "$R/$d"; done
+# /boot separata (se l'altro sistema ce l'ha) e partizione EFI, dal suo fstab
+if awk '$2 == "/boot" {f=1} END {exit !f}' "$R/etc/fstab"; then chroot "$R" mount /boot || esito=1; fi
+chroot "$R" mount /boot/efi || esito=1
+# Cartella di lavoro dentro l'altro sistema: si cancella alla fine SOLO se è davvero una cartella temporanea
+# (un percorso vuoto farebbe cancellare tutta la sua partizione)
+LAVORO=$(chroot "$R" mktemp -d) || LAVORO=""
+case "$LAVORO" in /tmp/tmp.?*) ;; *) LAVORO=""; esito=1 ;; esac
+if [ "$esito" = 0 ]; then
+	{ cp "$QUI/configura-menu-altro.sh" "$R$LAVORO/" && cp -r "$REPO/grafica/tema-grub" "$R$LAVORO/"; } || esito=1
+fi
+lingua=$(sed -n 's/^LANG=//p' "$R/etc/default/locale" 2>/dev/null | tr -d '"' | head -n 1)
+if [ "$esito" = 0 ]; then
+	chroot "$R" env LANG="${lingua:-C.UTF-8}" NOMI="$nomi" sh "$LAVORO/configura-menu-altro.sh" || esito=1
+fi
+if [ -n "$LAVORO" ]; then rm -rf "$R$LAVORO"; fi
+umount "$R/boot/efi" 2>/dev/null || true
+umount "$R/boot" 2>/dev/null || true
+for d in run sys proc dev; do umount -R "$R/$d" 2>/dev/null || true; done
+umount "$M" || umount -l "$M"
+rmdir "$M"
+if [ "$esito" != 0 ]; then
+	echo "avvio-accanto: menu di $nome non configurato: va fatto a mano" >&2
+	exit 3
+fi
+echo "avvio-accanto: menu di $nome con la voce Pixellino"

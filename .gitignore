@@ -1,0 +1,26 @@
+__pycache__/
+prove/foto/
+# Screenshot (per esempio quelli delle prove di installazione)
+*.png
+# ... ma non le immagini di Pixellino, che entrano nella chiavetta e nel sistema (grafica/pixellino.py)
+!/grafica/**/*.png
+# Costruzione della chiavetta (ISO di Debian, chiavette costruite): file grandi, mai in git
+/costruzione-iso/
+# Anteprime di idee future (immagini prove, foto scaricate per le prove): fuori da git
+/anteprime/
+# Video di presentazione (progetto-video.md): gli strumenti per girarlo, l'ambiente Python, le voci, le scene e
+# i video costruiti. Restano solo su questo computer, come le note qui sotto.
+/video/
+# Note di progetto e idee future: restano solo su questo computer, non nel repository pubblico (scelta del
+# genitore, 29 dicembre). Il codice le cita nei commenti ("progetto-giochi.md, gradino 2...").
+/progetto-*.md
+/sviluppi-futuri.md
+# Strumenti di lavoro, solo su questo computer: le prove a mano nella VM (clic e foto dello schermo), le voci di
+# prova di Festival (superate), il menu per regolare la voce, un'anteprima dell'animazione.
+/prove/clic.sh
+/prove/x.sh
+/prove/foto.sh
+/prove/foto.py
+/prove/voci.sh
+/voce/regola-voce.py
+/grafica/anteprima-animazione.gif

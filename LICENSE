@@ -1,0 +1,84 @@
+# Pixellino Personal Use License
+
+Copyright © 2026 Bicihere (<https://github.com/Bicihere/pixellino>). **All rights reserved.**
+
+This is a translation of the Italian text in [LICENZA.md](LICENZA.md). If the two differ, the Italian text
+prevails.
+
+## 1. Scope
+
+This license covers everything in the Pixellino project that does not come from others (the "Work"): the
+code and scripts, the drawings, images and graphics, the texts, phrases and guides, the Pixellino character
+(its look, poses and way of speaking), the games and the way they are made, the names "Pixellino" and of the
+games, the logos and every other distinctive sign.
+
+The third-party material listed in section 8 is not part of the Work and keeps its own license.
+
+## 2. Owner
+
+The Work belongs to Bicihere (the "Owner"): all rights, including copyright and the rights in the names,
+logos and character, remain with the Owner. This license transfers no rights: it only grants the permission
+written in section 3.
+
+## 3. What is allowed
+
+The Owner allows a person, free of charge, to install and use the Work on their own computers, for
+themselves and their family, for personal and non-commercial purposes, and to make only the copies needed
+for that use (the installation USB stick, backups). The settings provided by the Work itself may be changed
+(for example the child's name, play minutes and hours).
+
+The Work is published on GitHub: GitHub's terms allow anyone to view it and to copy it ("fork") within
+GitHub. This grants no other permission beyond those in this section.
+
+## 4. What is not allowed
+
+Any use other than the one in section 3 is prohibited without the Owner's written permission. In
+particular, you may not:
+
+1. use the Work for commercial or professional purposes, even if the recipients do not pay: sell it,
+   install it for a fee, sell it with a computer, use it in a company, shop or service;
+2. use it in schools, associations, institutions or other organizations;
+3. give, lend, publish or distribute the Work or any part of it to others, even free of charge and even
+   modified;
+4. modify, translate or make derivative works of the Work, beyond the settings in section 3;
+5. use the character, names, logos, drawings or texts of the Work in other works, products, websites,
+   videos or advertising;
+6. use the Work, or any part of it, to train artificial intelligence software;
+7. remove or change the Owner's name and this license.
+
+## 4a. Paid license
+
+Companies, shops, professionals, schools, associations, institutions and any other organization may use the
+Work only under a paid license, granted in writing by the Owner on the agreed terms and price. Anyone
+interested should contact the Owner as described in section 9.
+
+## 5. Breach
+
+Anyone who does not comply with these terms immediately loses the permission in section 3 and must stop
+using the Work and delete its copies. The Owner keeps every other right provided by law.
+
+## 6. No warranty
+
+The Work is provided as is, without any warranty. To the extent permitted by law, the Owner is not liable
+for damages arising from its use.
+
+## 7. Law
+
+This license is governed by Italian law.
+
+## 8. Third-party material
+
+See section 8 of [LICENZA.md](LICENZA.md): texts adapted from Italian Wikipedia (CC BY-SA 4.0), photos from
+Wikimedia Commons (each with its own license, listed in `crediti.json`), boundaries from ISTAT via
+openpolis/geojson-italy (CC BY 4.0), EOxCloudless 2025 satellite imagery by EOX (CC BY-NC-SA 4.0), DejaVu
+fonts, and Italian translations for Tux Paint and TuxMath (GPL). These keep their own licenses. The programs
+Pixellino installs (Debian, GCompris, Tux Paint, the Piper voice and others) are not part of the Work.
+
+The installation image (`pixellino-versione-N.iso`) is the official Debian 13 "netinst" installer with the
+Pixellino files added. The Debian programs it contains keep their own licenses (mostly free, such as the GPL);
+their sources are available at <https://www.debian.org/distrib/> and <https://snapshot.debian.org>.
+
+## 9. Contact
+
+For the paid license and any other permission, contact the Owner at <imparaconpixellino@gmail.com> or through the
+project page: <https://github.com/Bicihere/pixellino>.

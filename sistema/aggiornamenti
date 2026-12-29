@@ -1,0 +1,135 @@
+#!/usr/bin/python3 -I
+"""Finestra "Aggiorna il sistema" del genitore (menu del tasto destro).
+
+Controlla se su GitHub c'è una versione nuova del sistema dei giochi, ne mostra le novità e, se il genitore
+conferma, la installa. Il lavoro vero lo fa /usr/local/sbin/aggiorna-sistema, come root, tramite pkexec:
+la regola polkit 50-genitore-aggiornamenti lo permette senza password agli amministratori davanti allo
+schermo.
+"""
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gio, GLib, Gtk  # noqa: E402
+
+COMANDO = ["pkexec", "/usr/local/sbin/aggiorna-sistema"]
+
+
+class Finestra(Gtk.Window):
+    def __init__(self) -> None:
+        super().__init__(title="Aggiorna il sistema")
+        self.set_default_size(720, 480)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.connect("destroy", Gtk.main_quit)
+
+        scatola = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=16)
+        self.add(scatola)
+        self.stato = Gtk.Label(xalign=0, wrap=True)
+        scatola.pack_start(self.stato, False, False, 0)
+
+        self.testo = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
+                                  wrap_mode=Gtk.WrapMode.WORD_CHAR)
+        scorrimento = Gtk.ScrolledWindow()
+        scorrimento.add(self.testo)
+        scatola.pack_start(scorrimento, True, True, 0)
+
+        tasti = Gtk.Box(spacing=8)
+        self.aggiorna = Gtk.Button(label="Aggiorna")
+        self.aggiorna.connect("clicked", self._installa)
+        self.chiudi = Gtk.Button(label="Chiudi")
+        self.chiudi.connect("clicked", lambda _: self.destroy())
+        tasti.pack_end(self.chiudi, False, False, 0)
+        tasti.pack_end(self.aggiorna, False, False, 0)
+        scatola.pack_start(tasti, False, False, 0)
+
+        self.ultima = ""
+        self.show_all()
+        self.aggiorna.hide()
+        self._controlla()
+
+    # --- comandi --------------------------------------------------------------------------------------
+    def _esegui(self, argomenti: list[str], a_ogni_riga, alla_fine) -> None:
+        """Avvia il comando e passa le righe dell'output man mano che arrivano, senza bloccare la finestra."""
+        try:
+            processo = Gio.Subprocess.new(COMANDO + argomenti,
+                                          Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_MERGE)
+        except GLib.Error as errore:
+            alla_fine(False, f"Non riesco ad avviare l'aggiornamento: {errore.message}")
+            return
+        lettore = Gio.DataInputStream.new(processo.get_stdout_pipe())
+
+        def riga_letta(flusso, risultato):
+            riga, _ = flusso.read_line_finish_utf8(risultato)
+            if riga is None:
+                processo.wait_async(None, lambda p, r: (p.wait_finish(r),
+                                                        alla_fine(p.get_successful(), "")))
+                return
+            a_ogni_riga(riga)
+            flusso.read_line_async(GLib.PRIORITY_DEFAULT, None, riga_letta)
+
+        lettore.read_line_async(GLib.PRIORITY_DEFAULT, None, riga_letta)
+
+    def _scrivi(self, riga: str) -> None:
+        buffer = self.testo.get_buffer()
+        buffer.insert(buffer.get_end_iter(), riga + "\n")
+        self.testo.scroll_to_iter(buffer.get_end_iter(), 0, False, 0, 0)
+
+    def _controlla(self) -> None:
+        self.stato.set_markup("<b>Controllo se ci sono aggiornamenti…</b>")
+        valori: dict[str, str] = {}
+        novita: list[str] = []
+
+        def riga(testo: str) -> None:
+            if not novita and "=" in testo and testo.split("=", 1)[0] in ("INSTALLATA", "ULTIMA"):
+                chiave, valore = testo.split("=", 1)
+                valori[chiave] = valore
+            elif testo == "---" and not novita:
+                novita.append("")
+            elif novita:
+                novita.append(testo)
+            else:
+                self._scrivi(testo)  # messaggi di errore, per esempio senza rete
+
+        def fine(riuscito: bool, messaggio: str) -> None:
+            installata, self.ultima = valori.get("INSTALLATA", "?"), valori.get("ULTIMA", "")
+            if not riuscito:
+                self.stato.set_markup("<b>Non sono riuscito a controllare gli aggiornamenti.</b>\n"
+                                      "Controlla che il computer sia collegato a internet e riprova più tardi.")
+                if messaggio:
+                    self._scrivi(messaggio)
+            elif not self.ultima or self.ultima == installata:
+                self.stato.set_markup(f"<b>Il sistema è aggiornato</b> ({GLib.markup_escape_text(installata)}).")
+            else:
+                self.stato.set_markup(
+                    f"<b>È disponibile {GLib.markup_escape_text(self.ultima)}</b> "
+                    f"(ora c'è {GLib.markup_escape_text(installata)}). Qui sotto le novità.\n"
+                    "L'aggiornamento può durare qualche minuto; la bambina non deve giocare nel frattempo.")
+                for testo in novita[1:]:
+                    self._scrivi(testo)
+                self.aggiorna.show()
+
+        self._esegui(["controlla"], riga, fine)
+
+    def _installa(self, _tasto) -> None:
+        self.aggiorna.set_sensitive(False)
+        self.chiudi.set_sensitive(False)
+        self.testo.get_buffer().set_text("")
+        self.stato.set_markup(f"<b>Aggiornamento a {GLib.markup_escape_text(self.ultima)} in corso…</b> "
+                              "Non spegnere il computer.")
+
+        def fine(riuscito: bool, messaggio: str) -> None:
+            if messaggio:
+                self._scrivi(messaggio)
+            self.stato.set_markup("<b>Aggiornamento finito.</b> I giochi useranno la versione nuova dalla "
+                                  "prossima volta che partono." if riuscito else
+                                  "<b>L'aggiornamento non è riuscito.</b> Qui sotto i dettagli. "
+                                  "Riprova più tardi; se non riesce ancora, i dettagli servono a capire.")
+            self.aggiorna.hide()
+            self.chiudi.set_sensitive(True)
+
+        self._esegui(["installa", self.ultima], self._scrivi, fine)
+
+
+if __name__ == "__main__":
+    Finestra()
+    Gtk.main()

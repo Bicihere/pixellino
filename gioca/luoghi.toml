@@ -1,0 +1,766 @@
+# Le parole di "Esplora l'Italia": come Pixellino chiama i luoghi e che cosa racconta.
+#
+#   detto      il nome con l'articolo, come lo dice Pixellino ("la Toscana", "il lago di Garda")
+#   racconti   frasi brevi e vere, da seconda elementare: Pixellino ne dice una a ogni clic (la prima volta
+#              la prima, poi le altre a turno). Fonte: le voci di Wikipedia in italiano
+#   in         regioni: come si dice "in" + la regione, se non è "in Toscana" ("nel Lazio", "nelle Marche")
+#
+# I confini e le forme sono in italia.json (preparato da dati/prepara-italia.py). I nomi delle regioni e dei
+# laghi devono essere scritti come lì (regioni: ISTAT; laghi: OpenStreetMap).
+
+# --- Regioni ----------------------------------------------------------------------------------------------
+[regione."Piemonte"]
+detto = "il Piemonte"
+capoluogo = "Torino"
+racconti = [
+    "Il suo nome vuol dire: ai piedi dei monti. Le Alpi lo circondano quasi tutto.",
+    "Qui si fa tanto cioccolato, come i gianduiotti.",
+]
+
+[regione."Valle d'Aosta"]
+detto = "la Valle d'Aosta"
+capoluogo = "Aosta"
+racconti = [
+    "È la regione più piccola d'Italia. Qui c'è il Monte Bianco, la montagna più alta.",
+    "Qui si parla italiano e anche francese.",
+]
+
+[regione."Lombardia"]
+detto = "la Lombardia"
+capoluogo = "Milano"
+racconti = [
+    "È la regione dove vivono più persone, e ha tanti laghi.",
+    "Il suo capoluogo, Milano, è la seconda città d'Italia.",
+]
+
+[regione."Trentino-Alto Adige"]
+detto = "il Trentino-Alto Adige"
+capoluogo = "Trento"
+racconti = [
+    "Qui ci sono le Dolomiti, montagne che al tramonto diventano rosa.",
+    "Qui si parlano tre lingue: l'italiano, il tedesco e il ladino.",
+]
+
+[regione."Veneto"]
+detto = "il Veneto"
+capoluogo = "Venezia"
+racconti = [
+    "A Venezia, al posto delle strade, ci sono i canali e si va in barca.",
+    "Nelle sue montagne ci sono le Tre Cime di Lavaredo.",
+]
+
+[regione."Friuli-Venezia Giulia"]
+detto = "il Friuli-Venezia Giulia"
+capoluogo = "Trieste"
+racconti = [
+    "Confina con l'Austria e con la Slovenia.",
+    "A Trieste a volte soffia la bora, un vento fortissimo.",
+]
+
+[regione."Liguria"]
+detto = "la Liguria"
+capoluogo = "Genova"
+racconti = [
+    "È stretta stretta, tra le montagne e il mare.",
+    "Qui è nato il pesto, la salsa verde di basilico.",
+]
+
+[regione."Emilia-Romagna"]
+detto = "l'Emilia-Romagna"
+capoluogo = "Bologna"
+racconti = [
+    "Qui nascono il parmigiano e i tortellini.",
+    "Lungo il mare ci sono tante spiagge, come quelle di Rimini.",
+]
+
+[regione."Toscana"]
+detto = "la Toscana"
+capoluogo = "Firenze"
+racconti = [
+    "A Pisa c'è una torre famosa perché è storta.",
+    "Ha dolci colline, con le file di cipressi.",
+]
+
+[regione."Umbria"]
+detto = "l'Umbria"
+capoluogo = "Perugia"
+racconti = [
+    "È l'unica regione del centro Italia che non tocca il mare.",
+    "Ad Assisi è nato San Francesco, che parlava agli animali.",
+]
+
+[regione."Marche"]
+detto = "le Marche"
+in = "nelle Marche"
+capoluogo = "Ancona"
+racconti = [
+    "Hanno tante colline che arrivano fino al mare.",
+    "A Urbino è nato il pittore Raffaello.",
+]
+
+[regione."Lazio"]
+detto = "il Lazio"
+in = "nel Lazio"
+capoluogo = "Roma"
+racconti = [
+    "Qui c'è Roma, la capitale d'Italia, con il Colosseo.",
+    "Dentro Roma c'è il Vaticano, dove abita il Papa.",
+]
+
+[regione."Abruzzo"]
+detto = "l'Abruzzo"
+capoluogo = "L'Aquila"
+racconti = [
+    "Qui c'è il Gran Sasso, la montagna più alta degli Appennini.",
+    "Nel parco nazionale d'Abruzzo vivono gli orsi e i lupi.",
+]
+
+[regione."Molise"]
+detto = "il Molise"
+capoluogo = "Campobasso"
+racconti = [
+    "È una delle regioni più piccole d'Italia.",
+    "Ha montagne, colline e un pezzetto di mare.",
+]
+
+[regione."Campania"]
+detto = "la Campania"
+capoluogo = "Napoli"
+racconti = [
+    "Qui c'è il Vesuvio, un vulcano, e a Napoli è nata la pizza.",
+    "Davanti alla costa ci sono le isole di Capri e di Ischia.",
+]
+
+[regione."Puglia"]
+detto = "la Puglia"
+capoluogo = "Bari"
+racconti = [
+    "È il tacco dello stivale. Ha i trulli, case con il tetto a punta.",
+    "Ha tantissimo mare: è la regione con la costa più lunga della penisola.",
+]
+
+[regione."Basilicata"]
+detto = "la Basilicata"
+capoluogo = "Potenza"
+racconti = [
+    "A Matera ci sono i Sassi, case scavate nella roccia.",
+    "Tocca due mari: il Tirreno e lo Ionio.",
+]
+
+[regione."Calabria"]
+detto = "la Calabria"
+capoluogo = "Catanzaro"
+racconti = [
+    "È la punta dello stivale, con il mare da due parti.",
+    "A Reggio Calabria ci sono i Bronzi di Riace, due statue antiche trovate in mare.",
+]
+
+[regione."Sicilia"]
+detto = "la Sicilia"
+capoluogo = "Palermo"
+racconti = [
+    "È l'isola più grande del mare Mediterraneo. Qui c'è l'Etna, un vulcano.",
+    "Intorno ci sono tante isole piccole, come le isole Eolie.",
+]
+
+[regione."Sardegna"]
+detto = "la Sardegna"
+capoluogo = "Cagliari"
+racconti = [
+    "È una grande isola, la seconda del mare Mediterraneo.",
+    "Ha tante torri di pietra antichissime: i nuraghi.",
+]
+
+# --- Laghi ------------------------------------------------------------------------------------------------
+[lago."Lago di Garda"]
+detto = "il lago di Garda"
+racconti = [
+    "È il lago più grande d'Italia.",
+    "Tocca tre regioni: la Lombardia, il Veneto e il Trentino-Alto Adige.",
+    "Sulle sue rive crescono perfino i limoni, perché lì non fa troppo freddo.",
+]
+
+[lago."Lago Maggiore"]
+detto = "il lago Maggiore"
+racconti = [
+    "È il secondo lago più grande d'Italia. Una parte è in Svizzera.",
+    "In mezzo ci sono le isole Borromee, con palazzi e giardini.",
+]
+
+[lago."Lago di Como"]
+detto = "il lago di Como"
+racconti = [
+    "Ha la forma di una Y rovesciata.",
+    "È il lago più profondo d'Italia.",
+    "Il fiume Adda ci entra da una parte ed esce dall'altra, a Lecco.",
+]
+
+[lago."Lago Trasimeno"]
+detto = "il lago Trasimeno"
+racconti = [
+    "È il lago più grande del centro Italia.",
+    "Ha tre isole.",
+    "È grande ma poco profondo.",
+]
+
+[lago."Lago di Bolsena"]
+detto = "il lago di Bolsena"
+racconti = [
+    "È nato dentro un vecchio vulcano: è il lago vulcanico più grande d'Europa.",
+    "In mezzo ci sono due isole: la Bisentina e la Martana.",
+]
+
+[lago."Lago d'Iseo"]
+detto = "il lago d'Iseo"
+racconti = [
+    "In mezzo c'è Monte Isola: un'isola con sopra un monte.",
+    "Una volta un artista ci ha costruito una passerella galleggiante, per camminare sull'acqua.",
+]
+
+[lago."Lago di Bracciano"]
+detto = "il lago di Bracciano"
+racconti = [
+    "È nato dentro un vecchio vulcano.",
+    "Sulla riva c'è un grande castello, il castello Orsini-Odescalchi.",
+]
+
+[lago."Lago di Lugano"]
+detto = "il lago di Lugano"
+racconti = [
+    "Una parte è in Italia e una parte in Svizzera.",
+    "Si chiama anche Ceresio.",
+]
+
+[lago."Lago d'Orta"]
+detto = "il lago d'Orta"
+racconti = [
+    "In mezzo c'è una piccola isola: l'isola di San Giulio.",
+    "La sua acqua esce verso nord, al contrario di quasi tutti gli altri laghi vicini.",
+]
+
+[lago."Lago di Varese"]
+detto = "il lago di Varese"
+racconti = [
+    "Visto dall'alto ha la forma di una scarpa.",
+]
+
+[lago."Lago di Vico"]
+detto = "il lago di Vico"
+racconti = [
+    "È nato dentro un vecchio vulcano.",
+    "Tra i grandi laghi italiani è quello più in alto.",
+]
+
+[lago."Lago di Lesina"]
+detto = "il lago di Lesina"
+racconti = [
+    "È vicinissimo al mare: li separa una striscia di sabbia e di bosco.",
+    "La sua acqua è un po' salata.",
+]
+
+[lago."Lago di Varano"]
+detto = "il lago di Varano"
+racconti = [
+    "È il lago più grande del sud Italia.",
+    "Sta sul Gargano, vicinissimo al mare.",
+]
+
+[lago."Lago di Molveno"]
+detto = "il lago di Molveno"
+racconti = [
+    "Intorno ci sono le montagne di roccia delle Dolomiti di Brenta.",
+]
+
+[lago."Lago di Caldonazzo"]
+detto = "il lago di Caldonazzo"
+racconti = [
+    "È il lago più grande che sta tutto in Trentino.",
+    "Ha le spiagge, e d'estate ci si fa il bagno.",
+]
+
+[lago."Lago di Santa Croce"]
+detto = "il lago di Santa Croce"
+racconti = [
+    "Sta in provincia di Belluno, ai piedi delle montagne.",
+    "Qui soffia spesso il vento: tanti ci vanno a fare windsurf.",
+]
+
+[lago."Lago di Scanno"]
+detto = "il lago di Scanno"
+racconti = [
+    "Visto dall'alto, ha la forma di un cuore.",
+    "È nato tanto tempo fa, quando una frana ha fermato un fiume.",
+]
+
+[lago."Lago di Campotosto"]
+detto = "il lago di Campotosto"
+racconti = [
+    "È il lago più grande fatto dalle persone in Abruzzo.",
+    "Sta tra il Gran Sasso e i Monti della Laga.",
+]
+
+[lago."Lago di Massaciuccoli"]
+detto = "il lago di Massaciuccoli"
+racconti = [
+    "Intorno ci sono paludi piene di uccelli.",
+    "Sulla sua riva abitava il musicista Giacomo Puccini.",
+]
+
+[lago."Lago di Pergusa"]
+detto = "il lago di Pergusa"
+racconti = [
+    "Intorno c'è una pista per le corse delle automobili.",
+    "Un'antica leggenda racconta che qui Proserpina raccoglieva i fiori.",
+]
+
+[lago."Lago di Endine"]
+detto = "il lago di Endine"
+racconti = [
+    "È un lago piccolo e lungo, in provincia di Bergamo.",
+]
+
+[lago."Lago di Pusiano"]
+detto = "il lago di Pusiano"
+racconti = [
+    "Sta in Brianza, tra Como e Lecco.",
+    "Il pittore Giovanni Segantini l'ha dipinto in un quadro famoso.",
+]
+
+[lago."Lago di Mergozzo"]
+detto = "il lago di Mergozzo"
+racconti = [
+    "Dicono che sia il lago più pulito d'Italia.",
+    "Tanto tempo fa era unito al lago Maggiore.",
+]
+
+[lago."Lago di Chiusi"]
+detto = "il lago di Chiusi"
+racconti = [
+    "Sta in Toscana, nella Val di Chiana.",
+    "Un canale lo collega al vicino lago di Montepulciano.",
+]
+
+[lago."Lago di Bilancino"]
+detto = "il lago di Bilancino"
+racconti = [
+    "L'hanno fatto le persone, con una diga sul fiume Sieve.",
+    "D'estate ci si va a fare il bagno.",
+]
+
+[lago."Lago di Barrea"]
+detto = "il lago di Barrea"
+racconti = [
+    "L'hanno fatto le persone, con una diga sul fiume Sangro.",
+    "Sta nel parco nazionale d'Abruzzo, dove vivono gli orsi e i lupi.",
+]
+
+[lago."Lago di Cecita"]
+detto = "il lago di Cecita"
+racconti = [
+    "Sta in Calabria, sull'altopiano della Sila.",
+    "È il lago più grande della Sila; l'hanno fatto le persone, con una diga.",
+]
+
+[lago."Lago di Piediluco"]
+detto = "il lago di Piediluco"
+racconti = [
+    "Sta in Umbria, al confine con il Lazio.",
+    "Qui si allenano i campioni di canottaggio.",
+]
+
+[lago."Lago di Nemi"]
+detto = "il lago di Nemi"
+racconti = [
+    "È piccolo e rotondo, nato dentro un vulcano.",
+    "In fondo al lago hanno trovato due grandi navi dell'antica Roma.",
+    "Nel paese di Nemi si coltivano le fragoline.",
+]
+
+[lago."Lago Albano"]
+detto = "il lago Albano"
+racconti = [
+    "È nato dentro un vecchio vulcano.",
+    "Sulla riva c'è Castel Gandolfo, dove il Papa va in vacanza.",
+    "Qui si sono fatte le gare di canottaggio delle Olimpiadi di Roma.",
+]
+
+[lago."Lago Omodeo"]
+detto = "il lago Omodeo"
+racconti = [
+    "L'hanno fatto le persone, con una diga sul fiume Tirso.",
+    "È uno dei laghi artificiali più grandi d'Italia.",
+]
+
+[lago."Lago d'Idro"]
+detto = "il lago d'Idro"
+racconti = [
+    "Lo forma il fiume Chiese.",
+    "Sta tra la Lombardia e il Trentino.",
+]
+
+# --- Fiumi ------------------------------------------------------------------------------------------------
+[fiume."Po"]
+detto = "il Po"
+racconti = [
+    "È il fiume più lungo d'Italia.",
+    "Nasce sul Monviso, in Piemonte, e arriva fino al mare Adriatico.",
+    "Dove entra nel mare si divide in tanti rami: è il delta del Po.",
+]
+
+[fiume."Tevere"]
+detto = "il Tevere"
+racconti = [
+    "Passa per Roma.",
+    "È il terzo fiume più lungo d'Italia.",
+    "La leggenda dice che Romolo e Remo, da piccoli, arrivarono a riva in una cesta lungo il Tevere.",
+]
+
+[fiume."Adige"]
+detto = "l'Adige"
+racconti = [
+    "È il secondo fiume più lungo d'Italia.",
+    "Nasce vicino al passo di Resia e passa per Trento e per Verona.",
+]
+
+[fiume."Arno"]
+detto = "l'Arno"
+racconti = [
+    "Passa per Firenze e per Pisa.",
+    "A Firenze lo attraversa il Ponte Vecchio.",
+    "È il fiume più importante della Toscana.",
+]
+
+[fiume."Adda"]
+detto = "l'Adda"
+racconti = [
+    "Attraversa il lago di Como.",
+    "È il fiume più lungo d'Italia che non arriva al mare: finisce nel Po.",
+]
+
+[fiume."Ticino"]
+detto = "il Ticino"
+racconti = [
+    "Nasce in Svizzera e attraversa il lago Maggiore.",
+    "Porta al Po più acqua di tutti gli altri fiumi.",
+    "È uno dei fiumi più puliti d'Italia.",
+]
+
+[fiume."Oglio"]
+detto = "l'Oglio"
+racconti = [
+    "Attraversa il lago d'Iseo.",
+    "Alla fine del suo viaggio entra nel Po.",
+]
+
+[fiume."Mincio"]
+detto = "il Mincio"
+racconti = [
+    "Esce dal lago di Garda.",
+    "Intorno a Mantova forma tre laghi.",
+]
+
+[fiume."Tanaro"]
+detto = "il Tanaro"
+racconti = [
+    "È il secondo fiume più lungo del Piemonte.",
+    "Passa per Asti e per Alessandria.",
+]
+
+[fiume."Dora Baltea"]
+detto = "la Dora Baltea"
+racconti = [
+    "Nasce dai ghiacciai del Monte Bianco.",
+    "Attraversa tutta la Valle d'Aosta.",
+]
+
+[fiume."Piave"]
+detto = "il Piave"
+racconti = [
+    "Lo chiamano il fiume sacro alla Patria, per le battaglie della Prima guerra mondiale.",
+    "C'è una canzone famosa su di lui: La leggenda del Piave.",
+]
+
+[fiume."Reno"]
+detto = "il Reno"
+racconti = [
+    "Dopo il Po, è il fiume più lungo dell'Emilia-Romagna.",
+    "Nasce sull'Appennino, in Toscana, e passa vicino a Bologna.",
+    "Ha lo stesso nome di un grande fiume della Germania.",
+]
+
+[fiume."Volturno"]
+detto = "il Volturno"
+racconti = [
+    "È il fiume più lungo del sud Italia.",
+    "Nasce in Molise e arriva al mar Tirreno, in Campania.",
+]
+
+[fiume."Ofanto"]
+detto = "l'Ofanto"
+racconti = [
+    "Attraversa tre regioni: la Campania, la Basilicata e la Puglia.",
+    "Arriva al mare Adriatico vicino a Barletta.",
+]
+
+[fiume."Simeto"]
+detto = "il Simeto"
+racconti = [
+    "È il fiume più importante della Sicilia.",
+    "Attraversa la piana di Catania, ai piedi dell'Etna.",
+]
+
+# --- Montagne e vulcani (posizione della cima, altezza in metri) ---------------------------------------
+[[monte]]
+nome = "Monte Bianco"
+detto = "il Monte Bianco"
+lon = 6.8652
+lat = 45.8326
+quota = 4805
+racconti = [
+    "È la montagna più alta d'Italia e di tutte le Alpi.",
+    "Lo chiamano il tetto d'Europa.",
+    "Sotto c'è un lungo tunnel per andare in Francia.",
+]
+
+[[monte]]
+nome = "Monte Rosa"
+detto = "il Monte Rosa"
+lon = 7.8771
+lat = 45.9270
+quota = 4554
+racconti = [
+    "È la seconda montagna più alta d'Italia.",
+    "Al tramonto la neve sulla sua cima si colora di rosa.",
+    "In cima c'è la Capanna Margherita, il rifugio più alto d'Europa.",
+]
+
+[[monte]]
+nome = "Cervino"
+detto = "il Cervino"
+lon = 7.6586
+lat = 45.9763
+quota = 4478
+racconti = [
+    "Ha la forma di una piramide.",
+    "Sta sul confine tra l'Italia e la Svizzera.",
+]
+
+[[monte]]
+nome = "Gran Paradiso"
+detto = "il Gran Paradiso"
+lon = 7.2664
+lat = 45.5181
+quota = 4061
+racconti = [
+    "È l'unica montagna più alta di quattromila metri che sta tutta in Italia.",
+    "Intorno c'è il parco nazionale più antico d'Italia, con gli stambecchi.",
+]
+
+[[monte]]
+nome = "Monviso"
+detto = "il Monviso"
+lon = 7.0907
+lat = 44.6676
+quota = 3841
+racconti = [
+    "Lo chiamano il Re di Pietra.",
+    "Ai suoi piedi nasce il Po.",
+]
+
+[[monte]]
+nome = "Ortles"
+detto = "l'Ortles"
+lon = 10.5450
+lat = 46.5086
+quota = 3905
+racconti = [
+    "È la montagna più alta del Trentino-Alto Adige.",
+]
+
+[[monte]]
+nome = "Adamello"
+detto = "l'Adamello"
+lon = 10.4958
+lat = 46.1553
+quota = 3539
+racconti = [
+    "È la montagna più alta della provincia di Brescia.",
+    "Ha un ghiacciaio grandissimo, il più grande d'Italia.",
+]
+
+[[monte]]
+nome = "Marmolada"
+detto = "la Marmolada"
+lon = 11.8507
+lat = 46.4344
+quota = 3343
+racconti = [
+    "È la montagna più alta delle Dolomiti.",
+    "La chiamano la Regina delle Dolomiti.",
+]
+
+[[monte]]
+nome = "Tre Cime di Lavaredo"
+detto = "le Tre Cime di Lavaredo"
+lon = 12.3046
+lat = 46.6187
+quota = 2999
+racconti = [
+    "Sono tre grandi torri di roccia, una accanto all'altra.",
+    "Sono famose in tutto il mondo tra chi si arrampica sulle montagne.",
+]
+
+[[monte]]
+nome = "Monte Coglians"
+detto = "il Monte Coglians"
+lon = 12.8806
+lat = 46.6131
+quota = 2780
+racconti = [
+    "È la montagna più alta del Friuli-Venezia Giulia.",
+    "Sta sul confine con l'Austria.",
+]
+
+[[monte]]
+nome = "Monte Saccarello"
+detto = "il Monte Saccarello"
+lon = 7.7108
+lat = 44.0614
+quota = 2201
+racconti = [
+    "È la montagna più alta della Liguria.",
+    "Sta sul confine tra l'Italia e la Francia.",
+    "Sulla cima c'è una grande statua del Redentore.",
+]
+
+[[monte]]
+nome = "Monte Cimone"
+detto = "il Monte Cimone"
+lon = 10.7008
+lat = 44.1939
+quota = 2165
+racconti = [
+    "È la montagna più alta dell'Emilia-Romagna.",
+    "D'inverno ci si va a sciare.",
+]
+
+[[monte]]
+nome = "Monte Amiata"
+detto = "il Monte Amiata"
+lon = 11.6239
+lat = 42.8875
+quota = 1738
+racconti = [
+    "È un vecchio vulcano che dorme.",
+    "È coperto di boschi di castagni e di faggi.",
+]
+
+[[monte]]
+nome = "Monte Vettore"
+detto = "il Monte Vettore"
+lon = 13.2661
+lat = 42.8205
+quota = 2476
+racconti = [
+    "È la montagna più alta dei Monti Sibillini.",
+    "Sotto la cima c'è il piccolo lago di Pilato, dove vive un gamberetto che non c'è da nessun'altra parte.",
+]
+
+[[monte]]
+nome = "Terminillo"
+detto = "il Terminillo"
+lon = 12.9917
+lat = 42.4708
+quota = 2217
+racconti = [
+    "Lo chiamano la montagna di Roma: da Roma ci si va a sciare.",
+]
+
+[[monte]]
+nome = "Gran Sasso"
+detto = "il Gran Sasso"
+lon = 13.5658
+lat = 42.4693
+quota = 2912
+racconti = [
+    "È la montagna più alta degli Appennini.",
+    "Lassù c'è il Calderone, che era il ghiacciaio più a sud d'Europa.",
+]
+
+[[monte]]
+nome = "Maiella"
+detto = "la Maiella"
+lon = 14.0858
+lat = 42.0866
+quota = 2793
+racconti = [
+    "È la seconda montagna più alta degli Appennini.",
+    "In Abruzzo la chiamano la Montagna Madre.",
+]
+
+[[monte]]
+nome = "Vesuvio"
+detto = "il Vesuvio"
+lon = 14.4261
+lat = 40.8213
+quota = 1281
+racconti = [
+    "È un vulcano che guarda la città di Napoli.",
+    "Tanto tempo fa una sua eruzione coprì la città di Pompei.",
+]
+
+[[monte]]
+nome = "Monte Vulture"
+detto = "il Monte Vulture"
+lon = 15.6339
+lat = 40.9547
+quota = 1326
+racconti = [
+    "È un vecchio vulcano spento.",
+    "Ai suoi piedi ci sono due laghetti: i laghi di Monticchio.",
+]
+
+[[monte]]
+nome = "Pollino"
+detto = "il Pollino"
+lon = 16.1874
+lat = 39.9118
+quota = 2248
+racconti = [
+    "Dà il nome al parco nazionale più grande d'Italia.",
+    "Qui cresce il pino loricato, un albero che può vivere più di mille anni.",
+]
+
+[[monte]]
+nome = "Etna"
+detto = "l'Etna"
+lon = 14.9934
+lat = 37.7510
+quota = 3357
+racconti = [
+    "È il vulcano attivo più alto d'Europa.",
+    "A volte si sveglia, e la lava scende rossa giù per i suoi fianchi.",
+    "I siciliani lo chiamano anche Mongibello.",
+]
+
+[[monte]]
+nome = "Stromboli"
+detto = "lo Stromboli"
+lon = 15.2111
+lat = 38.7939
+quota = 924
+racconti = [
+    "È un'isola vulcano, quasi sempre in attività.",
+    "Di notte, dal mare, si vedono le sue fontane di fuoco.",
+]
+
+[[monte]]
+nome = "Gennargentu"
+detto = "il Gennargentu"
+lon = 9.3219
+lat = 39.9897
+quota = 1834
+racconti = [
+    "Sono le montagne più alte della Sardegna.",
+    "Il suo nome, in sardo, vuol dire la porta dell'argento.",
+]

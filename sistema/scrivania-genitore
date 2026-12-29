@@ -1,0 +1,243 @@
+#!/usr/bin/python3 -I
+"""La scrivania del genitore: lo sfondo della sessione Openbox degli amministratori, con le icone delle loro
+funzioni, come sul desktop di un PC. Prima c'era solo lo sfondo e non si capiva che le funzioni erano nel menu
+del tasto destro (richiesta del genitore, 27 dicembre).
+
+La fa partire ~/.config/openbox/autostart (sistema/autostart-genitore, copiato da installa.sh). La finestra è
+di tipo "desktop": Openbox la tiene sotto le altre e senza bordi. Coprendo lo sfondo, il tasto destro non arriva
+più al menu di Openbox (sistema/menu-genitore.xml; provato nella VM): lo apre la scrivania, con le stesse voci.
+Le voci sono le stesse del menu di Openbox: se se ne aggiunge una, va aggiunta in tutti e due.
+Un clic apre; un programma già aperto non si riapre. "Sostieni Pixellino" (le donazioni) non è fra le icone di
+gestione: è un'icona grande come le altre, ma da sola nell'angolo in alto a destra (richiesta del genitore, 29
+dicembre: staccata, ma che si veda bene); nei menu sta fra due righe di separazione, prima di Esci.
+
+--prova: una finestra normale, per vederla su un altro computer.
+"""
+
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, GdkPixbuf, GLib, Gtk  # noqa: E402
+
+SFONDO = Path("/usr/share/pixellino/sfondo.png")
+VERSIONE = Path("/etc/giochi/versione")
+
+# (simbolo, nome, a cosa serve, comando, domanda prima di farlo)
+VOCI = [
+    ("⏰", "Tempo della bambina", "Minuti e orari, di oggi e di ogni giorno", ["tempo-bambina"], None),
+    ("🎮", "Torna ai giochi", "Chiude questa sessione e riparte la schermata della bambina",
+     ["systemctl", "restart", "lightdm"], "Chiudere questa sessione e far ripartire i giochi della bambina?"),
+    ("⭐", "Progressi dei giochi", "Livelli e stelline della bambina in «Gioca con Pixellino»",
+     ["progressi-bambina"], None),
+    ("🔄", "Aggiorna il sistema", "Installa la nuova versione di Pixellino, se c'è", ["aggiornamenti"], None),
+    ("💻", "Terminale", "Per dare comandi, per esempio se un aggiornamento non riesce", ["lxterminal"], None),
+    ("🚪", "Esci", "Torna alla schermata di accesso", ["openbox", "--exit"], "Uscire dalla sessione del genitore?"),
+]
+SOSTIENI = ("❤️", "Sostieni Pixellino", "Pixellino è gratuito: se vuoi, fai una donazione",
+            ["sostieni-pixellino"], None)
+RIGHE = 3
+"""Le icone vanno in colonna dall'alto, come sul desktop di un PC: tre per colonna."""
+
+STILE = b"""
+.icona {
+    background: rgba(255, 255, 255, 0.88);
+    border: 3px solid #2b2d42;
+    border-radius: 18px;
+    padding: 12px 10px;
+    box-shadow: 0 3px 0 rgba(43, 45, 66, 0.35);
+}
+.icona:hover { background: #ffffff; border-color: #ef476f; }
+.icona:active { background: #ffe8a3; }
+.simbolo { font-size: 46px; }
+.nome { font-size: 17px; font-weight: bold; color: #2b2d42; }
+.spiega { font-size: 12px; color: #4a4e69; }
+.titolo { font-size: 26px; font-weight: bold; color: #2b2d42; }
+.aiuto { font-size: 14px; color: #2b2d42; }
+.cartello {
+    background: rgba(255, 255, 255, 0.80);
+    border-radius: 16px;
+    padding: 10px 18px;
+}
+.versione { font-size: 12px; color: #2b2d42; background: rgba(255, 255, 255, 0.7); border-radius: 8px;
+            padding: 2px 8px; }
+"""
+
+
+def versione() -> str:
+    try:
+        return VERSIONE.read_text().strip()
+    except OSError:
+        return ""
+
+
+class Scrivania(Gtk.Window):
+    def __init__(self, prova: bool = False) -> None:
+        super().__init__(title="Scrivania del genitore")
+        self.aperti: dict[int | str, int] = {}   # voce (o "sostieni") → pid del programma aperto
+        self.sfondo = None
+        self.sfondo_scalato = None
+        try:
+            self.sfondo = GdkPixbuf.Pixbuf.new_from_file(str(SFONDO if SFONDO.exists() else
+                                                             Path(__file__).resolve().parent.parent
+                                                             / "grafica" / "sfondo.png"))
+        except GLib.Error:
+            pass
+        self.set_app_paintable(True)
+        self.connect("draw", self._disegna_sfondo)
+        self.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+        self.connect("button-press-event", self._tasto_destro)
+        self.menu = self._menu()
+        self.connect("destroy", Gtk.main_quit)
+        if prova:
+            self.set_default_size(1280, 800)
+        else:
+            self.set_type_hint(Gdk.WindowTypeHint.DESKTOP)
+            self.set_decorated(False)
+            self.set_skip_taskbar_hint(True)
+            self.set_skip_pager_hint(True)
+            self.set_keep_below(True)
+            schermo = self.get_screen()
+            schermo.connect("size-changed", lambda _s: self._occupa_lo_schermo())
+            self._occupa_lo_schermo()
+
+        sopra = Gtk.Overlay()
+        self.add(sopra)
+        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=22, margin=32, halign=Gtk.Align.START,
+                          valign=Gtk.Align.START)
+        cartello = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, halign=Gtk.Align.START)
+        cartello.get_style_context().add_class("cartello")
+        for testo, classe in (("Scrivania del genitore", "titolo"),
+                              ("Un clic su un'icona per aprirla. Le stesse voci sono anche nel menu "
+                               "del tasto destro.", "aiuto")):
+            etichetta = Gtk.Label(label=testo, xalign=0)
+            etichetta.get_style_context().add_class(classe)
+            cartello.pack_start(etichetta, False, False, 0)
+        colonna.pack_start(cartello, False, False, 0)
+
+        griglia = Gtk.Grid(row_spacing=18, column_spacing=18)
+        for indice, (simbolo, nome, spiega, _comando, _domanda) in enumerate(VOCI):
+            griglia.attach(self._icona(indice, simbolo, nome, spiega), indice // RIGHE, indice % RIGHE, 1, 1)
+        colonna.pack_start(griglia, False, False, 0)
+        sopra.add(colonna)
+
+        sostieni = self._icona("sostieni", *SOSTIENI[:3])   # da sola, in alto a destra
+        sostieni.set_halign(Gtk.Align.END)
+        sostieni.set_valign(Gtk.Align.START)
+        sostieni.set_margin_top(32)
+        sostieni.set_margin_end(32)
+        sopra.add_overlay(sostieni)
+
+        if versione():
+            etichetta = Gtk.Label(label=f"Pixellino · {versione()}", halign=Gtk.Align.START,
+                                  valign=Gtk.Align.END, margin=12)
+            etichetta.get_style_context().add_class("versione")
+            sopra.add_overlay(etichetta)
+
+    def _menu(self) -> Gtk.Menu:
+        """Il menu del tasto destro, come quello di Openbox: le voci, con Esci staccata in fondo."""
+        menu = Gtk.Menu()
+        for indice, (_simbolo, nome, _spiega, _comando, _domanda) in enumerate(VOCI):
+            if indice == len(VOCI) - 1:
+                menu.append(Gtk.SeparatorMenuItem())
+                sostieni = Gtk.MenuItem(label=SOSTIENI[1])
+                sostieni.connect("activate", lambda _v: self.apri("sostieni"))
+                menu.append(sostieni)
+                menu.append(Gtk.SeparatorMenuItem())
+            voce = Gtk.MenuItem(label=nome)
+            voce.connect("activate", lambda _v, i=indice: self.apri(i))
+            menu.append(voce)
+        menu.show_all()
+        return menu
+
+    def _tasto_destro(self, _finestra, evento) -> bool:
+        if evento.type == Gdk.EventType.BUTTON_PRESS and evento.button == 3:
+            self.menu.popup_at_pointer(evento)
+            return True
+        return False
+
+    def _occupa_lo_schermo(self) -> None:
+        radice = self.get_screen().get_root_window()   # tutti gli schermi insieme
+        self.move(0, 0)
+        self.resize(radice.get_width(), radice.get_height())
+
+    def _icona(self, indice: int | str, simbolo: str, nome: str, spiega: str) -> Gtk.Widget:
+        pulsante = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+        pulsante.get_style_context().add_class("icona")
+        pulsante.set_size_request(220, 160)
+        pulsante.set_tooltip_text(spiega)
+        scatola = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        for testo, classe in ((simbolo, "simbolo"), (nome, "nome"), (spiega, "spiega")):
+            etichetta = Gtk.Label(label=testo, justify=Gtk.Justification.CENTER, wrap=True, max_width_chars=24)
+            etichetta.get_style_context().add_class(classe)
+            scatola.pack_start(etichetta, False, False, 0)
+        pulsante.add(scatola)
+        pulsante.connect("clicked", lambda _p: self.apri(indice))
+        return pulsante
+
+    def _disegna_sfondo(self, _finestra, cr) -> bool:
+        larghezza, altezza = self.get_allocated_width(), self.get_allocated_height()
+        if self.sfondo is None:
+            cr.set_source_rgb(0.80, 0.85, 0.97)
+            cr.paint()
+            return False
+        if self.sfondo_scalato is None or (self.sfondo_scalato[0], self.sfondo_scalato[1]) != (larghezza, altezza):
+            # come "cover": riempie tutto, tagliando quello che avanza; pixel netti (è pixel art)
+            scala = max(larghezza / self.sfondo.get_width(), altezza / self.sfondo.get_height())
+            w, h = max(1, round(self.sfondo.get_width() * scala)), max(1, round(self.sfondo.get_height() * scala))
+            immagine = self.sfondo.scale_simple(w, h, GdkPixbuf.InterpType.NEAREST)
+            self.sfondo_scalato = (larghezza, altezza, immagine, (larghezza - w) // 2, (altezza - h) // 2)
+        _l, _a, immagine, x, y = self.sfondo_scalato
+        Gdk.cairo_set_source_pixbuf(cr, immagine, x, y)
+        cr.paint()
+        return False
+
+    def apri(self, indice: int | str) -> None:
+        _simbolo, nome, _spiega, comando, domanda = SOSTIENI if indice == "sostieni" else VOCI[indice]
+        if indice in self.aperti:  # già aperto: non lo si apre due volte
+            return
+        if domanda and not self._conferma(domanda):
+            return
+        try:
+            pid, *_ = GLib.spawn_async(comando, flags=GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.DO_NOT_REAP_CHILD)
+        except GLib.Error as errore:
+            self._avvisa(f"«{nome}» non si apre: {errore.message}")
+            return
+        self.aperti[indice] = pid
+        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, pid, self._chiuso, indice)
+
+    def _chiuso(self, pid: int, _stato: int, indice: int | str) -> None:
+        GLib.spawn_close_pid(pid)
+        self.aperti.pop(indice, None)
+
+    def _conferma(self, domanda: str) -> bool:
+        finestra = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                     buttons=Gtk.ButtonsType.NONE, text=domanda)
+        finestra.add_buttons("No", Gtk.ResponseType.NO, "Sì", Gtk.ResponseType.YES)
+        finestra.set_default_response(Gtk.ResponseType.NO)
+        risposta = finestra.run()
+        finestra.destroy()
+        return risposta == Gtk.ResponseType.YES
+
+    def _avvisa(self, testo: str) -> None:
+        finestra = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.WARNING,
+                                     buttons=Gtk.ButtonsType.OK, text=testo)
+        finestra.run()
+        finestra.destroy()
+
+
+def main(argomenti: list[str]) -> int:
+    stile = Gtk.CssProvider()
+    stile.load_from_data(STILE)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), stile,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    Scrivania(prova="--prova" in argomenti).show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

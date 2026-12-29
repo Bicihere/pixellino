@@ -1,0 +1,945 @@
+# Le città di "Esplora l'Italia": i capoluoghi di provincia, con le curiosità di Pixellino e una foto.
+#
+#   racconti   frasi brevi e vere, da seconda elementare: a ogni clic sulla città Pixellino ne dice una
+#              (la prima volta la prima, poi le altre a turno). Fonte: le voci di Wikipedia in italiano.
+#   commons    il file su Wikimedia Commons; dati/prepara-cartoline.py lo scarica, lo rimpicciolisce in
+#              citta/CODICE.jpg e ne scrive autore e licenza in citta/crediti.json
+#   titolo     facoltativo: che cosa c'è scritto sotto la foto, se non basta il nome della città
+#   autore     facoltativo: come scrivere l'autore, se su Commons il nome è scritto in modo poco leggibile
+#
+# I nomi sono quelli dei capoluoghi in italia.json. Solo foto con licenze libere (CC BY, CC BY-SA, CC0,
+# pubblico dominio): l'autore e la licenza si vedono sempre sotto la foto.
+
+# --- Piemonte -----------------------------------------------------------------------------------------
+["Torino"]
+commons = "Turin monte cappuccini.jpg"
+racconti = [
+    "È stata la prima capitale d'Italia.",
+    "Il suo simbolo è la Mole Antonelliana: dentro c'è il Museo del Cinema.",
+    "Qui c'è il Museo Egizio, pieno di mummie e tesori dell'antico Egitto.",
+]
+
+["Vercelli"]
+commons = "Vercelli PiazzaCavour.jpg"
+racconti = [
+    "È circondata dalle risaie: qui si coltiva tantissimo riso.",
+    "Sta sulla riva del fiume Sesia.",
+    "Quasi ottocento anni fa qui nacque una delle prime università d'Italia.",
+]
+
+["Novara"]
+commons = "Novara panorama11.jpg"
+racconti = [
+    "Il suo simbolo è la cupola di San Gaudenzio, alta più di cento metri.",
+    "La cupola l'ha costruita Alessandro Antonelli, lo stesso della Mole di Torino.",
+    "È la seconda città più grande del Piemonte.",
+]
+
+["Cuneo"]
+commons = "PiazzaGalimberti-Cuneo1.jpg"
+racconti = [
+    "Il suo nome viene dalla sua forma: una punta, come un cuneo, tra due fiumi, lo Stura e il Gesso.",
+    "In mezzo alla città c'è una piazza grandissima, piazza Galimberti.",
+    "È famosa per i cuneesi, cioccolatini ripieni.",
+]
+
+["Asti"]
+commons = "Torre Troyana 2006.jpg"
+racconti = [
+    "Ogni anno qui si corre il Palio di Asti, una corsa di cavalli antichissima.",
+    "Sulle colline intorno si coltiva l'uva per vini famosi in tutto il mondo.",
+    "Ha tante torri del Medioevo, come la Torre Troyana.",
+]
+
+["Alessandria"]
+commons = "Alessandria panorama landscape pontemeier mandrogni lisondria tanaro.jpg"
+racconti = [
+    "Il suo nome viene da un papa di tanto tempo fa: Alessandro Terzo.",
+    "Qui si fanno i cappelli Borsalino, famosi in tutto il mondo.",
+    "Vicino alla città Napoleone vinse una grande battaglia, quella di Marengo.",
+]
+
+["Biella"]
+commons = "Biella veduta.jpg"
+racconti = [
+    "È famosa per le fabbriche di stoffe di lana.",
+    "Sta ai piedi delle montagne, le Alpi Biellesi.",
+    "Sopra la città c'è il santuario di Oropa, tra i boschi.",
+]
+
+["Verbania"]
+commons = "Aerial image of Verbania (view from the south).jpg"
+racconti = [
+    "Sta sulla riva del lago Maggiore.",
+    "È nata unendo due paesi: Intra e Pallanza.",
+    "Qui ci sono i giardini di Villa Taranto, con piante di tutto il mondo.",
+]
+
+# --- Valle d'Aosta --------------------------------------------------------------------------------------
+["Aosta"]
+commons = "Aosta and mountains.jpg"
+racconti = [
+    "L'hanno fondata gli antichi Romani: la chiamavano Augusta Praetoria.",
+    "Ha ancora un arco romano, l'Arco di Augusto, e un teatro romano.",
+    "In Valle d'Aosta si parla italiano e anche francese.",
+]
+
+# --- Liguria ------------------------------------------------------------------------------------------
+["Imperia"]
+commons = "Imperia Porto Maurizio BMK.jpg"
+racconti = [
+    "È nata cento anni fa unendo due città vicine: Oneglia e Porto Maurizio.",
+    "Intorno ci sono tantissimi ulivi: qui si fa un olio buonissimo.",
+]
+
+["Savona"]
+commons = "Savona (260099167).jpeg"
+racconti = [
+    "Ha un grande porto, da cui partono anche le navi da crociera.",
+    "Il suo simbolo è la Torretta, una torre antica vicino al porto.",
+]
+
+["Genova"]
+commons = "La Lanterna di Genova al Tramonto.jpg"
+racconti = [
+    "Tanto tempo fa era una repubblica marinara, con navi che viaggiavano per tutto il mare.",
+    "Il suo simbolo è la Lanterna, un faro altissimo e antico.",
+    "Qui c'è un acquario grandissimo, con delfini, squali e pinguini.",
+    "Qui è nato il pesto, la salsa verde di basilico.",
+]
+
+["La Spezia"]
+commons = "La Spezia Harbor 1.JPG"
+racconti = [
+    "Sta in fondo a un golfo bellissimo, chiamato Golfo dei Poeti.",
+    "Nel suo porto ci sono le navi della Marina Militare.",
+    "Vicino ci sono le Cinque Terre, paesini colorati sul mare.",
+]
+
+# --- Lombardia ----------------------------------------------------------------------------------------
+["Milano"]
+commons = "Milano, Duomo with Milan Cathedral and Galleria Vittorio Emanuele II, 2016.jpg"
+racconti = [
+    "È la seconda città più grande d'Italia, dopo Roma.",
+    "Il Duomo ha tantissime guglie; sulla più alta c'è una statua d'oro: la Madonnina.",
+    "Al Teatro alla Scala si va ad ascoltare l'opera.",
+]
+
+["Varese"]
+commons = "Varese Palazzo Estense.jpg"
+racconti = [
+    "La chiamano città giardino, per i suoi tanti parchi.",
+    "Sopra la città c'è il Sacro Monte, con una lunga strada piena di cappelle.",
+]
+
+["Como"]
+commons = "Como and its lake.jpg"
+racconti = [
+    "Sta sulla punta del lago di Como.",
+    "È famosa per la seta: qui si fanno stoffe preziose.",
+    "Qui è nato Alessandro Volta, l'inventore della pila.",
+]
+
+["Sondrio"]
+commons = "Panorama sondrio.jpg"
+racconti = [
+    "È la città principale della Valtellina, una lunga valle tra le montagne.",
+    "In Valtellina si mangiano i pizzoccheri, una pasta scura fatta con il grano saraceno.",
+]
+
+["Bergamo"]
+commons = "The Upper City of Bergamo. View from Via al Castello. Italy.jpg"
+racconti = [
+    "È divisa in due: la Città Alta, sul colle, e la Città Bassa.",
+    "Per salire alla Città Alta si prende la funicolare, un trenino che va in salita.",
+    "Le mura intorno alla Città Alta sono così belle che le protegge l'UNESCO.",
+]
+
+["Brescia"]
+commons = "Brescia city skyline from the city castle.jpg"
+racconti = [
+    "È la seconda città più grande della Lombardia.",
+    "Ha monumenti degli antichi Romani e dei Longobardi.",
+    "Da qui parte la Mille Miglia, una corsa di automobili antiche.",
+]
+
+["Pavia"]
+commons = "20160807-Pavia-002.jpg"
+racconti = [
+    "Sta sul fiume Ticino, che si attraversa sul Ponte Coperto.",
+    "Tanto tempo fa è stata la capitale del regno dei Longobardi.",
+    "Ha un'università antichissima.",
+]
+
+["Cremona"]
+commons = "Cremona centro.jpg"
+racconti = [
+    "È la città dei violini: qui li costruiva Antonio Stradivari.",
+    "Il suo campanile, il Torrazzo, è uno dei più alti d'Italia.",
+    "È famosa anche per il torrone.",
+]
+
+["Mantova"]
+commons = "Dsc 1150 Mantua.jpg"
+racconti = [
+    "È circondata da tre laghi, fatti dal fiume Mincio.",
+    "Vicino a Mantova nacque Virgilio, un grande poeta dell'antica Roma.",
+    "Qui comandava la famiglia Gonzaga, che abitava nel grande Palazzo Ducale.",
+]
+
+["Lecco"]
+commons = "Lecco dai Piani d'Erna.JPG"
+racconti = [
+    "Sta sul lago di Como, ai piedi di montagne di roccia come il Resegone.",
+    "Qui Alessandro Manzoni ha ambientato il suo romanzo più famoso: I promessi sposi.",
+]
+
+["Lodi"]
+commons = "Piazza duomo lodi.jpg"
+racconti = [
+    "L'ha fondata l'imperatore Federico Barbarossa, quasi novecento anni fa.",
+    "Sta sulla riva del fiume Adda.",
+]
+
+["Monza"]
+commons = "Reggia di Monza.jpg"
+racconti = [
+    "Qui c'è l'Autodromo, dove corrono le macchine della Formula Uno.",
+    "Ha un parco enorme, chiuso da un muro, uno dei più grandi d'Europa.",
+    "Nel Duomo c'è la Corona Ferrea, una corona antichissima dei re.",
+]
+
+# --- Trentino-Alto Adige ------------------------------------------------------------------------------
+["Trento"]
+commons = "Paganella Brenta Trento.jpg"
+racconti = [
+    "Sta sul fiume Adige, circondata dalle montagne.",
+    "Ha un grande castello, il Castello del Buonconsiglio.",
+    "Qui c'è il MUSE, un museo delle scienze pieno di cose da scoprire.",
+]
+
+["Bolzano"]
+commons = "Bozen-Bolzano from the Oswaldpromenade.jpg"
+racconti = [
+    "Qui si parlano due lingue: l'italiano e il tedesco.",
+    "In un suo museo c'è Ötzi, l'uomo venuto dal ghiaccio, vissuto più di cinquemila anni fa.",
+    "A Natale in piazza c'è un mercatino famoso.",
+]
+
+# --- Veneto -------------------------------------------------------------------------------------------
+["Venezia"]
+commons = "Venezia aerial view.jpg"
+racconti = [
+    "Al posto delle strade ci sono i canali: si va in gondola o in vaporetto.",
+    "È costruita su tante piccole isole in mezzo a una laguna.",
+    "In piazza San Marco c'è una basilica piena d'oro e un campanile altissimo.",
+    "A Carnevale le persone vanno in giro con maschere bellissime.",
+]
+
+["Verona"]
+commons = "20110720 Verona 3078.jpg"
+racconti = [
+    "Qui c'è l'Arena, un grande anfiteatro degli antichi Romani: oggi ci si fanno concerti e opere.",
+    "È la città di Romeo e Giulietta: si può vedere il balcone di Giulietta.",
+    "Il fiume Adige le fa un grande giro intorno.",
+]
+
+["Vicenza"]
+commons = "Basilica Palladiana (Vicenza) - facade on Piazza dei signori.jpg"
+racconti = [
+    "È la città di Andrea Palladio, un architetto che ha costruito palazzi e ville bellissime.",
+    "Il Teatro Olimpico è uno dei teatri al coperto più antichi del mondo.",
+]
+
+["Belluno"]
+commons = "Belluno-Schiara.jpg"
+racconti = [
+    "Sta dove il torrente Ardo si unisce al fiume Piave.",
+    "Intorno ci sono le Dolomiti, montagne protette dall'UNESCO.",
+    "È il capoluogo più a nord del Veneto.",
+]
+
+["Treviso"]
+commons = "Piazza dei Signori e Palazzo dei Trecento.jpg"
+racconti = [
+    "La chiamano la città dei portici, e anche la città dipinta: tante case hanno i muri decorati.",
+    "Ci passano il fiume Sile e tanti piccoli canali.",
+    "Si dice che qui sia nato il tiramisù.",
+]
+
+["Padova"]
+commons = "Padua - Prato della Valle.jpg"
+racconti = [
+    "Ha Prato della Valle, una piazza enorme, con un canale e tante statue.",
+    "La sua università è antichissima: qui ha insegnato Galileo Galilei.",
+    "Qui c'è la basilica di Sant'Antonio.",
+]
+
+["Rovigo"]
+commons = "Piazza vittorio emanuele rovigo.jpg"
+racconti = [
+    "Sta tra due grandi fiumi: l'Adige e il Po.",
+    "La sua terra si chiama Polesine e arriva fino al delta del Po, dove il fiume entra nel mare.",
+]
+
+# --- Friuli-Venezia Giulia ----------------------------------------------------------------------------
+["Trieste"]
+commons = "Trieste (28766391880).jpg"
+racconti = [
+    "Ha una grande piazza aperta sul mare: piazza Unità d'Italia.",
+    "Qui a volte soffia la bora, un vento fortissimo.",
+    "Il suo porto è quello che in Italia fa passare più merci.",
+]
+
+["Udine"]
+commons = "Piazza san giacomo.jpg"
+racconti = [
+    "È la città principale del Friuli.",
+    "In mezzo alla città c'è un colle con sopra il castello.",
+    "Una leggenda dice che il colle l'hanno fatto i soldati di Attila, portando la terra con gli elmi.",
+]
+
+["Gorizia"]
+commons = "Panorama Gorizia (tramonto).jpg"
+racconti = [
+    "È proprio sul confine: dall'altra parte c'è la città slovena di Nova Gorica.",
+    "Ci passa il fiume Isonzo, con l'acqua verde e azzurra.",
+    "Nel 2025 Gorizia e Nova Gorica sono state insieme Capitale europea della cultura.",
+]
+
+["Pordenone"]
+commons = "Pordenone-Palazzo comunale e campanile del Duomo di San Marco.jpg"
+racconti = [
+    "Il suo nome vuol dire porto sul Noncello, il fiume che la attraversa.",
+    "Ogni anno qui c'è una grande festa dei libri.",
+]
+
+# --- Emilia-Romagna -----------------------------------------------------------------------------------
+["Bologna"]
+commons = "Piazza Maggiore - Panoramica.jpg"
+racconti = [
+    "La sua università è la più antica del mondo ancora aperta.",
+    "Ha portici lunghissimi: si può camminare al coperto anche quando piove.",
+    "Ha due torri famose, una è storta: la Garisenda e la torre degli Asinelli.",
+]
+
+["Piacenza"]
+commons = "Piazza dei Cavalli Piacenza.JPG"
+racconti = [
+    "È la città più a ovest dell'Emilia-Romagna, vicino al fiume Po.",
+    "In piazza ci sono due grandi statue di cavalli: per questo la chiamano Piazza Cavalli.",
+]
+
+["Parma"]
+commons = "Parma dal Duomo, settembre 2014-1 (15481932581).jpg"
+racconti = [
+    "È famosa per il prosciutto e per il parmigiano.",
+    "Vicino a Parma è nato Giuseppe Verdi, un grande musicista.",
+]
+
+["Reggio Emilia"]
+commons = "Reggio emilia piazza san prospero abside duomo.jpg"
+racconti = [
+    "È la città del Tricolore: la bandiera italiana, verde, bianca e rossa, è nata qui.",
+    "È nata lungo la via Emilia, una strada degli antichi Romani.",
+]
+
+["Modena"]
+commons = "Panorama modena 09.jpg"
+racconti = [
+    "Qui si fa l'aceto balsamico.",
+    "Il suo Duomo e la torre Ghirlandina sono protetti dall'UNESCO.",
+    "Vicino a Modena si costruiscono le automobili Ferrari.",
+]
+
+["Ferrara"]
+commons = "Castello esterno.jpg"
+racconti = [
+    "La chiamano la città delle biciclette.",
+    "In mezzo alla città c'è il Castello Estense, circondato da un fossato pieno d'acqua.",
+    "È circondata da mura lunghissime, su cui si può passeggiare.",
+]
+
+["Ravenna"]
+commons = "Basilica of San Vitale.jpg"
+racconti = [
+    "È stata capitale tre volte, anche dell'Impero Romano d'Occidente.",
+    "Le sue chiese hanno mosaici d'oro, fatti di tantissime pietruzze colorate.",
+    "Qui c'è la tomba di Dante Alighieri, il grande poeta.",
+]
+
+["Forlì"]
+commons = "IT-FC-Forlì025.jpg"
+racconti = [
+    "Gli antichi Romani la chiamavano Forum Livii.",
+    "Qui visse Caterina Sforza, una donna coraggiosa che difese la città.",
+]
+
+["Cesena"]
+commons = "Cesena - Comune di Cesena - Centro Storico (2) - 2023-09-21 22-59-57 001.jpg"
+racconti = [
+    "Qui c'è la Biblioteca Malatestiana, la prima biblioteca pubblica d'Europa.",
+    "Nella biblioteca i libri antichi sono ancora legati ai banchi con le catene.",
+]
+
+["Rimini"]
+commons = "08 b piazza cavour pan 301.jpg"
+racconti = [
+    "È famosa per le spiagge: lungo il mare ci sono chilometri di ombrelloni.",
+    "Ha monumenti romani: l'Arco d'Augusto e il ponte di Tiberio, dove passano ancora le persone.",
+]
+
+# --- Toscana ------------------------------------------------------------------------------------------
+["Firenze"]
+commons = "Florence Duomo from Michelangelo hill.jpg"
+titolo = "Firenze, con il Duomo"
+racconti = [
+    "Qui hanno lavorato grandi artisti, come Leonardo da Vinci e Michelangelo.",
+    "Il Duomo ha una cupola enorme, costruita da Filippo Brunelleschi.",
+    "Sul fiume Arno c'è il Ponte Vecchio, con sopra le botteghe degli orafi.",
+]
+
+["Prato"]
+commons = "Piazza del Duomo e Cattedrale Santo Stefano Prato.jpg"
+autore = "Wolfgang Moroder"
+racconti = [
+    "È la seconda città più grande della Toscana, dopo Firenze.",
+    "È famosa per le stoffe: qui si fanno tessuti da tantissimo tempo.",
+    "Qui si fanno i cantucci, biscotti duri con le mandorle.",
+]
+
+["Pistoia"]
+commons = "Campanile Pistoia.jpg"
+racconti = [
+    "Intorno alla città ci sono tantissimi vivai, dove crescono piante e alberi.",
+    "Nel 2017 è stata la Capitale italiana della cultura.",
+]
+
+["Lucca"]
+commons = "Italy - Lucca - 2.jpg"
+racconti = [
+    "È tutta circondata da mura antiche: sopra si passeggia e si va in bicicletta.",
+    "Ha una torre con gli alberi in cima: la Torre Guinigi.",
+    "Qui è nato Giacomo Puccini, un grande musicista.",
+]
+
+["Pisa"]
+commons = "Italy - Pisa.jpg"
+racconti = [
+    "Qui c'è la Torre di Pisa, famosa perché è storta.",
+    "Tanto tempo fa era una repubblica marinara, con tante navi.",
+    "Qui è nato Galileo Galilei, che guardava le stelle con il cannocchiale.",
+]
+
+["Livorno"]
+commons = "Livorno dall'aereo 1.JPG"
+racconti = [
+    "Ha uno dei porti più importanti d'Italia.",
+    "Qui si mangia il cacciucco, una zuppa di pesce.",
+]
+
+["Massa"]
+commons = "Massa - Comune di Massa - 2023-09-10 12-00-37 001.jpg"
+racconti = [
+    "Sta tra il mare e le Alpi Apuane.",
+    "Sopra la città c'è il castello Malaspina.",
+]
+
+["Carrara"]
+commons = "Carrara, veduta verso il centro storico, avenza e il mare da via salita sponda 03.jpg"
+racconti = [
+    "È famosa in tutto il mondo per il marmo bianco, che si prende dalle montagne.",
+    "Michelangelo veniva qui a scegliere il marmo per le sue statue.",
+    "Il simbolo della città è una ruota, come quelle dei carri che portavano il marmo.",
+]
+
+["Arezzo"]
+commons = "Piazza Grande, Arezzo.JPG"
+racconti = [
+    "È una città antichissima, nata al tempo degli Etruschi.",
+    "Qui si fa la Giostra del Saracino: i cavalieri colpiscono un bersaglio con la lancia.",
+    "In piazza Grande c'è un mercato di cose antiche.",
+]
+
+["Siena"]
+commons = "PiazzadelCampoSiena.jpg"
+racconti = [
+    "In Piazza del Campo, due volte all'anno, si corre il Palio, una corsa di cavalli.",
+    "Piazza del Campo ha la forma di una conchiglia.",
+    "Qui c'è la banca più antica del mondo ancora aperta.",
+]
+
+["Grosseto"]
+commons = "Comune grosseto citta.jpg"
+racconti = [
+    "È il capoluogo più a sud della Toscana, in Maremma.",
+    "In Maremma ci sono i butteri: vanno a cavallo e badano alle mucche, come i cowboy.",
+]
+
+# --- Umbria -------------------------------------------------------------------------------------------
+["Perugia"]
+commons = "Perugia-Piazza-del-Comune.jpg"
+racconti = [
+    "Era una città degli Etruschi: ci sono ancora le loro mura.",
+    "Nella piazza principale c'è la Fontana Maggiore.",
+    "Qui si fa una cioccolata famosa, e ogni anno c'è una grande festa del cioccolato.",
+]
+
+["Terni"]
+commons = "TerniPanorama4.jpg"
+racconti = [
+    "La chiamano la città dell'acciaio, per le sue grandi fabbriche.",
+    "È la città di San Valentino, il santo degli innamorati.",
+    "Vicino c'è la Cascata delle Marmore, altissima.",
+]
+
+# --- Marche -------------------------------------------------------------------------------------------
+["Ancona"]
+commons = "AnkonPanorama.jpg"
+racconti = [
+    "Sta su un promontorio che piega nel mare come un gomito: Ancona vuol dire proprio gomito.",
+    "Dal suo porto partono le navi per la Croazia e per la Grecia.",
+]
+
+["Pesaro"]
+commons = "Piazza del Popolo, Pesaro, Italy.jpg"
+racconti = [
+    "Qui è nato Gioachino Rossini, un grande musicista.",
+    "Sul lungomare c'è una grande palla di bronzo, la Sfera di Pomodoro.",
+    "Nel 2024 è stata la Capitale italiana della cultura.",
+]
+
+["Urbino"]
+commons = "Palazzo Ducale, Urbino (Marche) 02.JPG"
+racconti = [
+    "È stata una delle città più importanti del Rinascimento.",
+    "Qui è nato il pittore Raffaello.",
+    "Il Palazzo Ducale ha due torri sottili, chiamate torricini.",
+]
+
+["Macerata"]
+commons = "PanoramaMaceraty2010.JPG"
+racconti = [
+    "Ha un'università antichissima: è nata più di settecento anni fa.",
+    "Nello Sferisterio, un grande teatro all'aperto, d'estate si ascolta l'opera.",
+]
+
+["Ascoli Piceno"]
+commons = "Centro storico, 63100 Ascoli Piceno AP, Italy - panoramio (17).jpg"
+racconti = [
+    "La chiamano la città delle cento torri.",
+    "Le sue case sono fatte di travertino, una pietra chiara.",
+    "Qui sono nate le olive all'ascolana: olive ripiene e fritte.",
+]
+
+["Fermo"]
+commons = "Fermo Panorama.JPG"
+racconti = [
+    "Sta su un colle, vicino al mare Adriatico.",
+    "Il suo Teatro dell'Aquila è così bello che lo protegge l'UNESCO.",
+]
+
+# --- Lazio --------------------------------------------------------------------------------------------
+["Roma"]
+commons = "Rome Skyline (8012016319).jpg"
+racconti = [
+    "È la capitale d'Italia e la città più grande.",
+    "Qui c'è il Colosseo, dove gli antichi Romani guardavano i gladiatori.",
+    "Dentro Roma c'è un paese piccolissimo: il Vaticano, dove abita il Papa.",
+    "La leggenda dice che l'hanno fondata due gemelli, Romolo e Remo, allattati da una lupa.",
+]
+
+["Viterbo"]
+commons = "Viterbo IMG 1537.JPG"
+autore = "Mac9 at Italian Wikipedia"
+racconti = [
+    "La chiamano la città dei Papi: tanto tempo fa i papi abitavano qui.",
+    "Ogni anno a settembre si porta in giro la Macchina di Santa Rosa, una torre altissima, a spalla.",
+    "Ci sono le terme, con l'acqua calda che esce dalla terra.",
+]
+
+["Rieti"]
+commons = "Rieti da Colle San Mauro - Centro storico, 2 (mid).JPG"
+racconti = [
+    "La chiamano l'ombelico d'Italia, perché sta proprio al centro.",
+    "Sta ai piedi del Monte Terminillo.",
+    "Da qui arriva tanta dell'acqua che si beve a Roma.",
+]
+
+["Latina"]
+commons = "Vista panoramica latina.jpg"
+racconti = [
+    "È una città giovane: è nata meno di cento anni fa.",
+    "Prima al suo posto c'era una palude, che è stata prosciugata.",
+]
+
+["Frosinone"]
+commons = "Panorama Frosinone edit.jpg"
+racconti = [
+    "È la città principale della Ciociaria.",
+    "Sta su un colle, lungo la strada tra Roma e Napoli.",
+]
+
+# --- Abruzzo ------------------------------------------------------------------------------------------
+["L'Aquila"]
+commons = "L'Aquila Piazza del Duomo 2007 by-RaBoe.jpg"
+racconti = [
+    "È nata tanto tempo fa unendo tanti castelli e paesi vicini.",
+    "Ha la Fontana delle 99 cannelle: l'acqua esce da novantanove bocche di pietra.",
+    "Sta ai piedi del Gran Sasso.",
+]
+
+["Teramo"]
+commons = "Teramo0002.jpg"
+racconti = [
+    "Il suo nome antico era Aprutium: da qui viene il nome Abruzzo.",
+    "In città ci sono ancora i resti di un teatro romano.",
+]
+
+["Pescara"]
+commons = "Canal port in Pescara.jpg"
+racconti = [
+    "È la città più grande dell'Abruzzo.",
+    "Sta sul mare, dove il fiume Pescara entra nell'Adriatico.",
+    "Ha un ponte bianco per chi va a piedi e in bicicletta: il Ponte del Mare.",
+    "Qui è nato il poeta Gabriele D'Annunzio.",
+]
+
+["Chieti"]
+commons = "Chieti 2008 by-RaBoe 002.jpg"
+racconti = [
+    "Sta su un colle: da lì si vedono il mare e le montagne.",
+    "In un suo museo c'è il Guerriero di Capestrano, una statua antichissima.",
+]
+
+# --- Molise -------------------------------------------------------------------------------------------
+["Campobasso"]
+commons = "Campobasso Campanile S. Bartolomeo.jpg"
+racconti = [
+    "Sopra la città c'è il castello Monforte.",
+    "A giugno c'è la sfilata dei Misteri: bambini vestiti da angeli e santi sembrano volare.",
+]
+
+["Isernia"]
+commons = "Fontana Fraterna (Isernia).JPG"
+racconti = [
+    "Qui hanno trovato le tracce di uomini preistorici, vissuti tantissimo tempo fa.",
+    "Ha la Fontana Fraterna, una fontana antica di pietra.",
+]
+
+# --- Campania -----------------------------------------------------------------------------------------
+["Napoli"]
+commons = "Naples from the Castello Sant Elmo with Abbazia San Martino the port and the Vesuv.jpg"
+autore = "Wolfgang Moroder"
+racconti = [
+    "Qui è nata la pizza.",
+    "Davanti alla città, oltre il golfo, c'è il Vesuvio, un vulcano.",
+    "È la terza città più grande d'Italia.",
+    "Il suo nome antico era Partenope, come una sirena della leggenda.",
+]
+
+["Caserta"]
+commons = "Aerial image of the Palace of Caserta (view from the south).jpg"
+titolo = "Caserta, la Reggia"
+racconti = [
+    "Qui c'è la Reggia, il palazzo dei re: ha più di mille stanze.",
+    "Dietro la Reggia c'è un parco enorme, con fontane e cascate.",
+]
+
+["Benevento"]
+commons = "Benevento-Arch of Trajan from South.jpg"
+titolo = "Benevento, l'Arco di Traiano"
+racconti = [
+    "Ha un grande arco degli antichi Romani: l'Arco di Traiano.",
+    "Una volta si chiamava Maleventum: i Romani le cambiarono nome in Beneventum.",
+]
+
+["Avellino"]
+commons = "Campanile del Duomo e Torre dell'Orologio al tramonto.jpg"
+racconti = [
+    "Sta in una conca, circondata dalle montagne.",
+    "Vicino, in cima a un monte, c'è il santuario di Montevergine.",
+]
+
+["Salerno"]
+commons = "SalernoCanalone.jpg"
+racconti = [
+    "Qui c'era la Scuola Medica Salernitana, una delle prime scuole di medicina d'Europa.",
+    "Ha un lungomare lunghissimo, pieno di palme.",
+    "A Natale si accendono le Luci d'Artista, decorazioni luminose in tutta la città.",
+]
+
+# --- Puglia -------------------------------------------------------------------------------------------
+["Bari"]
+commons = "Puglia bari old-town.jpg"
+racconti = [
+    "Qui c'è la basilica di San Nicola, il santo che porta i regali ai bambini.",
+    "La parte antica si chiama Bari Vecchia: nelle stradine si fanno le orecchiette a mano.",
+    "È la città più grande sul mare Adriatico.",
+]
+
+["Foggia"]
+commons = "Piazza Camillo Benso conte di Cavour.jpg"
+racconti = [
+    "Sta in mezzo al Tavoliere, una grande pianura piena di campi di grano.",
+    "Tanto tempo fa, d'inverno, i pastori portavano qui le pecore dalle montagne.",
+]
+
+["Taranto"]
+commons = "Castello Aragonese(Taranto).JPG"
+racconti = [
+    "La chiamano la città dei due mari: il Mar Grande e il Mar Piccolo.",
+    "La città vecchia sta su un'isola, collegata da un ponte che si apre per far passare le navi.",
+    "Tanto tempo fa era una grande città dei Greci.",
+]
+
+["Brindisi"]
+commons = "Cathédrale de Brindisi.JPG"
+racconti = [
+    "Qui finiva la via Appia, la grande strada che partiva da Roma.",
+    "Sul porto c'è il monumento al Marinaio, a forma di timone.",
+]
+
+["Lecce"]
+commons = "Puglia Lecce3 tango7174.jpg"
+titolo = "Lecce, la basilica di Santa Croce"
+racconti = [
+    "Le sue chiese sono decorate con tantissimi fiori, angeli e animali scolpiti.",
+    "È costruita con la pietra leccese, morbida e color miele.",
+    "È il capoluogo più a est d'Italia.",
+    "Qui si fanno statuine di cartapesta.",
+]
+
+["Andria"]
+commons = "Castel del Monte - Andria.jpg"
+titolo = "Castel del Monte, vicino ad Andria"
+racconti = [
+    "Vicino alla città c'è Castel del Monte, un castello a otto lati, con otto torri.",
+    "Qui è nata la burrata, un formaggio morbido e cremoso.",
+]
+
+["Barletta"]
+commons = "Cathédrale Santa Maria Maggiore de Barletta.JPG"
+racconti = [
+    "Qui ci fu la Disfida di Barletta: tredici cavalieri italiani sfidarono tredici cavalieri francesi.",
+    "In città c'è una statua di bronzo gigante, il Colosso di Barletta.",
+]
+
+["Trani"]
+commons = "Trani 061.JPG"
+racconti = [
+    "Ha una cattedrale bianca proprio in riva al mare.",
+    "Tanto tempo fa qui furono scritte alcune delle prime leggi per chi naviga in mare.",
+]
+
+# --- Basilicata ---------------------------------------------------------------------------------------
+["Potenza"]
+commons = "View of Potenza (Basilicata, Italy).jpg"
+racconti = [
+    "È il capoluogo di regione più in alto d'Italia.",
+    "La chiamano la città delle cento scale: ci sono anche tante scale mobili per salire.",
+]
+
+["Matera"]
+commons = "Cittadimatera1.jpg"
+racconti = [
+    "Qui ci sono i Sassi: case antichissime scavate nella roccia.",
+    "È una delle città abitate più antiche del mondo.",
+    "Nel 2019 è stata la Capitale europea della cultura.",
+]
+
+# --- Calabria -----------------------------------------------------------------------------------------
+["Catanzaro"]
+commons = "Viadotto Bisantis, Catanzaro.jpg"
+titolo = "Catanzaro, il ponte Bisantis"
+racconti = [
+    "Qui l'Italia è strettissima: tra un mare e l'altro ci sono solo trentacinque chilometri.",
+    "Ha un ponte altissimo, il ponte Bisantis.",
+    "La chiamano la città delle tre V: il vento, il velluto e San Vitaliano.",
+]
+
+["Cosenza"]
+commons = "Panorama Cosenza nuova.jpg"
+racconti = [
+    "Sta dove si incontrano due fiumi: il Crati e il Busento.",
+    "Una leggenda dice che sotto il fiume Busento è sepolto il re Alarico, con il suo tesoro.",
+]
+
+["Reggio di Calabria"]
+commons = "Reggio calabria.jpg"
+racconti = [
+    "In un suo museo ci sono i Bronzi di Riace, due grandi statue antiche trovate in fondo al mare.",
+    "Dal lungomare si vede la Sicilia, dall'altra parte dello Stretto.",
+]
+
+["Crotone"]
+commons = "Crotone panorama.jpeg"
+racconti = [
+    "Tanto tempo fa era una grande città dei Greci.",
+    "Qui viveva Pitagora, un grande matematico.",
+]
+
+["Vibo Valentia"]
+commons = "Veduta aerea del castello di Vibo Valentia.jpg"
+racconti = [
+    "Prima si chiamava Monteleone.",
+    "Sopra la città c'è un castello costruito dai Normanni.",
+]
+
+# --- Sicilia ------------------------------------------------------------------------------------------
+["Palermo"]
+commons = "Palermo02 flickr.jpg"
+racconti = [
+    "È la città più grande della Sicilia.",
+    "Ha mercati colorati e rumorosi, come Ballarò e la Vucciria.",
+    "Qui si mangiano le arancine, palline di riso fritte.",
+]
+
+["Catania"]
+commons = "2026 in Catania.jpg"
+racconti = [
+    "Sta ai piedi dell'Etna, il vulcano.",
+    "Il suo simbolo è un elefante di pietra nera, in piazza del Duomo.",
+    "Molti palazzi sono costruiti con la pietra lavica, scura, che viene dal vulcano.",
+]
+
+["Messina"]
+commons = "Messina harbour - aerial view.jpg"
+autore = "Stefano Barillà"
+racconti = [
+    "Sta sullo Stretto: dall'altra parte del mare si vede la Calabria.",
+    "Il campanile del Duomo ha un grande orologio: a mezzogiorno le sue statue si muovono, e il leone ruggisce.",
+    "I Greci la chiamavano Zancle, cioè falce, per la forma del suo porto.",
+]
+
+["Agrigento"]
+commons = "Agrigento 4m1.jpg"
+racconti = [
+    "Qui c'è la Valle dei Templi, con templi greci antichissimi.",
+    "Qui è nato Luigi Pirandello, uno scrittore famoso.",
+]
+
+["Caltanissetta"]
+commons = "Caltanissetta Panorama 2018.jpg"
+racconti = [
+    "Il suo nome viene dalla lingua araba.",
+    "Tanto tempo fa intorno alla città c'erano tante miniere di zolfo.",
+]
+
+["Enna"]
+commons = "Enna Alta (1356824462).jpg"
+racconti = [
+    "È il capoluogo di provincia più in alto d'Italia.",
+    "La chiamano l'ombelico della Sicilia, perché sta proprio al centro dell'isola.",
+]
+
+["Ragusa"]
+commons = "Ragusa Ibla, Sicily.jpg"
+racconti = [
+    "Tanto tempo fa un terremoto la distrusse: fu ricostruita in due parti, Ragusa e Ragusa Ibla.",
+    "Le sue chiese ricostruite dopo il terremoto sono protette dall'UNESCO.",
+]
+
+["Siracusa"]
+commons = "Ortigia (SR).jpg"
+racconti = [
+    "Qui è nato Archimede, un grande scienziato e inventore.",
+    "La parte più antica sta su un'isola: Ortigia.",
+    "Ha un grande teatro greco, dove ancora oggi si fanno gli spettacoli.",
+]
+
+["Trapani"]
+commons = "Trapani, Sicily.jpg"
+racconti = [
+    "La città ha la forma di una falce, che entra nel mare.",
+    "Vicino ci sono le saline: vasche di acqua di mare dove si raccoglie il sale, con i mulini a vento.",
+    "Sopra la città c'è il monte Erice.",
+]
+
+# --- Sardegna -----------------------------------------------------------------------------------------
+["Cagliari"]
+commons = "Bastione San Remy seen from piazza Costituzione.jpg"
+titolo = "Cagliari, il Bastione di Saint Remy"
+racconti = [
+    "È la città più grande della Sardegna.",
+    "Negli stagni vicino alla città vivono i fenicotteri rosa.",
+    "Ha una spiaggia lunghissima, il Poetto.",
+]
+
+["Sassari"]
+commons = "Piazza d'Italia di Sassari.JPG"
+racconti = [
+    "È la seconda città più grande della Sardegna.",
+    "Ogni anno c'è la Cavalcata Sarda, una festa con i costumi tradizionali di tutta l'isola.",
+]
+
+["Olbia"]
+commons = "Olbia010.jpg"
+racconti = [
+    "Dal suo porto partono le navi per la penisola italiana.",
+    "Vicino c'è la Costa Smeralda, con il mare verde e azzurro.",
+]
+
+["Tempio Pausania"]
+commons = "Tempio Pausania, panorama (01).jpg"
+racconti = [
+    "Sta ai piedi del monte Limbara, tra i boschi di querce da sughero.",
+    "Qui si lavora il sughero, quello dei tappi.",
+    "Le sue case sono fatte di granito, una pietra grigia.",
+]
+
+["Nuoro"]
+commons = "Vista di Nuoro dal monte Ortobene.JPG"
+racconti = [
+    "Qui è nata Grazia Deledda, una scrittrice che ha vinto il premio Nobel.",
+    "Sopra la città c'è il monte Ortobene.",
+]
+
+["Oristano"]
+commons = "Oristano, piazza eleonora 01.jpg"
+racconti = [
+    "A Carnevale c'è la Sartiglia: cavalieri mascherati galoppano per infilare una stella con la spada.",
+    "Tanto tempo fa qui regnava la giudicessa Eleonora d'Arborea: in piazza c'è la sua statua.",
+]
+
+["Tortolì"]
+commons = "Tortoli - panoramio.jpg"
+racconti = [
+    "È la città più grande dell'Ogliastra.",
+    "Vicino, ad Arbatax, ci sono le Rocce Rosse, scogli rossi in riva al mare.",
+]
+
+["Lanusei"]
+commons = "Sardinien larusei.jpg"
+racconti = [
+    "È il capoluogo di provincia con meno abitanti d'Italia.",
+    "Sta in collina: da lì si vede il mare.",
+]
+
+["Villacidro"]
+commons = "Vue villacidro.jpg"
+racconti = [
+    "Sta ai piedi delle montagne, tra boschi e cascate.",
+    "Vicino c'è la cascata di Sa Spendula.",
+]
+
+["Sanluri"]
+commons = "Sanluri - Panorama (01).jpg"
+racconti = [
+    "Ha un castello del Medioevo, il castello di Eleonora d'Arborea.",
+    "Intorno c'è una grande pianura, il Campidano.",
+]
+
+["Carbonia"]
+commons = "Piazza Roma Carbonia.jpg"
+racconti = [
+    "È nata meno di cento anni fa, per chi lavorava nelle miniere di carbone.",
+    "Il suo nome viene proprio dalla parola carbone.",
+]
+
+["Iglesias"]
+commons = "Iglesias, duomo, esterno 01.jpg"
+racconti = [
+    "Tanto tempo fa intorno c'erano miniere di argento e di piombo.",
+    "Iglesias, in spagnolo, vuol dire chiese.",
+]

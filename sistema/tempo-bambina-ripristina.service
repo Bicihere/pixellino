@@ -1,0 +1,8 @@
+# Rimette l'orario normale del giorno che il genitore ha cambiato "solo per oggi" dal pannello "Tempo della
+# bambina" (tempo-bambina). Lo avvia tempo-bambina-ripristina.timer; se non c'è nulla da rimettere non fa nulla.
+[Unit]
+Description=Orario della bambina: rimette quello normale dopo un cambio solo per un giorno
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tempo-bambina --ripristina

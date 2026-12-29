@@ -1,0 +1,210 @@
+<p align="center">
+  <img src="grafica/pixellino-logo.png" alt="Pixellino" width="520">
+</p>
+
+<p align="center"><b>Il primo computer dei bambini, in italiano, senza internet e senza pubblicità.</b></p>
+
+<p align="center">
+  <img src="grafica/pixellino.png" alt="Pixellino, un vecchio PC color crema con la faccia sullo schermo" width="220">
+</p>
+
+<p align="center"><b><a href="https://github.com/Bicihere/pixellino/releases/latest">⬇️ Scarica Pixellino</a></b> ·
+<a href="installazione/GUIDA.md">Guida all'installazione</a> ·
+<a href="https://ko-fi.com/pixellino">❤️ Sostieni Pixellino</a></p>
+
+## Che cos'è Pixellino
+
+Pixellino è un progetto nato per **insegnare a usare il computer ai bambini, dalla prima elementare in poi**.
+
+Si installa su un PC di casa, accanto al sistema che c'è già (Windows, Linux Mint, Ubuntu...). All'accensione
+si sceglie se avviare il sistema di sempre o Pixellino. Pixellino apre una schermata con poche icone grandi,
+dove il bambino trova solo i suoi giochi. Pixellino, il personaggio, lo saluta per nome e gli parla a voce.
+
+I giochi sono pensati per due obiettivi insieme:
+
+- **le abilità che servono per usare il computer:** muovere il mouse con precisione, cliccare, fare doppio clic,
+  usare il tasto destro, trascinare, trovare le lettere sulla tastiera, usare le frecce. È la coordinazione tra
+  occhio e mano, che un bambino al primo computer deve ancora costruire;
+- **le materie della scuola, giocando:** lettere e parole, ortografia, numeri e operazioni, logica e primi passi
+  di programmazione, la geografia dell'Italia, qualche parola di inglese.
+
+Tutto è in italiano, con frasi brevi e parole adatte all'età. Pixellino è nato per una bambina, e per ora
+parla al femminile ("Bentornata!", "Bravissima!").
+
+### Le regole di Pixellino
+
+- **Nel gioco normale non si perde mai.** Un errore non toglie niente: Pixellino dà un indizio e si riprova.
+- **La difficoltà si adatta da sola:** sale quando il bambino va bene e torna più facile, senza dirlo, quando
+  fatica.
+- **Niente fretta e niente trucchi per farlo restare:** nessun cronometro all'inizio, nessun premio che scade,
+  nessuna serie di giorni da non interrompere. Le partite sono brevi e il gioco ricorda dove si era arrivati.
+- **Il tempo lo decide il genitore:** quanti minuti al giorno e in che orari.
+
+### Sicuro per il bambino, comodo per il genitore
+
+| | Bambino | Genitore |
+|---|---|---|
+| Accesso | entra da solo, senza password | entra con il suo nome e la sua password |
+| Cosa vede | solo la schermata dei giochi | una scrivania con le sue funzioni |
+| Internet | **nessuna connessione**: nessun programma del bambino può collegarsi | sì, per gli aggiornamenti |
+| Uscire dai giochi | non può: niente desktop, niente menu, niente scorciatoie verso il sistema | sì |
+| Impostazioni | non può cambiarle | tempo, orari, progressi, aggiornamenti |
+
+**Niente esce dal computer:** non servono account, non ci sono pubblicità e non si raccolgono dati. Il nome
+del bambino, i progressi e la voce di Pixellino restano sul PC.
+
+## I giochi di Pixellino
+
+Sono i giochi originali del progetto, nell'icona **Gioca con Pixellino**. Ognuno ha una serie di livelli, da 12
+a 15, che diventano più difficili poco alla volta.
+
+| Gioco | Che cosa si fa | Che cosa allena |
+|---|---|---|
+| **Acchiappa Pixellino** | Pixellino compare in punti diversi dello schermo e va cliccato, sempre più piccolo e più veloce, senza cliccare i suoi amici | il mouse: puntare e cliccare |
+| **L'arcobaleno** | tenendo premuto il mouse si disegna una strada per Pixellino, senza toccare alberi, laghi e montagne | il mouse: trascinare con precisione |
+| **I regali di Pixellino** | i pacchi si aprono con il doppio clic; con il tasto destro si guarda dentro | il doppio clic e il tasto destro |
+| **Premi la lettera** | Pixellino dice una lettera, poi una sillaba, poi una parola, e si scrive sulla tastiera | la tastiera, le lettere, le sillabe |
+| **Labirinto** | con le frecce si porta Pixellino a casa, prendendo chiavi e aprendo porte | le frecce, l'orientamento |
+| **Programma Pixellino** | si mettono in fila le frecce e Pixellino le esegue, poi con le ripetizioni | la logica, i primi passi di programmazione |
+| **Ricarica la colonnina** | si carica la pila di Pixellino con decine e unità | i numeri fino a 100, addizioni e sottrazioni |
+| **I suoni difficili** | in una frase manca una parola: si sceglie come si scrive (palla o pala? GN o NI?) | l'ortografia: doppie, GN, GLI, SC, CHI e CHE, QU e CU |
+| **Esplora l'Italia** | la carta d'Italia con regioni, città, laghi, fiumi e monti; Pixellino racconta curiosità, mostra foto vere e fa domande | la geografia |
+
+Intorno ai giochi ci sono:
+
+- **le stelline e i talenti:** ogni traguardo vale una stellina. Le stelline fanno crescere i cinque talenti
+  di Pixellino: Mani svelte (usare il computer), Testa fina (logica), Conti chiari (matematica), Parole belle
+  (italiano) e Occhi curiosi (il mondo);
+- **la sfida:** quando un gioco è finito si può scegliere di riprovarlo più difficile, con tre cuori;
+- **l'avventura:** una mappa con un sentiero a caselle, dove ogni casella è un gioco. In fondo c'è il castello
+  di Sbuffo, un draghetto che ha perso il suo fuoco: lo si aiuta risolvendo indovinelli di parole, numeri e
+  inglese.
+
+## Gli altri giochi
+
+Nella pagina **Altri giochi** della schermata ci sono anche alcuni programmi educativi molto conosciuti. Sono
+software libero di altri sviluppatori: Pixellino li installa e li prepara per il bambino, a tutto schermo e in
+italiano.
+
+| Nella schermata | Programma | Che cos'è |
+|---|---|---|
+| Giochi e attività | [GCompris](https://gcompris.net) | più di cento attività per bambini dai 2 ai 10 anni: lettura, matematica, scienze, giochi di logica |
+| Disegno | [Tux Paint](https://tuxpaint.org) | un programma di disegno pensato per i bambini, con timbri ed effetti |
+| Numeri | [TuxMath](https://packages.debian.org/trixie/tuxmath) | le tabelline e le operazioni in un gioco d'azione |
+| Esercizi | [pysiogame](https://packages.debian.org/trixie/pysiogame) | esercizi di lettura, scrittura e matematica |
+| Memoria | [Blinken](https://apps.kde.org/blinken/) | il gioco di memoria con luci e suoni |
+
+Pixellino usa anche [Debian](https://www.debian.org) come base, [timekpr-next](https://launchpad.net/timekpr-next)
+per il tempo di gioco e [Piper](https://github.com/rhasspy/piper) per la voce, che funziona senza internet.
+
+## Che cosa serve
+
+- un PC a 64 bit con **20 GB liberi** sul disco (bastano 15) e almeno 3 GB di memoria;
+- il **cavo di rete** collegato durante l'installazione, che scarica i giochi;
+- una **chiavetta USB** da almeno 1 GB, che verrà cancellata;
+- circa un'ora.
+
+Pixellino non si può installare accanto a Debian o ai sistemi che si avviano dalla stessa cartella (LMDE,
+MX Linux): l'installazione se ne accorge e si ferma senza cambiare nulla.
+
+## Installazione
+
+La guida completa, passo per passo e con le soluzioni ai problemi più comuni, è in
+**[installazione/GUIDA.md](installazione/GUIDA.md)**. In breve:
+
+1. **Scarica il file** `pixellino-versione-N.iso` dalla pagina
+   **[Releases](https://github.com/Bicihere/pixellino/releases/latest)** di questo progetto, nella sezione
+   "Assets" (non "Source code", che è il codice).
+2. **Fai spazio sul disco:** riduci di 20 GB la partizione del sistema che c'è già. Su Windows si fa da
+   Gestione disco, su Linux con GParted da una chiavetta live. Prima fai una copia dei documenti importanti.
+   Su Windows procurati anche la chiave di ripristino di BitLocker e spegni l'avvio rapido.
+3. **Prepara la chiavetta:** scrivi il file sulla chiavetta così com'è, con "Scrittura immagine USB" su Linux
+   Mint o con Rufus su Windows (modalità DD).
+4. **Installa:** avvia il PC dalla chiavetta (la voce con "UEFI" nel nome) e scegli **Installa Pixellino**.
+   L'installazione chiede solo dove metterlo (**"Installa Pixellino accanto a ..."**) e la password del
+   genitore. Il nome utente del genitore è sempre `genitore`.
+5. **Primo avvio:** parte da sola una procedura guidata che chiede il nome del bambino, i minuti di gioco
+   (feriali e fine settimana), l'orario e una password per le impostazioni di "Esercizi". Poi installa i giochi
+   in circa mezz'ora e riavvia.
+
+Da quel momento, a ogni accensione compare il menu dei sistemi: per i giochi si sceglie **Pixellino**,
+altrimenti dopo 10 secondi parte il sistema di sempre.
+
+## Uso di tutti i giorni
+
+### Per il bambino
+
+Si sceglie **Pixellino** all'accensione e si apre da sola la schermata dei giochi, con Pixellino che saluta.
+
+In alto si vede quanto tempo resta. Mentre si gioca, un piccolo orologio in un angolo mostra il tempo
+rimasto: verde, poi arancione negli ultimi 10 minuti e rosso negli ultimi 5. Quando il tempo finisce, o fuori
+orario, il gioco si chiude e Pixellino va a dormire, con il tasto **Spegni il computer**.
+
+### Per il genitore
+
+**Entrare:** mentre il bambino gioca premi **Ctrl+Alt+G** e scegli **Sì**. I giochi si chiudono e il tempo del
+bambino si ferma. Nella schermata di accesso scrivi `genitore` e la tua password.
+
+Sulla **scrivania del genitore** ci sono le icone delle sue funzioni, che si trovano anche nel menu del tasto
+destro:
+
+| Icona | A che cosa serve |
+|---|---|
+| ⏰ **Tempo della bambina** | a sinistra **Oggi**: aggiungere o togliere minuti, cambiare l'orario solo per oggi, "Senza limiti per oggi", "Basta per oggi". A destra le **regole di tutti i giorni**: minuti e orario per ogni giorno della settimana, da confermare con **Salva le regole** |
+| 🎮 **Torna ai giochi** | chiude la sessione del genitore e fa ripartire la schermata dei giochi |
+| ⭐ **Progressi dei giochi** | fin dove è arrivato il bambino in ogni gioco e nell'avventura (livelli, stelline, sfide), con il tasto **Cancella** per ricominciare un gioco da capo, per esempio dopo averlo provato tu |
+| 🔄 **Aggiorna il sistema** | controlla se c'è una versione nuova di Pixellino, mostra le novità e la installa dopo la tua conferma |
+| 💻 **Terminale** | per dare comandi, se serve |
+| 🚪 **Esci** | torna alla schermata di accesso |
+
+In alto a destra, staccata dalle altre, c'è l'icona **❤️ Sostieni Pixellino**: il codice QR e l'indirizzo
+della pagina delle donazioni, da aprire con il telefono.
+
+Gli aggiornamenti di sicurezza del sistema si installano da soli ogni giorno. Le impostazioni di **Esercizi**
+si aprono dal programma stesso con la password scelta nella procedura guidata.
+
+## Se qualcosa non va, o per togliere Pixellino
+
+Le soluzioni ai problemi più comuni (il menu all'accensione che non compare, BitLocker, l'ora di Windows,
+l'audio) e le istruzioni per togliere Pixellino sono in fondo alla
+[guida di installazione](installazione/GUIDA.md#se-qualcosa-non-va).
+
+Le novità di ogni versione sono in [NOVITA.md](NOVITA.md).
+
+## Sostieni Pixellino
+
+Pixellino è gratuito per le famiglie. Se ti è utile e vuoi aiutarmi a farlo crescere, con nuovi giochi e nuove
+materie, puoi lasciare una donazione libera, anche piccola, su **[ko-fi.com/pixellino](https://ko-fi.com/pixellino)**:
+si può donare con la carta o con PayPal, senza creare un account. Grazie!
+
+<p align="center">
+  <a href="https://ko-fi.com/pixellino"><img src="grafica/qr-donazioni.png" alt="Codice QR della pagina delle donazioni di Pixellino" width="180"></a>
+</p>
+
+La donazione è libera e non sostituisce la [licenza a pagamento](#licenza) per scuole, associazioni, enti,
+aziende e professionisti.
+
+## Segnalazioni, contatti e contributi
+
+Le segnalazioni di problemi e le idee sono benvenute: si possono aprire nella sezione **Issues** di questa
+pagina. Per domande, pareri o informazioni, anche senza un account GitHub, puoi scrivermi a
+**[imparaconpixellino@gmail.com](mailto:imparaconpixellino@gmail.com)**.
+
+Non accetto invece contributi di codice (pull request): Pixellino ha anche una licenza a pagamento, e ogni sua
+parte deve restare dell'autore.
+
+## Licenza
+
+Pixellino è **gratuito per le famiglie**: si può installare e usare sui propri computer, per sé e per i propri
+figli.
+
+**Scuole, associazioni, enti, aziende e professionisti** possono usarlo con una **licenza a pagamento**. Per
+informazioni scrivimi a **[imparaconpixellino@gmail.com](mailto:imparaconpixellino@gmail.com)**.
+
+Il codice è pubblico perché si possa vedere come funziona, ma non è open source: non si può modificare,
+ridistribuire o usare in altri progetti. Le condizioni complete sono in [LICENZA.md](LICENZA.md) (in inglese
+in [LICENSE](LICENSE)).
+
+Le foto, i testi tratti da Wikipedia, le carte geografiche e le immagini satellitari sono di altri autori e
+restano con la loro licenza. L'elenco è al punto 8 della licenza, e autore e pagina di ogni foto sono nei file
+`crediti.json`. Ogni programma di terze parti installato da Pixellino ha la sua licenza.

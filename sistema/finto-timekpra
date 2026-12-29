@@ -1,0 +1,99 @@
+#!/usr/bin/python3 -I
+"""Un timekpra finto, solo per le prove di tempo-bambina su un computer senza timekpr (test_tempo_bambina.py, o
+a mano: PATH=cartella-con-un-link-timekpra:$PATH ./tempo-bambina). Non si installa.
+
+Tiene lo stato in FINTO_TIMEKPRA_STATO (JSON) e imita timekpr-next 0.5.4: le formule di --settimeleft sono quelle
+di checkAndSetTimeLeft, il formato delle ore quello di printUserConfig. Come il vero, finisce sempre con 0 e, se
+non riesce, scrive il motivo. FINTO_TIMEKPRA_ERRORE: un messaggio da dare a ogni comando che cambia qualcosa.
+Senza argomenti (il pannello completo) non fa nulla.
+"""
+
+import datetime
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+GIORNO = 86400
+ORA = re.compile(r"(!?)(\d{1,2})(?:\[(\d{1,2})-(\d{1,2})\])?")
+INIZIALE = {"giorni": "1;2;3;4;5;6;7", "limiti": [1800] * 5 + [3600] * 2,
+            "ore": {str(g): ";".join(str(h) for h in range(8, 20)) for g in range(1, 8)},
+            "saldo": 0, "giocato": 0}
+
+
+def leggi(percorso: Path) -> dict:
+    return json.loads(percorso.read_text()) if percorso.exists() else json.loads(json.dumps(INIZIALE))
+
+
+def ore_canoniche(testo: str) -> str | None:
+    ore = {}
+    for parte in testo.split(";"):
+        pezzi = ORA.fullmatch(parte)
+        if not pezzi:
+            return None
+        infinito, h, s, e = pezzi.groups()
+        ore[int(h)] = (infinito, int(s or 0), int(e or 60))
+    return ";".join(f"{i}{h}" if s <= 0 and e >= 60 else f"{i}{h}[{s}-{e}]" for h, (i, s, e) in sorted(ore.items()))
+
+
+def limite_oggi(stato: dict) -> int:
+    giorni = stato["giorni"].split(";")
+    oggi = str(datetime.date.today().isoweekday())
+    return stato["limiti"][giorni.index(oggi)] if oggi in giorni else 0
+
+
+def main(argomenti: list[str]) -> int:
+    if not argomenti:
+        return 0
+    percorso = Path(os.environ["FINTO_TIMEKPRA_STATO"])
+    stato = leggi(percorso)
+    comando = argomenti[0]
+    if comando != "--userinfo" and os.environ.get("FINTO_TIMEKPRA_ERRORE"):
+        print(os.environ["FINTO_TIMEKPRA_ERRORE"])
+        return 0
+    if comando == "--userinfo":
+        print(f"# Configurazione di «{argomenti[1]}»:")
+        for giorno in range(1, 8):
+            print(f"ALLOWED_HOURS_{giorno}: {stato['ore'].get(str(giorno), '')}")
+        print(f"ALLOWED_WEEKDAYS: {stato['giorni']}")
+        print(f"LIMITS_PER_WEEKDAYS: {';'.join(map(str, stato['limiti']))}")
+        print("LOCKOUT_TYPE: lock")
+        print(f"TIME_SPENT_BALANCE: {stato['saldo']}")
+        print(f"TIME_SPENT_DAY: {stato['giocato']}")
+        print(f"TIME_LEFT_DAY: {max(0, limite_oggi(stato) - stato['saldo'])}")
+    elif comando == "--settimeleft":
+        operazione, secondi = argomenti[2], int(argomenti[3])
+        limite = limite_oggi(stato)
+        if operazione == "+":
+            stato["saldo"] = min(max(min(stato["saldo"], limite) - secondi, -GIORNO), GIORNO)
+        elif operazione == "-":
+            stato["saldo"] = min(max(min(stato["saldo"], limite) + secondi, -GIORNO), GIORNO)
+        elif operazione == "=":
+            stato["saldo"] = min(max(limite - secondi, -GIORNO), GIORNO)
+        else:
+            print("Operazione non valida")
+    elif comando == "--setallowedhours":
+        ore = ore_canoniche(argomenti[3])
+        if ore is None:
+            print("Errore di analisi")
+            return 0
+        for giorno in (range(1, 8) if argomenti[2] == "ALL" else [int(argomenti[2])]):
+            stato["ore"][str(giorno)] = ore
+    elif comando == "--settimelimits":
+        limiti = [int(s) for s in argomenti[2].split(";")]
+        if len(limiti) > len(stato["giorni"].split(";")):
+            print("Troppi limiti")
+            return 0
+        stato["limiti"] = limiti
+    elif comando == "--setalloweddays":
+        stato["giorni"] = argomenti[2]
+    else:
+        print(f"Comando sconosciuto: {comando}")
+        return 0
+    percorso.write_text(json.dumps(stato))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,757 @@
+# Traduzioni italiane di Tux Paint che mancano nel pacchetto di Debian 13 (tuxpaint 1:0.9.34-2).
+# installa.sh le unisce al catalogo del pacchetto: queste hanno la precedenza.
+# Testi presi dal modello src/po/tuxpaint.pot dei sorgenti Debian. Esclusi quelli che la bambina non vede
+# (descrizione per i negozi di programmi, codice per macOS, file .desktop).
+msgid ""
+msgstr ""
+"Project-Id-Version: tuxpaint 0.9.34 (aggiunte per il sistema dei bambini)\n"
+"PO-Revision-Date: 2026-12-19 12:45+0100\n"
+"Last-Translator: sistema dei bambini\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Click to fill an area with a solid color."
+msgstr "Fai clic per riempire un'area con un colore pieno."
+
+msgid "Click and drag to fill an area by hand, using a brush."
+msgstr "Fai clic e trascina per riempire un'area a mano, con un pennello."
+
+msgid "Click and drag to fill an area with a linear gradient (from the chosen color to transparent)."
+msgstr "Fai clic e trascina per riempire un'area con una sfumatura lineare (dal colore scelto al trasparente)."
+
+msgid "Click to fill an area with a radial gradient (from the chosen color to transparent)."
+msgstr "Fai clic per riempire un'area con una sfumatura circolare (dal colore scelto al trasparente)."
+
+msgid "Click to fill an area with a shaped gradient (from the chosen color to transparent)."
+msgstr "Fai clic per riempire un'area con una sfumatura che ne segue la forma (dal colore scelto al trasparente)."
+
+msgid "Click to erase an area, filling it with the background color or image."
+msgstr "Fai clic per cancellare un'area, riempiendola con il colore o l'immagine dello sfondo."
+
+msgid "Solid"
+msgstr "Pieno"
+
+msgid "Brush"
+msgstr "Pennello"
+
+msgid "Linear"
+msgstr "Lineare"
+
+msgid "Radial"
+msgstr "Circolare"
+
+msgid "Shaped"
+msgstr "Sagomato"
+
+#, c-format
+msgid "Click and drag to fill an area with a linear gradient (from the chosen color to transparent). (Your gradient’s angle is %.0f degrees.)"
+msgstr "Fai clic e trascina per riempire un'area con una sfumatura lineare (dal colore scelto al trasparente). (La sfumatura è inclinata di %.0f gradi.)"
+
+msgid "Hexagon"
+msgstr "Esagono"
+
+msgid "Heptagon"
+msgstr "Ettagono"
+
+msgid "A hexagon has six sides."
+msgstr "Un esagono ha sei lati."
+
+msgid "A heptagon has seven sides."
+msgstr "Un ettagono ha sette lati."
+
+msgid "Pick a shape. Click to start drawing, drag, and let go when it is the size and shape you want. Move around to rotate it, and click again to draw it."
+msgstr "Scegli una forma. Fai clic per iniziare a disegnare, trascina e lascia andare quando ha la grandezza e la forma che vuoi. Muovi il mouse per ruotarla e fai di nuovo clic per disegnarla."
+
+msgid "Pick a shape. Click to start drawing, drag, and let go when it is the size and shape you want."
+msgstr "Scegli una forma. Fai clic per iniziare a disegnare, trascina e lascia andare quando ha la grandezza e la forma che vuoi."
+
+msgid "Draw shapes from the center."
+msgstr "Disegna le forme partendo dal centro."
+
+msgid "Draw shapes from a corner."
+msgstr "Disegna le forme partendo da un angolo."
+
+msgid "Fills"
+msgstr "Riempi"
+
+msgid "Choose a style of text. Click on your drawing and you can start typing. Press [Enter] or [Tab] to complete the text. By using the selector button and clicking an existing label, you can move it, edit it, and change its text style."
+msgstr "Scegli uno stile per il testo. Fai clic sul disegno per iniziare a scrivere. Premi [Invio] o [Tab] per completare. Con il tasto di selezione e un clic su un'etichetta esistente, puoi spostarla, modificarla e cambiare lo stile del testo."
+
+#, c-format
+msgid "Let go of the button to complete the line. (Your line’s angle is %.0f degrees.)"
+msgstr "Lascia andare il pulsante per completare la linea. (La linea è inclinata di %.0f gradi.)"
+
+#, c-format
+msgid "Hold the button to stretch the shape. (It has an aspect ratio of \"%.2g:1\".)"
+msgstr "Tieni premuto il pulsante per allungare la forma. (Le sue proporzioni sono \"%.2g:1\".)"
+
+#, c-format
+msgid "Move the mouse to rotate the shape. Click to draw it. (It is rotated %d degrees.)"
+msgstr "Muovi il mouse per ruotare la forma. Fai clic per disegnarla. (È ruotata di %d gradi.)"
+
+msgid "Clicking an existing label (or press [Tab] to cycle through them and [Enter] to choose). Then, you can move it, edit it, and change its text style."
+msgstr "Fai clic su un'etichetta esistente (oppure premi [Tab] per passare da una all'altra e [Invio] per sceglierla). Poi puoi spostarla, modificarla e cambiare lo stile del testo."
+
+msgid "Click in your picture if you wish to reposition this label, type to change the text, and use the options to change its text style. Press [Enter] or [Tab] when you're finished."
+msgstr "Fai clic nel disegno se vuoi spostare questa etichetta, scrivi per cambiare il testo e usa le opzioni per cambiarne lo stile. Premi [Invio] o [Tab] quando hai finito."
+
+msgid "Clicking an existing label (or press [Tab] to cycle through them and [Enter] to choose) to permanently apply the text to the canvas."
+msgstr "Fai clic su un'etichetta esistente (oppure premi [Tab] per passare da una all'altra e [Invio] per sceglierla) per fissare per sempre il testo nel disegno."
+
+msgid "This brush is animated; its shape changes as you draw!"
+msgstr "Questo pennello è animato: la sua forma cambia mentre disegni!"
+
+msgid "This brush changes depending on the angle."
+msgstr "Questo pennello cambia a seconda della direzione."
+
+msgid "This brush changes depending on the angle, and is animated; its shape changes as you draw!"
+msgstr "Questo pennello cambia a seconda della direzione ed è animato: la sua forma cambia mentre disegni!"
+
+msgid "This brush's spacing is now 1 pixel!"
+msgstr "Ora la distanza tra i tratti di questo pennello è di 1 pixel!"
+
+#, c-format
+msgid "This brush's spacing is now about %1$d/%2$d the size of the brush shape."
+msgstr "Ora la distanza tra i tratti di questo pennello è circa %1$d/%2$d della sua forma."
+
+msgid "This brush's spacing is now about the size of the brush shape."
+msgstr "Ora la distanza tra i tratti di questo pennello è circa grande come la sua forma."
+
+#, c-format
+msgid "This brush's spacing is now about %d times as big as the brush shape."
+msgstr "Ora la distanza tra i tratti di questo pennello è circa %d volte la sua forma."
+
+#, c-format
+msgid "This brush's spacing is now about %1$d %2$d/%3$d times as big as the brush shape."
+msgstr "Ora la distanza tra i tratti di questo pennello è circa %1$d e %2$d/%3$d volte la sua forma."
+
+#, c-format
+msgid "Drag the mouse to rotate the stamp. Click to draw it. (It is rotated %d degrees.)"
+msgstr "Muovi il mouse per ruotare il timbro. Fai clic per disegnarlo. (È ruotato di %d gradi.)"
+
+#, c-format
+msgid "The font is \"%1$s (%2$s)\", %3$d pixels tall. Click on your drawing and you can start typing. Press [Enter] or [Tab] to complete the text."
+msgstr "Il carattere è \"%1$s (%2$s)\", alto %3$d pixel. Fai clic sul disegno per iniziare a scrivere. Premi [Invio] o [Tab] per completare."
+
+#, c-format
+msgid "The font is \"%1$s (%2$s)\", %3$d pixels tall. Click on your drawing and you can start typing. Press [Enter] or [Tab] to complete the text. By using the selector button and clicking an existing label, you can move it, edit it, and change its text style."
+msgstr "Il carattere è \"%1$s (%2$s)\", alto %3$d pixel. Fai clic sul disegno per iniziare a scrivere. Premi [Invio] o [Tab] per completare. Con il tasto di selezione e un clic su un'etichetta esistente, puoi spostarla, modificarla e cambiare lo stile del testo."
+
+msgid "Erase this template?"
+msgstr "Vuoi cancellare questo modello?"
+
+#, c-format
+msgid "Your picture has been exported to \"%s\"!"
+msgstr "Il tuo disegno è stato esportato in \"%s\"!"
+
+#, c-format
+msgid "Your slideshow GIF has been exported to \"%s\"!"
+msgstr "La tua animazione GIF è stata esportata in \"%s\"!"
+
+msgid "Sorry! Your picture could not be exported!"
+msgstr "Mi dispiace! Non è stato possibile esportare il tuo disegno!"
+
+msgid "Sorry! Your slideshow GIF could not be exported!"
+msgstr "Mi dispiace! Non è stato possibile esportare la tua animazione GIF!"
+
+msgid "Your picture is now available as a template in the “New“ dialog!"
+msgstr "Ora il tuo disegno è un modello: lo trovi nella finestra “Nuovo”!"
+
+msgid "You already turned this picture into a template. Look for it in the “New“ dialog!"
+msgstr "Hai già trasformato questo disegno in un modello. Lo trovi nella finestra “Nuovo”!"
+
+msgid "Sorry! Your picture could not turned into a template!"
+msgstr "Mi dispiace! Non è stato possibile trasformare il tuo disegno in un modello!"
+
+msgid "Template"
+msgstr "Modello"
+
+msgid "Export"
+msgstr "Esporta"
+
+msgid "GIF Export"
+msgstr "Esporta GIF"
+
+msgid "Clear"
+msgstr "Ricomincia"
+
+msgid "Choose a picture and then click “Open”, “Export”, “Template“, or “Erase”. Click “Slides” to create a slideshow animation or “Back“ to return to your current picture."
+msgstr "Scegli un disegno e poi fai clic su “Apri”, “Esporta”, “Modello” o “Cancella”. Fai clic su “Diapositive” per creare un'animazione o su “Indietro” per tornare al disegno di prima."
+
+msgid "Choose a picture and then click “Open”, “Export”, or “Erase”. Click “Slides” to create a slideshow animation or “Back“ to return to your current picture."
+msgstr "Scegli un disegno e poi fai clic su “Apri”, “Esporta” o “Cancella”. Fai clic su “Diapositive” per creare un'animazione o su “Indietro” per tornare al disegno di prima."
+
+msgid "Select 2 or more drawings to turn into an animated GIF."
+msgstr "Scegli 2 o più disegni da trasformare in una GIF animata."
+
+msgid "red"
+msgstr "rosso"
+
+msgid "yellow"
+msgstr "giallo"
+
+msgid "blue"
+msgstr "blu"
+
+msgid "white"
+msgstr "bianco"
+
+msgid "grey"
+msgstr "grigio"
+
+msgid "black"
+msgstr "nero"
+
+#, c-format
+msgid "Your color is %1$s %2$s."
+msgstr "Il tuo colore è %1$s %2$s."
+
+#, c-format
+msgid "Your color is %1$s %2$s and %3$s %4$s."
+msgstr "Il tuo colore è %1$s %2$s e %3$s %4$s."
+
+#, c-format
+msgid "Your color is %1$s %2$s, %3$s %4$s, and %5$s %6$s."
+msgstr "Il tuo colore è %1$s %2$s, %3$s %4$s e %5$s %6$s."
+
+#, c-format
+msgid "Your color is %1$s %2$s, %3$s %4$s, %5$s %6$s, and %7$s %8$s."
+msgstr "Il tuo colore è %1$s %2$s, %3$s %4$s, %5$s %6$s e %7$s %8$s."
+
+#, c-format
+msgid "Your color is %1$s %2$s, %3$s %4$s, %5$s %6$s, %7$s %8$s, and %9$s %10$s."
+msgstr "Il tuo colore è %1$s %2$s, %3$s %4$s, %5$s %6$s, %7$s %8$s e %9$s %10$s."
+
+#, c-format
+msgid "Your color is %1$s %2$s, %3$s %4$s, %5$s %6$s, %7$s %8$s, %9$s %10$s, and %11$s %12$s."
+msgstr "Il tuo colore è %1$s %2$s, %3$s %4$s, %5$s %6$s, %7$s %8$s, %9$s %10$s e %11$s %12$s."
+
+msgid "entirely"
+msgstr "tutto"
+
+msgid "Pick a color. Hues go top to bottom. Saturation/intensity goes left (pale) to right (pure). Value (lightness/darkness): grey bar."
+msgstr "Scegli un colore. Le tinte cambiano dall'alto in basso. La vivacità va da sinistra (pallido) a destra (puro). Chiaro o scuro: barra grigia."
+
+msgid "Click the primary colors (red, yellow, and blue), white (to tint), grey (to tone), and black (to shade), to mix together a new color."
+msgstr "Fai clic sui colori primari (rosso, giallo e blu), sul bianco (per schiarire), sul grigio (per smorzare) e sul nero (per scurire) per mescolare un colore nuovo."
+
+msgid "Typewriter"
+msgstr "Macchina da scrivere"
+
+msgid "Computer"
+msgstr "Computer"
+
+msgid "Color Computer"
+msgstr "Computer a colori"
+
+#, c-format
+msgid "ASCII %s"
+msgstr "ASCII %s"
+
+#, c-format
+msgid "Click and drag to transform parts of your drawing to ASCII art (%s style)."
+msgstr "Fai clic e trascina per trasformare parti del disegno in disegni fatti di lettere (stile %s)."
+
+#, c-format
+msgid "Click to transform your entire drawing to ASCII art (%s style)."
+msgstr "Fai clic per trasformare tutto il disegno in un disegno fatto di lettere (stile %s)."
+
+msgid "Click to make the entire picture blocky."
+msgstr "Fai clic per rendere tutto il disegno a blocchi."
+
+msgid "Click to turn the entire picture into a chalk drawing."
+msgstr "Fai clic per trasformare tutto il disegno in un disegno a gessetto."
+
+msgid "Click to make the entire picture drip."
+msgstr "Fai clic per far gocciolare tutto il disegno."
+
+msgid "Bloom"
+msgstr "Bagliore"
+
+msgid "Click and drag to apply a glowing \"bloom\" effect to parts of your image."
+msgstr "Fai clic e trascina per dare un effetto luminoso, di \"bagliore\", a parti del disegno."
+
+msgid "Click to apply a glowing \"bloom\" effect to your entire image."
+msgstr "Fai clic per dare un effetto luminoso, di \"bagliore\", a tutto il disegno."
+
+msgid "Click and drag to draw bricks."
+msgstr "Fai clic e trascina per disegnare dei mattoni."
+
+msgid "Click to turn the entire picture into a cartoon."
+msgstr "Fai clic per trasformare tutto il disegno in un fumetto."
+
+msgid "Checkerboard"
+msgstr "Scacchiera"
+
+msgid "Click and drag to fill the canvas with a checkerboard pattern."
+msgstr "Fai clic e trascina per riempire il foglio con una scacchiera."
+
+msgid "Clone"
+msgstr "Clona"
+
+msgid "Click once to pick a spot to begin cloning. Click again and drag to clone that part of the picture."
+msgstr "Fai clic una volta per scegliere il punto da copiare. Poi fai di nuovo clic e trascina per copiare quella parte del disegno."
+
+msgid "3D Glasses"
+msgstr "Occhiali 3D"
+
+msgid "Color Sep."
+msgstr "Separa colori"
+
+msgid "Double Vision"
+msgstr "Vista doppia"
+
+msgid "Click and drag left and right to separate your picture's red and cyan, to make anaglyphs you can view with 3D glasses! Use the size option to choose different types."
+msgstr "Fai clic e trascina a destra e a sinistra per separare il rosso e l'azzurro del disegno, da guardare con gli occhiali 3D! Con l'opzione della grandezza scegli tipi diversi."
+
+msgid "Click and drag to separate your picture's colors."
+msgstr "Fai clic e trascina per separare i colori del disegno."
+
+msgid "Click and drag to simulate double vision."
+msgstr "Fai clic e trascina per vedere doppio."
+
+msgid "Click and drag left and right to separate your picture's red and cyan, to make anaglyphs you can view with 3D glasses!"
+msgstr "Fai clic e trascina a destra e a sinistra per separare il rosso e l'azzurro del disegno, da guardare con gli occhiali 3D!"
+
+msgid "Comic Dots"
+msgstr "Puntini da fumetto"
+
+msgid "Click and drag to draw an a dot pattern on your picture"
+msgstr "Fai clic e trascina per disegnare dei puntini sul disegno"
+
+msgid "Click to apply a dot pattern on your entire picture"
+msgstr "Fai clic per riempire di puntini tutto il disegno"
+
+msgid "Crescent"
+msgstr "Mezzaluna"
+
+msgid "Click and drag to draw a crescent shape. Use the size option to change the shape."
+msgstr "Fai clic e trascina per disegnare una mezzaluna. Con l'opzione della grandezza cambi la forma."
+
+msgid "Dither"
+msgstr "Puntinato"
+
+msgid "Dither (Keep Color)"
+msgstr "Puntinato (tieni il colore)"
+
+msgid "Click and drag to replace parts of your image with a dithered pattern of dots in your chosen color."
+msgstr "Fai clic e trascina per trasformare parti del disegno in puntini del colore scelto."
+
+msgid "Click to replace your entire image with a dithered pattern of dots in your chosen color."
+msgstr "Fai clic per trasformare tutto il disegno in puntini del colore scelto."
+
+msgid "Click and drag to replace parts of your image with a dithered pattern of dots using the picture's original colors."
+msgstr "Fai clic e trascina per trasformare parti del disegno in puntini con i colori del disegno."
+
+msgid "Click to replace your entire image with a dithered pattern of dots using the picture's original colors."
+msgstr "Fai clic per trasformare tutto il disegno in puntini con i colori del disegno."
+
+msgid "Click to emboss the entire picture."
+msgstr "Fai clic per mettere in rilievo tutto il disegno."
+
+msgid "Desaturate"
+msgstr "Togli colore"
+
+msgid "Saturate"
+msgstr "Più colore"
+
+msgid "Remove Color"
+msgstr "Elimina un colore"
+
+msgid "Keep Color"
+msgstr "Tieni un colore"
+
+msgid "Click and drag the mouse to desaturate parts of your picture."
+msgstr "Fai clic e trascina per togliere colore a parti del disegno."
+
+msgid "Click to desaturate your entire picture."
+msgstr "Fai clic per togliere colore a tutto il disegno."
+
+msgid "Click and drag the mouse to saturate parts of your picture."
+msgstr "Fai clic e trascina per rendere più vivaci i colori di parti del disegno."
+
+msgid "Click to saturate your entire picture."
+msgstr "Fai clic per rendere più vivaci i colori di tutto il disegno."
+
+msgid "Click and drag the mouse to entirely desaturate parts of your picture that match the chosen color."
+msgstr "Fai clic e trascina per far diventare grigie le parti del disegno che hanno il colore scelto."
+
+msgid "Click to entirely desaturate the parts of your picture that match the chosen color."
+msgstr "Fai clic per far diventare grigie le parti del disegno che hanno il colore scelto."
+
+msgid "Click and drag the mouse to entirely desaturate parts of your picture that don't match the chosen color."
+msgstr "Fai clic e trascina per far diventare grigie le parti del disegno che non hanno il colore scelto."
+
+msgid "Click to entirely desaturate the parts of your picture that don't match the chosen color."
+msgstr "Fai clic per far diventare grigie le parti del disegno che non hanno il colore scelto."
+
+#, c-format
+msgid "Fractal #%d"
+msgstr "Frattale n. %d"
+
+#, c-format
+msgid "Click and drag to sketch a shape. It will repeat, %1$s %2$d%% and rotating %3$d degrees."
+msgstr "Fai clic e trascina per disegnare una forma. Si ripeterà %1$s del %2$d%% e ruotando di %3$d gradi."
+
+msgid "scaling up"
+msgstr "ingrandendosi"
+
+msgid "scaling down"
+msgstr "rimpicciolendosi"
+
+#, c-format
+msgid "Click and drag to sketch a shape. It will repeat, %1$s %2$d%%."
+msgstr "Fai clic e trascina per disegnare una forma. Si ripeterà %1$s del %2$d%%."
+
+#, c-format
+msgid "Click and drag to sketch a shape. It will repeat, rotating %d degrees."
+msgstr "Fai clic e trascina per disegnare una forma. Si ripeterà ruotando di %d gradi."
+
+msgid "Click and drag to draw repetitive patterns."
+msgstr "Fai clic e trascina per disegnare motivi ripetuti."
+
+msgid "Click to place a large googly eye, then drag and release to make it look that direction."
+msgstr "Fai clic per mettere un occhio grande, poi trascina e lascia andare per farlo guardare in quella direzione."
+
+msgid "Click to place a small googly eye, then drag and release to make it look that direction."
+msgstr "Fai clic per mettere un occhio piccolo, poi trascina e lascia andare per farlo guardare in quella direzione."
+
+msgid "Googly Eyes"
+msgstr "Occhi buffi"
+
+msgid "Click to place a googly eye, then drag and release to make it look that direction."
+msgstr "Fai clic per mettere un occhio buffo, poi trascina e lascia andare per farlo guardare in quella direzione."
+
+msgid "Click to turn your drawing into a newspaper."
+msgstr "Fai clic per trasformare il disegno in un giornale."
+
+msgid "Kaleido-4"
+msgstr "Caleido-4"
+
+msgid "Kaleido-6"
+msgstr "Caleido-6"
+
+msgid "Kaleido-8"
+msgstr "Caleido-8"
+
+msgid "Click and drag around your picture to look through it with a kaleidoscope!"
+msgstr "Fai clic e trascina sul disegno per guardarlo attraverso un caleidoscopio!"
+
+msgid "Lightning"
+msgstr "Fulmine"
+
+msgid "Click, drag, and release to draw a lightning bolt between two points."
+msgstr "Fai clic, trascina e lascia andare per disegnare un fulmine tra due punti."
+
+msgid "Maze"
+msgstr "Labirinto"
+
+msgid "Click and drag to paint a maze on your picture."
+msgstr "Fai clic e trascina per disegnare un labirinto sul disegno."
+
+msgid "Click to turn your entire picture into a maze."
+msgstr "Fai clic per trasformare tutto il disegno in un labirinto."
+
+msgid "Opposite"
+msgstr "Opposto"
+
+msgid "Click and drag the mouse around to change colors to their opposites -- their complementary colors."
+msgstr "Fai clic e trascina per cambiare i colori nei loro opposti, i colori complementari."
+
+msgid "Click to turn all colors in your painting into their opposites -- their complementary colors."
+msgstr "Fai clic per cambiare tutti i colori del disegno nei loro opposti, i colori complementari."
+
+msgid "1-Point Select"
+msgstr "Prospettiva 1 punto: scegli"
+
+msgid "1-Point Draw"
+msgstr "Prospettiva 1 punto: disegna"
+
+msgid "2-Point Select"
+msgstr "Prospettiva 2 punti: scegli"
+
+msgid "2-Point Draw"
+msgstr "Prospettiva 2 punti: disegna"
+
+msgid "3-Point Select"
+msgstr "Prospettiva 3 punti: scegli"
+
+msgid "3-Point Draw"
+msgstr "Prospettiva 3 punti: disegna"
+
+msgid "3-Point Draw Down"
+msgstr "Prospettiva 3 punti: disegna in basso"
+
+msgid "Isometric Lines"
+msgstr "Linee isometriche"
+
+msgid "Dimetric Select"
+msgstr "Dimetrica: scegli"
+
+msgid "Dimetric Draw"
+msgstr "Dimetrica: disegna"
+
+msgid "Trimetric Select"
+msgstr "Trimetrica: scegli"
+
+msgid "Trimetric Draw"
+msgstr "Trimetrica: disegna"
+
+msgid "Oblique Select"
+msgstr "Obliqua: scegli"
+
+msgid "Oblique Draw"
+msgstr "Obliqua: disegna"
+
+msgid "Oblique Draw Left"
+msgstr "Obliqua: disegna a sinistra"
+
+msgid "Click in your drawing to pick a vanishing point for the 1-point perspective painting tool."
+msgstr "Fai clic nel disegno per scegliere il punto di fuga della prospettiva a 1 punto."
+
+msgid "Click and drag to draw lines with your 1-point perspective vanishing point."
+msgstr "Fai clic e trascina per disegnare linee verso il punto di fuga della prospettiva a 1 punto."
+
+msgid "Click two places in your drawing to pick vanishing points for the 2-point perspective painting tool."
+msgstr "Fai clic in due punti del disegno per scegliere i punti di fuga della prospettiva a 2 punti."
+
+msgid "Click and drag to draw lines with your 2-point perspective vanishing points."
+msgstr "Fai clic e trascina per disegnare linee verso i punti di fuga della prospettiva a 2 punti."
+
+msgid "Click three places in your drawing to pick vanishing points for the 3-point perspective painting tool."
+msgstr "Fai clic in tre punti del disegno per scegliere i punti di fuga della prospettiva a 3 punti."
+
+msgid "Click and drag to draw lines with your 3-point perspective vanishing points."
+msgstr "Fai clic e trascina per disegnare linee verso i punti di fuga della prospettiva a 3 punti."
+
+msgid "Click and drag to draw lines with your 3-point perspective vanishing points (downward perspective)."
+msgstr "Fai clic e trascina per disegnare linee verso i punti di fuga della prospettiva a 3 punti (vista dall'alto)."
+
+msgid "Click and drag to draw lines with an isometric projection."
+msgstr "Fai clic e trascina per disegnare linee in proiezione isometrica."
+
+msgid "Click in your drawing to adjust the angle used by the dimetric projection painting tool."
+msgstr "Fai clic nel disegno per regolare l'angolo della proiezione dimetrica."
+
+msgid "Click and drag to draw lines with dimetric projection."
+msgstr "Fai clic e trascina per disegnare linee in proiezione dimetrica."
+
+msgid "Click in your drawing to adjust the angles used by the trimetric projection painting tool."
+msgstr "Fai clic nel disegno per regolare gli angoli della proiezione trimetrica."
+
+msgid "Click and drag to draw lines with trimetric projection."
+msgstr "Fai clic e trascina per disegnare linee in proiezione trimetrica."
+
+msgid "Click in your drawing to adjust the angle used by the oblique projection painting tool."
+msgstr "Fai clic nel disegno per regolare l'angolo della proiezione obliqua."
+
+msgid "Click and drag to draw lines with oblique projection."
+msgstr "Fai clic e trascina per disegnare linee in proiezione obliqua."
+
+msgid "Click and drag to draw lines with oblique projection (right-facing)."
+msgstr "Fai clic e trascina per disegnare linee in proiezione obliqua (verso destra)."
+
+msgid "Panels"
+msgstr "Riquadri"
+
+msgid "Tile Zoom"
+msgstr "Zoom a mosaico"
+
+msgid "Rush"
+msgstr "Tuffo"
+
+msgid "Click to turn your picture into 2-by-2 panels."
+msgstr "Fai clic per trasformare il disegno in 4 riquadri, 2 per 2."
+
+msgid "Click and drag up to zoom in the picture. Drag down to zoom out and tile the picture."
+msgstr "Fai clic e trascina in alto per ingrandire il disegno. Trascina in basso per rimpicciolirlo e ripeterlo a mosaico."
+
+msgid "Click and drag up to rush in or drag down to rush out the picture."
+msgstr "Fai clic e trascina in alto per tuffarti dentro il disegno, in basso per uscirne."
+
+msgid "Pixels"
+msgstr "Pixel"
+
+msgid "Click and drag to draw large pixels."
+msgstr "Fai clic e trascina per disegnare pixel grandi."
+
+msgid "Filled Polygon"
+msgstr "Poligono pieno"
+
+msgid "Click multiple times in your picture to create a filled polygon. You may drag points to alter the shape. Drag adjacent points together to merge them. Connect the first and last points to complete the shape."
+msgstr "Fai clic più volte nel disegno per creare un poligono pieno. Puoi trascinare i punti per cambiare la forma. Trascina due punti vicini uno sull'altro per unirli. Unisci il primo e l'ultimo punto per completare la forma."
+
+msgid "Smooth Rainbow"
+msgstr "Arcobaleno morbido"
+
+msgid "Rainbow Cycle"
+msgstr "Arcobaleno ciclico"
+
+msgid "Reflection"
+msgstr "Riflesso"
+
+msgid "Click and drag the mouse around to add a reflection to your picture."
+msgstr "Fai clic e trascina per aggiungere un riflesso al disegno."
+
+msgid "Ribbon"
+msgstr "Nastro"
+
+msgid "Add a flowing ribbon to your picture."
+msgstr "Aggiungi un nastro svolazzante al disegno."
+
+msgid "Rotate"
+msgstr "Ruota"
+
+msgid "Click and drag to rotate your drawing."
+msgstr "Fai clic e trascina per ruotare il disegno."
+
+msgid "Smooth"
+msgstr "Morbido"
+
+msgid "Squiggles"
+msgstr "Scarabocchi"
+
+msgid "Loops"
+msgstr "Riccioli"
+
+msgid "Click and drag the mouse around to draw in freehand; it will be smoothed when you let go."
+msgstr "Fai clic e trascina per disegnare a mano libera: quando lasci andare, la linea diventa morbida."
+
+msgid "Click and drag the mouse around to draw squiggles."
+msgstr "Fai clic e trascina per disegnare scarabocchi."
+
+msgid "Click and drag the mouse around to draw loop-the-loops."
+msgstr "Fai clic e trascina per disegnare riccioli."
+
+msgid "Spiral"
+msgstr "Spirale"
+
+msgid "Square Spiral"
+msgstr "Spirale quadrata"
+
+msgid "Concentric Circles"
+msgstr "Cerchi concentrici"
+
+msgid "Concentric Squares"
+msgstr "Quadrati concentrici"
+
+msgid "Click and drag to create a spiral."
+msgstr "Fai clic e trascina per creare una spirale."
+
+msgid "Click and drag to create a square spiral."
+msgstr "Fai clic e trascina per creare una spirale quadrata."
+
+msgid "Click and drag to create concentric circles."
+msgstr "Fai clic e trascina per creare cerchi concentrici."
+
+msgid "Click and drag to create concentric squares."
+msgstr "Fai clic e trascina per creare quadrati concentrici."
+
+msgid "Spray Paint"
+msgstr "Bomboletta"
+
+msgid "Click and drag to add a random spray of color onto your image."
+msgstr "Fai clic e trascina per spruzzare colore sul disegno."
+
+msgid "Stretch"
+msgstr "Allunga"
+
+msgid "Click and drag to stretch part of your picture vertically or horizontally."
+msgstr "Fai clic e trascina per allungare una parte del disegno in verticale o in orizzontale."
+
+msgid "Circles"
+msgstr "Cerchi"
+
+msgid "Rays"
+msgstr "Raggi"
+
+msgid "Fur"
+msgstr "Pelliccia"
+
+msgid "Click and drag to transform parts of your picture to circular brushstrokes."
+msgstr "Fai clic e trascina per trasformare parti del disegno in pennellate a cerchio."
+
+msgid "Click to turn your entire picture into circular brushstrokes."
+msgstr "Fai clic per trasformare tutto il disegno in pennellate a cerchio."
+
+msgid "Click and drag to transform parts of your picture to brushstroke rays."
+msgstr "Fai clic e trascina per trasformare parti del disegno in pennellate a raggi."
+
+msgid "Click to turn your entire picture into brushstroke rays."
+msgstr "Fai clic per trasformare tutto il disegno in pennellate a raggi."
+
+msgid "Click and drag to add fur to your picture."
+msgstr "Fai clic e trascina per aggiungere pelliccia al disegno."
+
+msgid "Tessellation Pointy"
+msgstr "Esagoni a punta"
+
+msgid "Tessellation Flat"
+msgstr "Esagoni piatti"
+
+msgid "Click and drag to draw a repeating tessellating pattern of pointy-topped hexagons."
+msgstr "Fai clic e trascina per disegnare un motivo di esagoni con la punta in alto."
+
+msgid "Click and drag to draw a repeating tessellating pattern of flat-topped hexagons."
+msgstr "Fai clic e trascina per disegnare un motivo di esagoni con il lato piatto in alto."
+
+msgid "Epitrochoid"
+msgstr "Epitrocoide"
+
+msgid "Epitrochoid Inside"
+msgstr "Epitrocoide dentro"
+
+msgid "Epitrochoid Edge"
+msgstr "Epitrocoide sul bordo"
+
+msgid "Epitrochoid Outside"
+msgstr "Epitrocoide fuori"
+
+msgid "Hypotrochoid"
+msgstr "Ipotrocoide"
+
+msgid "Hypotrochoid Inside"
+msgstr "Ipotrocoide dentro"
+
+msgid "Hypotrochoid Edge"
+msgstr "Ipotrocoide sul bordo"
+
+msgid "Hypotrochoid Outside"
+msgstr "Ipotrocoide fuori"
+
+msgid "Click to start drawing an epitrochoid. Drag left/right to change the size of the fixed circle, and up/down to change the size of the circle rolling outside of it. Use the size option to change where the pen is."
+msgstr "Fai clic per iniziare a disegnare un'epitrocoide. Trascina a destra e a sinistra per cambiare la grandezza del cerchio fermo, in alto e in basso per cambiare quella del cerchio che gli rotola intorno. Con l'opzione della grandezza scegli dove sta la penna."
+
+msgid "Click to start drawing an epitrochoid. Drag left/right to change the size of the fixed circle, and up/down to change the size of the circle rolling outside of it. Then pen is within the rolling circle."
+msgstr "Fai clic per iniziare a disegnare un'epitrocoide. Trascina a destra e a sinistra per cambiare la grandezza del cerchio fermo, in alto e in basso per cambiare quella del cerchio che gli rotola intorno. La penna è dentro il cerchio che rotola."
+
+msgid "Click to start drawing an epitrochoid. Drag left/right to change the size of the fixed circle, and up/down to change the size of the circle rolling outside of it. Then pen is on the edge of the rolling circle."
+msgstr "Fai clic per iniziare a disegnare un'epitrocoide. Trascina a destra e a sinistra per cambiare la grandezza del cerchio fermo, in alto e in basso per cambiare quella del cerchio che gli rotola intorno. La penna è sul bordo del cerchio che rotola."
+
+msgid "Click to start drawing an epitrochoid. Drag left/right to change the size of the fixed circle, and up/down to change the size of the circle rolling outside of it. Then pen is outside the rolling circle."
+msgstr "Fai clic per iniziare a disegnare un'epitrocoide. Trascina a destra e a sinistra per cambiare la grandezza del cerchio fermo, in alto e in basso per cambiare quella del cerchio che gli rotola intorno. La penna è fuori dal cerchio che rotola."
+
+msgid "Click to start drawing a hypotrochoid. Drag left/right to change the size of the fixed circle, and up/down to change the size of the circle rolling inside it. Use the size option to change where the pen is."
+msgstr "Fai clic per iniziare a disegnare un'ipotrocoide. Trascina a destra e a sinistra per cambiare la grandezza del cerchio fermo, in alto e in basso per cambiare quella del cerchio che gli rotola dentro. Con l'opzione della grandezza scegli dove sta la penna."
+
+msgid "Click to start drawing a hypotrochoid. Drag left/right to change the size of the fixed circle, and up/down to change the size of the circle rolling inside it. Then pen is within the rolling circle."
+msgstr "Fai clic per iniziare a disegnare un'ipotrocoide. Trascina a destra e a sinistra per cambiare la grandezza del cerchio fermo, in alto e in basso per cambiare quella del cerchio che gli rotola dentro. La penna è dentro il cerchio che rotola."
+
+msgid "Click to start drawing a hypotrochoid. Drag left/right to change the size of the fixed circle, and up/down to change the size of the circle rolling inside it. Then pen is on the edge of the rolling circle."
+msgstr "Fai clic per iniziare a disegnare un'ipotrocoide. Trascina a destra e a sinistra per cambiare la grandezza del cerchio fermo, in alto e in basso per cambiare quella del cerchio che gli rotola dentro. La penna è sul bordo del cerchio che rotola."
+
+msgid "Click to start drawing a hypotrochoid. Drag left/right to change the size of the fixed circle, and up/down to change the size of the circle rolling inside it. Then pen is outside the rolling circle."
+msgstr "Fai clic per iniziare a disegnare un'ipotrocoide. Trascina a destra e a sinistra per cambiare la grandezza del cerchio fermo, in alto e in basso per cambiare quella del cerchio che gli rotola dentro. La penna è fuori dal cerchio che rotola."
+
+msgid "TV (Bright)"
+msgstr "TV (luminosa)"
+
+msgid "Click and drag to draw an \"Exclusive Or\" (XOR) effect"
+msgstr "Fai clic e trascina per disegnare un effetto \"O esclusivo\" (XOR)"
+
+msgid "Click to apply an \"Exclusive Or\" (XOR) effect on the whole picture"
+msgstr "Fai clic per dare un effetto \"O esclusivo\" (XOR) a tutto il disegno"

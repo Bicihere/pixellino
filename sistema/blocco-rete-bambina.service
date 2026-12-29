@@ -1,0 +1,16 @@
+[Unit]
+Description=Nessuna rete per l'utente bambina
+# Prima della rete e della sessione grafica: la bambina non ha mai un momento con la rete.
+DefaultDependencies=no
+Before=network-pre.target display-manager.service
+Wants=network-pre.target
+After=local-fs.target systemd-sysusers.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/giochi/blocco-rete-bambina.nft
+ExecStop=/usr/sbin/nft delete table inet blocco_bambina
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,14 @@
+#!/usr/sbin/nft -f
+# Nessuna connessione di rete per i programmi dell'utente "bambina": né internet né la macchina stessa
+# (127.0.0.1, ::1). Gli altri utenti, gli aggiornamenti e la sincronizzazione dell'orologio non cambiano.
+# Le comunicazioni locali tra i programmi (X, audio, D-Bus) usano socket Unix e non passano da qui.
+
+table inet blocco_bambina
+delete table inet blocco_bambina
+
+table inet blocco_bambina {
+    chain uscita {
+        type filter hook output priority filter; policy accept;
+        meta skuid "bambina" counter reject
+    }
+}

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Menu di Openbox degli amministratori (tasto destro sul desktop).
+     installa.sh lo copia in ~/.config/openbox/menu.xml di ogni utente del gruppo sudo:
+     Openbox lo preferisce a quello di sistema, /etc/xdg/openbox/menu.xml, che resta intatto.
+     La sessione "Giochi" della bambina non ha menu (vedi openbox.xml).
+     Le stesse voci sono le icone della scrivania (scrivania-genitore), che le ha anche nel suo menu del tasto
+     destro (la scrivania copre lo sfondo e questo menu si apre solo se lei non c'è): se se ne aggiunge una, va
+     messa in tutti e due. -->
+<openbox_menu xmlns="http://openbox.org/3.4/menu">
+<menu id="root-menu" label="Menu">
+  <!-- tempo-bambina: il pannello semplice del tempo (oggi e regole di ogni giorno), con il pannello completo di
+       timekpr nelle "Impostazioni avanzate". Senza password: gli amministratori sono nel gruppo timekpr. -->
+  <item label="Tempo della bambina">
+    <action name="Execute"><execute>tempo-bambina</execute></action>
+  </item>
+  <!-- Riavvia lightdm: questa sessione si chiude e parte quella della bambina.
+       Serve dopo aver aggiunto tempo quando il suo era finito. Permesso dalla regola polkit
+       /etc/polkit-1/rules.d/50-genitore-torna-ai-giochi.rules. -->
+  <item label="Torna ai giochi della bambina">
+    <action name="Execute">
+      <prompt>Chiudere questa sessione e far ripartire i giochi della bambina?</prompt>
+      <execute>systemctl restart lightdm</execute>
+    </action>
+  </item>
+  <!-- Livelli e stelline della bambina in "Gioca con Pixellino", e il tasto per cancellare i progressi di un
+       gioco (finestra "progressi-bambina", da sistema/). -->
+  <item label="Progressi dei giochi">
+    <action name="Execute"><execute>progressi-bambina</execute></action>
+  </item>
+  <!-- Versione nuova del sistema dei giochi da GitHub (finestra "aggiornamenti", da sistema/). -->
+  <item label="Aggiorna il sistema">
+    <action name="Execute"><execute>aggiornamenti</execute></action>
+  </item>
+  <!-- Per leggere i registri o dare comandi (con sudo), per esempio se un aggiornamento non riesce. -->
+  <item label="Terminale">
+    <action name="Execute"><execute>lxterminal</execute></action>
+  </item>
+  <separator />
+  <!-- La pagina delle donazioni (Ko-fi): il codice QR da inquadrare con il telefono (finestra
+       "sostieni-pixellino", da sistema/). Staccata dalle voci di gestione, come sulla scrivania. -->
+  <item label="Sostieni Pixellino">
+    <action name="Execute"><execute>sostieni-pixellino</execute></action>
+  </item>
+  <separator />
+  <item label="Esci">
+    <action name="Exit" />
+  </item>
+</menu>
+</openbox_menu>

@@ -1,0 +1,320 @@
+# Traduzioni italiane di TuxMath che mancano nel pacchetto di Debian 13 (tuxmath 2.0.3-10).
+# installa.sh le unisce al catalogo del pacchetto: queste hanno la precedenza.
+# Testi presi dal modello po/tuxmath.pot dei sorgenti Debian.
+msgid ""
+msgstr ""
+"Project-Id-Version: tuxmath 2.0.3 (aggiunte per il sistema dei bambini)\n"
+"PO-Revision-Date: 2026-12-19 12:30+0100\n"
+"Last-Translator: sistema dei bambini\n"
+"Language-Team: Italian\n"
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "COPYRIGHT 2001-2011"
+msgstr "COPYRIGHT 2001-2011"
+
+msgid "VERSION "
+msgstr "VERSIONE "
+
+msgid "LEAD ARTISTS"
+msgstr "GRAFICA"
+
+msgid "Powers of 2"
+msgstr "Potenze di 2"
+
+msgid "Products of 2 and 3"
+msgstr "Prodotti di 2 e 3"
+
+msgid "Products of 2, 3 and 5"
+msgstr "Prodotti di 2, 3 e 5"
+
+msgid "Products of 2, 3, 5 and 7"
+msgstr "Prodotti di 2, 3, 5 e 7"
+
+msgid "Products of 2, 3, 5, 7, and 11"
+msgstr "Prodotti di 2, 3, 5, 7 e 11"
+
+msgid "Products of 2, 3, 5, 7, 11 and 13"
+msgstr "Prodotti di 2, 3, 5, 7, 11 e 13"
+
+msgid "All multiples of 2 end in 2, 4, 6, 8, or 0"
+msgstr "Tutti i multipli di 2 finiscono con 2, 4, 6, 8 o 0"
+
+msgid "The digits of a multiple of 3 add up to a multiple of 3"
+msgstr "Le cifre di un multiplo di 3, sommate, danno un multiplo di 3"
+
+msgid "All multiples of 5 end in 0 or 5"
+msgstr "Tutti i multipli di 5 finiscono con 0 o 5"
+
+msgid "Sorry - there is no simple rule to identify multiples of 7."
+msgstr "Peccato: non c'è una regola semplice per riconoscere i multipli di 7."
+
+msgid "Under 100, multiples of 11 have equal digits, such as 55 or 88."
+msgstr "Sotto il 100, i multipli di 11 hanno le cifre uguali, come 55 o 88."
+
+msgid "Sorry - there is no simple rule to identify multiples of 13."
+msgstr "Peccato: non c'è una regola semplice per riconoscere i multipli di 13."
+
+msgid ""
+"To win, you must destroy all the asteroids.\n"
+"Turn: arrow keys or mouse movement.\n"
+"Thrust: up arrow or right mouse button.\n"
+"Shoot: [Enter], [Space], or left mouse button.\n"
+"Switch Prime Number Gun: [D], [F], or mouse scroll wheel.\n"
+"Activate Powerup: [Shift].\n"
+"Shoot the rocks with their prime factors until they are all destroyed."
+msgstr ""
+"Per vincere devi distruggere tutti gli asteroidi.\n"
+"Girare: frecce o movimento del mouse.\n"
+"Avanzare: freccia in su o tasto destro del mouse.\n"
+"Sparare: [Invio], [Spazio] o tasto sinistro del mouse.\n"
+"Cambiare numero primo: [D], [F] o rotellina del mouse.\n"
+"Usare il potenziamento: [Maiusc].\n"
+"Colpisci i sassi con i loro fattori primi finché non sono tutti distrutti."
+
+msgid ""
+"FRACTIONS: to win, you need destroy all the asteroids. Use the arrow keys to "
+"turn or go forward.  Aim at an asteroid, type a number that can simplify the "
+"fraction, and press space or return to split it.  Destroy fractions that can "
+"not be further simplified in a single shot!"
+msgstr ""
+"FRAZIONI: per vincere devi distruggere tutti gli asteroidi. Usa le frecce per "
+"girare o andare avanti.  Mira a un asteroide, scrivi un numero che semplifica "
+"la frazione e premi spazio o invio per dividerlo.  Le frazioni che non si "
+"possono semplificare di più vanno distrutte con un colpo solo!"
+
+msgid "Fast-moving powerup comets"
+msgstr "Le comete veloci dei potenziamenti"
+
+msgid "earn you a secret weapon:"
+msgstr "ti fanno vincere un'arma segreta:"
+
+msgid ""
+"Network game terminated by server.\n"
+" The server is still running."
+msgstr ""
+"Il server ha finito la partita in rete.\n"
+" Il server è ancora acceso."
+
+msgid ""
+"Network game terminated.\n"
+" Connection with server was lost."
+msgstr ""
+"Partita in rete finita.\n"
+" Il collegamento con il server si è interrotto."
+
+msgid "%s has left the game."
+msgstr "%s ha lasciato la partita."
+
+msgid "%d + %d = ?"
+msgstr "%d + %d = ?"
+
+msgid "? + %d = %d"
+msgstr "? + %d = %d"
+
+msgid "%d + ? = %d"
+msgstr "%d + ? = %d"
+
+msgid "%d - %d = ?"
+msgstr "%d - %d = ?"
+
+msgid "? - %d = %d"
+msgstr "? - %d = %d"
+
+msgid "%d - ? = %d"
+msgstr "%d - ? = %d"
+
+msgid "%d x %d = ?"
+msgstr "%d x %d = ?"
+
+msgid "? x %d = %d"
+msgstr "? x %d = %d"
+
+msgid "%d x ? = %d"
+msgstr "%d x ? = %d"
+
+# Nelle scuole italiane la divisione si scrive con i due punti.
+msgid "%d ÷ %d = ?"
+msgstr "%d : %d = ?"
+
+msgid "? ÷ %d = %d"
+msgstr "? : %d = %d"
+
+msgid "%d ÷ ? = %d"
+msgstr "%d : ? = %d"
+
+msgid ""
+"TuxMath version %s is free and open-source!\n"
+"You can help make it better.\n"
+"Suggestions, artwork, and code are all welcome!\n"
+"Discuss TuxMath at tuxmath-devel@list.sourceforge.net"
+msgstr ""
+"TuxMath versione %s è software libero!\n"
+"Tutti possono aiutare a migliorarlo.\n"
+"Idee, disegni e programmi sono i benvenuti!\n"
+"Se ne parla su tuxmath-devel@list.sourceforge.net"
+
+msgid ""
+"Edit 'options' file in you home directory to create customized game!\n"
+"Press a key or click your mouse to start game.\n"
+"See README.txt for more information.\n"
+msgstr ""
+"Per una partita personalizzata si modifica il file 'options' nella cartella "
+"personale.\n"
+"Premi un tasto o fai clic per iniziare.\n"
+"Altre informazioni nel file README.txt.\n"
+
+msgid ""
+"The port is in use by another program on this computer, most likely another "
+"Tux Math server"
+msgstr ""
+"La porta è usata da un altro programma su questo computer, forse un altro "
+"server di Tux Math"
+
+msgid ""
+"Server Name:\n"
+"%s\n"
+"Selected Lesson:\n"
+"%s"
+msgstr ""
+"Nome del server:\n"
+"%s\n"
+"Lezione scelta:\n"
+"%s"
+
+msgid ""
+"\n"
+"Sorry, this version built withour network support."
+msgstr ""
+"\n"
+"Questa versione non può giocare in rete."
+
+msgid "The server is not running."
+msgstr "Il server non è acceso."
+
+msgid "Cannot stop server until current game finishes."
+msgstr "Il server si può spegnere solo alla fine della partita."
+
+msgid "The server has been stopped."
+msgstr "Il server è stato spento."
+
+msgid "Sorry, could not connect to server."
+msgstr "Non riesco a collegarmi al server."
+
+msgid "Sorry, game already in progress"
+msgstr "La partita è già cominciata"
+
+msgid "Connection with server was lost"
+msgstr "Il collegamento con il server si è interrotto"
+
+msgid "Sorry, this version built without network support"
+msgstr "Questa versione non può giocare in rete"
+
+msgid "Go!"
+msgstr "Via!"
+
+msgid "Await player name"
+msgstr "Aspetto il nome del giocatore"
+
+msgid ""
+"Work In Progress!\n"
+"This feature is not ready yet\n"
+"Discuss the future of TuxMath at\n"
+"tuxmath-devel@lists.sourceforge.net"
+msgstr ""
+"Lavori in corso!\n"
+"Questa parte non è ancora pronta.\n"
+"Del futuro di TuxMath si parla su\n"
+"tuxmath-devel@lists.sourceforge.net"
+
+msgid "Multiplication and Division Review"
+msgstr "Ripasso di moltiplicazioni e divisioni"
+
+msgid "Factoroids"
+msgstr "Fattoroidi"
+
+msgid "Stop Server"
+msgstr "Spegni il server"
+
+msgid "Additional options"
+msgstr "Altre possibilità"
+
+msgid "Complete missions for the Math Command Fleet"
+msgstr "Completa le missioni della flotta di Math Command"
+
+msgid "Customize the game you play"
+msgstr "Scegli tu come giocare"
+
+msgid "Earn Gold Stars as you build your math skills with each mission"
+msgstr "Guadagna stelle d'oro: a ogni missione diventi più bravo in matematica"
+
+msgid "Easier"
+msgstr "Più facile"
+
+msgid "Easiest"
+msgstr "Facilissimo"
+
+msgid "Easy"
+msgstr "Facile"
+
+msgid "Exit to your desktop"
+msgstr "Esci dal gioco"
+
+msgid "Factorize numbers with your laser beam!"
+msgstr "Scomponi i numeri con il tuo raggio laser!"
+
+msgid "Hard"
+msgstr "Difficile"
+
+msgid "Hardest"
+msgstr "Difficilissimo"
+
+msgid "High Scores"
+msgstr "Punteggi migliori"
+
+msgid "Join a game on a server running on your network"
+msgstr "Entra in una partita su un server della tua rete"
+
+msgid "Make the Hall of Fame by beating the highest score"
+msgstr "Entra tra i campioni battendo il punteggio più alto"
+
+msgid "Moderate"
+msgstr "Medio"
+
+msgid "Play a game with your friends on a local network"
+msgstr "Gioca con gli amici su una rete di casa o di scuola"
+
+msgid "Play and learn on your own"
+msgstr "Gioca e impara da solo"
+
+msgid "Players with the lowest scores are eliminated every round"
+msgstr "A ogni turno esce chi ha il punteggio più basso"
+
+msgid "Return to the main menu"
+msgstr "Torna al menu principale"
+
+msgid "Run a demo of the game"
+msgstr "Guarda una dimostrazione del gioco"
+
+msgid "See how to play the game"
+msgstr "Scopri come si gioca"
+
+msgid "See the credits for the game"
+msgstr "Chi ha fatto il gioco"
+
+msgid "See the project info"
+msgstr "Informazioni sul progetto"
+
+msgid "Start a server for a network game"
+msgstr "Accendi un server per giocare in rete"
+
+msgid "Stop a server running on your machine"
+msgstr "Spegni il server acceso su questo computer"
+
+msgid "Take turns in a game with your friends on a single computer"
+msgstr "Gioca a turno con gli amici sullo stesso computer"
+
+msgid "The person with the highest score wins"
+msgstr "Vince chi fa il punteggio più alto"

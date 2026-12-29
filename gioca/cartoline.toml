@@ -1,0 +1,340 @@
+# Le cartoline di "Esplora l'Italia": foto vere di posti italiani, due per regione.
+#
+#   titolo     scritto sotto la foto e detto da Pixellino
+#   racconto   una frase breve e vera, da seconda elementare
+#   lon, lat   dove sta il francobollo sulla carta (vicino al posto, senza coprire le montagne disegnate)
+#   commons    il file su Wikimedia Commons; dati/prepara-cartoline.py lo scarica, lo rimpicciolisce in
+#              cartoline/CODICE.jpg e ne scrive autore e licenza in cartoline/crediti.json
+#   autore     facoltativo: come scrivere l'autore, se su Commons il nome è scritto in modo poco leggibile
+#
+# Solo foto con licenze libere (CC BY, CC BY-SA, CC0, pubblico dominio): l'autore e la licenza si vedono
+# sempre sotto la foto.
+
+[mole]
+regione = "Piemonte"
+titolo = "La Mole Antonelliana, a Torino"
+racconto = "Dentro c'è il Museo del Cinema."
+lon = 7.6933
+lat = 45.0690
+commons = "Mole Antonelliana in Turin.jpg"
+
+[monviso]
+regione = "Piemonte"
+titolo = "Il Monviso"
+racconto = "Ai suoi piedi nasce il Po, il fiume più lungo d'Italia."
+lon = 7.18
+lat = 44.72
+commons = "Monviso001.jpg"
+autore = "Idéfix"
+
+[cervino]
+regione = "Valle d'Aosta"
+titolo = "Il Cervino"
+racconto = "È la montagna a forma di piramide, tra l'Italia e la Svizzera."
+lon = 7.63
+lat = 45.90
+commons = "0 106 Walliser Alpen - Matterhorn.jpg"
+
+[fenis]
+regione = "Valle d'Aosta"
+titolo = "Il castello di Fénis"
+racconto = "Ha tante torri e le mura con i merli."
+lon = 7.4920
+lat = 45.7366
+commons = "CastelloDiFénisJuly292023 06.jpg"
+autore = "Hagai Agmon-Snir"
+
+[duomo-milano]
+regione = "Lombardia"
+titolo = "Il Duomo di Milano"
+racconto = "Sulla guglia più alta c'è una statua dorata: la Madonnina."
+lon = 9.1916
+lat = 45.4642
+commons = "20110724 Milan Cathedral 5260.jpg"
+
+[bellagio]
+regione = "Lombardia"
+titolo = "Bellagio, sul lago di Como"
+racconto = "È proprio dove il lago di Como si divide in due."
+lon = 9.2617
+lat = 45.9871
+commons = "Vista sul Bellagio & Lago di Como 7.jpg"
+
+[braies]
+regione = "Trentino-Alto Adige"
+titolo = "Il lago di Braies"
+racconto = "È un lago tra le Dolomiti, con l'acqua verde smeraldo."
+lon = 12.0855
+lat = 46.6946
+commons = "Pragser Wildsee Seekofel von Bucht.jpg"
+
+[odle]
+regione = "Trentino-Alto Adige"
+titolo = "Le Odle, in Val Gardena"
+racconto = "Sono montagne delle Dolomiti, con tante punte di roccia."
+lon = 11.73
+lat = 46.60
+commons = "Val Gardena Cisles.JPG"
+autore = "Wolfgang Moroder"
+
+[venezia]
+regione = "Veneto"
+titolo = "Il Canal Grande di Venezia"
+racconto = "Si vede il ponte di Rialto. A Venezia si va in barca, al posto delle automobili."
+lon = 12.3359
+lat = 45.4380
+commons = "Panorama of Canal Grande and Ponte di Rialto, Venice - September 2017.jpg"
+
+[arena]
+regione = "Veneto"
+titolo = "L'Arena di Verona"
+racconto = "L'hanno costruita gli antichi Romani. Oggi ci si va a sentire l'opera."
+lon = 10.9944
+lat = 45.4390
+commons = "Arena-XE3F2406a.jpg"
+
+[miramare]
+regione = "Friuli-Venezia Giulia"
+titolo = "Il castello di Miramare, a Trieste"
+racconto = "È un castello bianco, proprio sul mare."
+lon = 13.7124
+lat = 45.7026
+commons = "Castello di Miramare (Trieste) (7).jpg"
+
+[fusine]
+regione = "Friuli-Venezia Giulia"
+titolo = "I laghi di Fusine"
+racconto = "Sono in mezzo ai boschi, vicino all'Austria e alla Slovenia."
+lon = 13.6680
+lat = 46.4770
+commons = "Lake of Fusine 2.jpg"
+
+[manarola]
+regione = "Liguria"
+titolo = "Manarola, nelle Cinque Terre"
+racconto = "Le case colorate stanno sugli scogli, sopra il mare."
+lon = 9.7286
+lat = 44.1067
+commons = "Manarola NW Cinque Terre Sep23 A7C 07237.jpg"
+autore = "Timothy A. Gonsalves"
+
+[portofino]
+regione = "Liguria"
+titolo = "Portofino"
+racconto = "È un piccolo porto con le case colorate."
+lon = 9.2100
+lat = 44.3030
+commons = "Portofino, Italy 2025.jpg"
+
+[due-torri]
+regione = "Emilia-Romagna"
+titolo = "Le Due Torri di Bologna"
+racconto = "La più alta, la torre degli Asinelli, è alta quasi cento metri."
+lon = 11.3466
+lat = 44.4943
+commons = "Bo-2torri (1).jpg"
+
+[estense]
+regione = "Emilia-Romagna"
+titolo = "Il castello Estense di Ferrara"
+racconto = "Intorno c'è un fossato pieno d'acqua."
+lon = 11.6190
+lat = 44.8370
+commons = "Castello dall'alto.jpg"
+
+[pisa]
+regione = "Toscana"
+titolo = "La torre di Pisa"
+racconto = "È storta perché il terreno sotto è morbido."
+lon = 10.3966
+lat = 43.7230
+commons = "Campanile Dôme - Pise (IT52) - 2022-08-31 - 20.jpg"
+
+[firenze]
+regione = "Toscana"
+titolo = "Il Ponte Vecchio di Firenze"
+racconto = "Sopra il ponte ci sono tante botteghe di gioielli."
+lon = 11.2530
+lat = 43.7680
+commons = "Ponte Vecchio sobre el río Arno, Florencia, Italia, 2022-09-19, DD 02.jpg"
+
+[assisi]
+regione = "Umbria"
+titolo = "La basilica di San Francesco, ad Assisi"
+racconto = "San Francesco è il santo che amava gli animali."
+lon = 12.6050
+lat = 43.0750
+commons = "BasilicaDiSanFrancescoAssisiMar262024 02.jpg"
+autore = "Hagai Agmon-Snir"
+
+[marmore]
+regione = "Umbria"
+titolo = "La cascata delle Marmore"
+racconto = "È una cascata altissima, e l'hanno fatta gli antichi Romani."
+lon = 12.7130
+lat = 42.5520
+commons = "Aerial image of Cascata delle Marmore (view from the northwest).jpg"
+
+[frasassi]
+regione = "Marche"
+titolo = "Le grotte di Frasassi"
+racconto = "Dentro la montagna ci sono stalattiti e stalagmiti."
+lon = 12.9610
+lat = 43.4010
+commons = "Grotte di Frasassi.jpg"
+
+[conero]
+regione = "Marche"
+titolo = "Il monte Conero, visto da Sirolo"
+racconto = "È una montagna che finisce dritta nel mare."
+lon = 13.6100
+lat = 43.5300
+commons = "Sirolo-vista conero.jpg"
+
+[colosseo]
+regione = "Lazio"
+titolo = "Il Colosseo, a Roma"
+racconto = "Quasi duemila anni fa, qui si andavano a vedere i gladiatori."
+lon = 12.4922
+lat = 41.8902
+commons = "Colosseo 2020.jpg"
+
+[civita]
+regione = "Lazio"
+titolo = "Civita di Bagnoregio"
+racconto = "È un paese in cima a una collina: ci si arriva solo a piedi, su un ponte."
+lon = 12.1135
+lat = 42.6273
+commons = "Civita (Bagnoregio) - Panorama.jpg"
+autore = "New2022"
+
+[calascio]
+regione = "Abruzzo"
+titolo = "Rocca Calascio"
+racconto = "È uno dei castelli più alti d'Italia."
+lon = 13.6880
+lat = 42.3290
+commons = "Calascio 2013 by-RaBoe 003.jpg"
+autore = "Ra Boe"
+
+[campo-imperatore]
+regione = "Abruzzo"
+titolo = "Campo Imperatore"
+racconto = "È un grande prato in alta montagna, sotto il Gran Sasso. Lo chiamano il piccolo Tibet."
+lon = 13.6800
+lat = 42.4200
+commons = "Campo Imperatore 2011-by-RaBoe-61.jpg"
+autore = "Ra Boe"
+
+[termoli]
+regione = "Molise"
+titolo = "Il borgo antico di Termoli"
+racconto = "Sul mare si vedono i trabucchi, le macchine di legno per pescare."
+lon = 14.9990
+lat = 42.0010
+commons = "Termoli borgo antico.JPEG"
+
+[pietrabbondante]
+regione = "Molise"
+titolo = "Il teatro di Pietrabbondante"
+racconto = "Qui c'erano un teatro e un tempio antichissimi, dei Sanniti."
+lon = 14.3870
+lat = 41.7430
+commons = "Pietrabbondante-Archi.JPG"
+
+[vesuvio]
+regione = "Campania"
+titolo = "Il Vesuvio, visto dal mare"
+racconto = "Il vulcano guarda la città di Napoli."
+lon = 14.33
+lat = 40.80
+commons = "Il cratere del Vulcano - panoramio.jpg"
+
+[positano]
+regione = "Campania"
+titolo = "Positano, sulla Costiera Amalfitana"
+racconto = "Le case scendono dalla montagna fino al mare."
+lon = 14.4850
+lat = 40.6280
+commons = "Positano Sunset.JPG"
+
+[alberobello]
+regione = "Puglia"
+titolo = "I trulli di Alberobello"
+racconto = "Sono case bianche con il tetto di pietra a punta."
+lon = 17.2380
+lat = 40.7830
+commons = "\"Einfach drollig sind die Trulli\". 12.jpg"
+
+[polignano]
+regione = "Puglia"
+titolo = "Polignano a Mare"
+racconto = "Il paese è costruito sopra le rocce, a picco sul mare."
+lon = 17.2190
+lat = 40.9950
+commons = "Polignano a mare -Lama Monachile.jpg"
+
+[matera]
+regione = "Basilicata"
+titolo = "I Sassi di Matera"
+racconto = "Sono case e chiese scavate nella roccia."
+lon = 16.6110
+lat = 40.6650
+commons = "Matera boenisch nov 2005.jpg"
+
+[castelmezzano]
+regione = "Basilicata"
+titolo = "Castelmezzano"
+racconto = "È un paese in mezzo alle Dolomiti lucane, montagne di roccia a punta."
+lon = 16.0450
+lat = 40.5290
+commons = "Castelmezzano - Province of Potenza, Italy - 3 July 2010.jpg"
+
+[tropea]
+regione = "Calabria"
+titolo = "Tropea"
+racconto = "La chiesa di Santa Maria dell'Isola sta sopra un grande scoglio."
+lon = 15.8936
+lat = 38.6787
+commons = "Santa Maria dell'Isola - Tropea - Calabria - Italy - July 25th 2013 - 03.jpg"
+
+[scilla]
+regione = "Calabria"
+titolo = "Scilla"
+racconto = "Il castello Ruffo sta sopra una roccia, in riva al mare."
+lon = 15.7155
+lat = 38.2537
+commons = "Castello scilla.jpg"
+autore = "Adriano"
+
+[etna]
+regione = "Sicilia"
+titolo = "L'Etna con la neve"
+racconto = "È il vulcano attivo più alto d'Europa. Qui si vede dalla Calabria, di là dal mare."
+lon = 15.08
+lat = 37.69
+commons = "View of Mount Etna from Reggio Calabria - Italy - 10 Feb. 2017 - (1).jpg"
+
+[templi]
+regione = "Sicilia"
+titolo = "La Valle dei Templi, ad Agrigento"
+racconto = "I templi li hanno costruiti gli antichi Greci."
+lon = 13.5850
+lat = 37.2900
+commons = "Agrigento TemplesValley 0066.jpg"
+
+[nuraxi]
+regione = "Sardegna"
+titolo = "Su Nuraxi, a Barumini"
+racconto = "È una fortezza di pietra costruita più di tremila anni fa: si chiama nuraghe."
+lon = 8.9910
+lat = 39.7060
+commons = "14 743 Nuraghenfestung Su Nuraxi.jpg"
+
+[goloritze]
+regione = "Sardegna"
+titolo = "Cala Goloritzé"
+racconto = "Una spiaggia con il mare azzurro: ci si arriva solo a piedi o in barca."
+lon = 9.6890
+lat = 40.1100
+commons = "Cala Goloritzé 1.JPG"

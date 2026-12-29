@@ -1,0 +1,69 @@
+#!/usr/bin/python3 -I
+"""Prepara "Esercizi" (pysiogame) con l'amministratore scelto dal genitore.
+
+Uso, come utente bambina:  printf '%s' PASSWORD | prepara-esercizi NOME_AMMINISTRATORE
+
+Senza amministratore, chiunque apra le impostazioni di pysiogame (chiave inglese) può crearne uno e
+mettere password anche ai giocatori. Se il database non c'è ancora, lo crea come lo crea pysiogame al primo
+avvio (classes/dbconn.py, versione 2 del database), con l'utente "Ospite". Se c'è, cambia solo
+l'amministratore e le opzioni di accesso.
+
+Opzioni di accesso (login_screen_defaults, una cifra ciascuna, lette in classes/loginscreen.py):
+schermo intero dopo l'accesso, (non usata), controllo degli aggiornamenti, password per i giocatori,
+password per le impostazioni. "11001": schermo intero, niente controllo degli aggiornamenti (la rete è
+chiusa), nessuna password per giocare, password per le impostazioni.
+"""
+
+import hashlib
+import sqlite3
+import sys
+import time
+from pathlib import Path
+
+DATABASE = Path.home() / ".local/share/eduactiv8/eduactiv8.db"
+OPZIONI_ACCESSO = "11001"
+VERSIONE_DATABASE = 2
+
+
+def md5(testo: str) -> str:
+    return hashlib.md5(testo.encode("utf-8")).hexdigest()
+
+
+def crea(c: sqlite3.Cursor) -> None:
+    c.execute("CREATE TABLE users (username TEXT, password TEXT, date_added TEXT, last_login TEXT, lang TEXT, "
+              "sounds INTEGER, espeak INTEGER, screenw INTEGER, screenh INTEGER, score INTEGER, scheme INTEGER, "
+              "age_group INTEGER, colors TEXT)")
+    c.execute("CREATE TABLE levelcursors (userid INTEGER KEY, gameid INTEGER KEY,lastlvl INTEGER)")
+    c.execute("CREATE TABLE completions (userid INTEGER KEY, gameid INTEGER KEY, lvl_completed INTEGER, "
+              "lang_id INTEGER, num_completed INTEGER, age INTEGER)")
+    c.execute("CREATE TABLE admin (admin_id INTEGER KEY, admin_name TEXT, admin_pass TEXT, default_lang TEXT, "
+              "login_screen_defaults TEXT, autologin_userid INTEGER, autologin INTEGER, db_version INTEGER)")
+    c.execute("INSERT INTO admin VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+              (0, "", "", "it", OPZIONI_ACCESSO, 0, 0, VERSIONE_DATABASE))
+    adesso = time.strftime("%Y-%m-%d %H:%M:%S")
+    c.execute("INSERT INTO users VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+              ("Ospite", md5(""), adesso, "", "it", 0, 0, 800, 480, 0, 0, 0, ""))
+
+
+def main() -> None:
+    if len(sys.argv) != 2 or not sys.argv[1].strip():
+        sys.exit(__doc__)
+    nome = sys.argv[1].strip()
+    password = sys.stdin.read()
+    if not password:
+        sys.exit("prepara-esercizi: la password (da stdin) è vuota")
+    DATABASE.parent.mkdir(parents=True, exist_ok=True)
+    nuovo = not DATABASE.exists()
+    with sqlite3.connect(DATABASE) as conn:
+        c = conn.cursor()
+        if nuovo:
+            crea(c)
+        c.execute("UPDATE admin SET admin_name = ?, admin_pass = ?, login_screen_defaults = ? WHERE admin_id = 0",
+                  (nome, md5(password), OPZIONI_ACCESSO))
+        if c.rowcount != 1:
+            sys.exit("prepara-esercizi: il database non ha la riga dell'amministratore")
+    print(f"Esercizi: {'creato' if nuovo else 'aggiornato'} {DATABASE}, amministratore {nome}")
+
+
+if __name__ == "__main__":
+    main()

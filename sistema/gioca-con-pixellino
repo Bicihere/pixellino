@@ -1,0 +1,3 @@
+#!/bin/sh
+# "Gioca con Pixellino" (gioca/): i giochi per imparare mouse, tastiera e frecce. Lo avvia la schermata.
+exec python3 /opt/pixellino-gioca/gioca.py "$@"

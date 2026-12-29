@@ -1,0 +1,11 @@
+// Gli amministratori (gruppo sudo), seduti davanti allo schermo, possono avviare senza password
+// /usr/local/sbin/progressi-giochi con pkexec: è la finestra "Progressi dei giochi" del loro menu
+// (legge e cancella i progressi della bambina nei giochi di Pixellino, che stanno nella sua casa).
+// Nelle loro sessioni non c'è un programma che chieda la password (agente polkit).
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" &&
+        action.lookup("program") == "/usr/local/sbin/progressi-giochi" &&
+        subject.isInGroup("sudo") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

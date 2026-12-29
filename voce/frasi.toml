@@ -1,0 +1,1523 @@
+# Le frasi di Pixellino (24 dicembre 2026). Le dice la schermata dei giochi con la voce di Pixellino
+# (Piper, voce Serena, voce/parla.py); senza Piper le dice Festival. Le legge schermata.py all'avvio: si
+# possono correggere qui. Campi:
+#   id      come la schermata trova la frase, unico
+#   testo   cosa dice Pixellino (con la punteggiatura che serve all'intonazione); {nome} diventa il nome
+#           della bambina, o sparisce se non c'è
+#   quando  in che momento lo dice
+#   stato   detta  = la schermata la dice
+#           futura = per i mini giochi o altre idee non ancora fatte
+#
+# Le frasi al femminile ("bentornata", "brava") sono per la bambina; con la versione 1.1 (Pixellino per
+# altre famiglie) servirà anche la versione al maschile: per queste c'è il campo maschile.
+#
+# La voce è sul PC (Piper): il nome della bambina non esce dal computer, e qualsiasi frase si può dire al
+# momento. I nomi dei giochi li prende la schermata da app.toml.
+
+# --- Accensione e saluti ----------------------------------------------------------------------------
+
+[[frase]]
+id = "saluto-mattina"
+testo = "Buongiorno {nome}! Sono Pixellino. A cosa giochiamo?"
+quando = "all'apertura della schermata dei giochi, prima delle 12, mentre Pixellino saluta con il braccio"
+stato = "detta"
+
+[[frase]]
+id = "saluto-pomeriggio"
+testo = "Ciao {nome}! Sono Pixellino. A cosa giochiamo?"
+quando = "all'apertura della schermata dei giochi, dalle 12 alle 18"
+stato = "detta"
+
+[[frase]]
+id = "saluto-sera"
+testo = "Buonasera {nome}! Sono Pixellino. A cosa giochiamo?"
+quando = "all'apertura della schermata dei giochi, dopo le 18"
+stato = "detta"
+
+[[frase]]
+id = "bentornata"
+testo = "Bentornata {nome}! Vuoi fare un altro gioco?"
+maschile = "Bentornato {nome}! Vuoi fare un altro gioco?"
+quando = "quando si chiude un gioco e si torna alla schermata"
+stato = "detta"
+
+[[frase]]
+id = "solletico"
+testo = "Ehi, mi fai il solletico!"
+quando = "la bambina clicca su Pixellino, che salta"
+stato = "detta"
+
+# --- I giochi: il nome (da app.toml) si dice quando si apre il gioco e quando il mouse si ferma sopra ---
+
+[[frase]]
+id = "gioco-non-si-apre"
+testo = "Ops! Questo gioco non si apre. Chiama un adulto."
+quando = "un gioco non parte (pagina 'errore', oggi solo scritta)"
+stato = "detta"
+
+[[frase]]
+id = "nessun-gioco"
+testo = "Non ci sono giochi. Chiama un adulto."
+quando = "l'elenco dei giochi è vuoto (oggi solo scritta)"
+stato = "detta"
+
+# --- Il tempo ----------------------------------------------------------------------------------------
+
+[[frase]]
+id = "tempo-10"
+testo = "Ti restano 10 minuti."
+quando = "avviso dei 10 minuti (Pixellino diventa stanco)"
+stato = "detta"
+
+[[frase]]
+id = "tempo-5"
+testo = "Ti restano 5 minuti."
+quando = "avviso dei 5 minuti"
+stato = "detta"
+
+[[frase]]
+id = "tempo-1"
+testo = "Ti resta 1 minuto."
+quando = "avviso dell'ultimo minuto"
+stato = "detta"
+
+[[frase]]
+id = "stanco"
+testo = "Uff, comincio a essere un po' stanco..."
+quando = "dopo l'avviso dei 10 minuti, una volta, mentre Pixellino sbadiglia"
+stato = "detta"
+
+[[frase]]
+id = "tempo-finito"
+testo = "Il tempo per giocare è finito. Io vado a dormire. Ciao, a domani!"
+quando = "il tempo è finito (pagina con la luna e Pixellino che dorme)"
+stato = "detta"
+
+[[frase]]
+id = "fuori-orario"
+testo = "Adesso non è l'ora di giocare. Potrai giocare dalle {ora}!"
+quando = "fuori dall'orario permesso, prima che cominci (o fra due fasce): {ora} è l'ora da cui si gioca"
+stato = "detta"
+
+[[frase]]
+id = "fuori-orario-tardi"
+testo = "È tardi: per oggi non si gioca più. Io vado a dormire. Ciao, a domani!"
+quando = "dopo la fine dell'orario permesso di oggi (pagina con la luna e Pixellino che dorme)"
+stato = "detta"
+
+# --- Spegnere ----------------------------------------------------------------------------------------
+
+[[frase]]
+id = "spegni-domanda"
+testo = "Vuoi spegnere il computer?"
+quando = "si preme Spegni (oggi solo scritta)"
+stato = "detta"
+
+[[frase]]
+id = "spegni-ciao"
+testo = "Ciao ciao! A presto!"
+quando = "si conferma lo spegnimento"
+stato = "detta"
+
+[[frase]]
+id = "spegni-no"
+testo = "Evviva, giochiamo ancora!"
+quando = "si risponde 'No, gioco ancora'"
+stato = "detta"
+
+# --- Pausa per gli occhi (idea da valutare) ------------------------------------------------------------
+
+[[frase]]
+id = "pausa-occhi"
+testo = "Facciamo una pausa? Guarda lontano dalla finestra e conta fino a dieci!"
+quando = "ogni tanto, durante il gioco (idea 'Pausa per gli occhi')"
+stato = "futura"
+
+# --- Gioca con Pixellino (gioca/) ------------------------------------------------------------------------
+
+[[frase]]
+id = "gioca-benvenuto"
+testo = "Scegli un gioco!"
+quando = "si apre il menu di Gioca con Pixellino, o si torna al menu"
+stato = "detta"
+
+[[frase]]
+id = "gioca-inizio"
+testo = "Vuoi fare l'avventura con me, o scegliere un gioco?"
+quando = "Gioca con Pixellino: la schermata d'inizio, con Avventura e Scegli il gioco"
+stato = "detta"
+
+[[frase]]
+id = "avventura-pulsante"
+testo = "L'avventura!"
+quando = "Gioca con Pixellino, inizio: il mouse sul pulsante Avventura"
+stato = "detta"
+
+[[frase]]
+id = "scegli-pulsante"
+testo = "Scegli il gioco!"
+quando = "Gioca con Pixellino, inizio: il mouse sul pulsante Scegli il gioco"
+stato = "detta"
+
+[[frase]]
+id = "avventura-benvenuto"
+testo = "Benvenuta nell'avventura! Siamo nel mondo: {mondo}."
+quando = "la mappa dell'avventura, all'arrivo ({mondo}: Il regno incantato...)"
+stato = "detta"
+
+[[frase]]
+id = "avventura-casella"
+testo = "Tocca la casella numero {numero}. Il gioco è: {gioco}!"
+quando = "la mappa dell'avventura: la casella da fare ({gioco}: il nome del gioco)"
+stato = "detta"
+
+[[frase]]
+id = "casella-superata"
+testo = "Bravissima! Casella superata!"
+quando = "avventura: il gioco di una casella è finito (al posto della frase del livello nuovo, che non comincia)"
+stato = "detta"
+
+[[frase]]
+id = "avventura-avanti"
+testo = "Andiamo avanti!"
+quando = "la mappa dell'avventura, tornati da una casella superata: Pixellino cammina alla prossima"
+stato = "detta"
+
+[[frase]]
+id = "avventura-castello"
+testo = "Siamo arrivati al castello! Qui vive {drago}, il draghetto. Tocca il castello per entrare!"
+quando = "la mappa dell'avventura: tutte le caselle superate, il guardiano ({drago}) è da aiutare"
+stato = "detta"
+
+[[frase]]
+id = "avventura-completato"
+testo = "Il castello è illuminato, e sopra c'è l'arcobaleno! Hai completato il mondo: {mondo}."
+quando = "la mappa dell'avventura: il guardiano del mondo è stato aiutato (il mondo è completato); poi la frase per scegliere la stella"
+stato = "detta"
+
+[[frase]]
+id = "avventura-stella-conquistata"
+testo = "Evviva! Hai conquistato la {quale} stella dell'avventura!"
+quando = "tornati dal guardiano dell'ultimo mondo, giocando la stella nuova ({quale}: prima, seconda, terza)"
+stato = "detta"
+
+[[frase]]
+id = "avventura-scegli-stella"
+testo = "Vuoi provare a conquistare una stella nuova, o rigiocare una stella che hai già? Tocca una stella!"
+quando = "la mappa dell'avventura completata, con una stella ancora da conquistare"
+stato = "detta"
+
+[[frase]]
+id = "avventura-tutte-le-stelle"
+testo = "Hai tutte e tre le stelle! Sei bravissima! Se vuoi rigiocare, tocca una stella."
+maschile = "Hai tutte e tre le stelle! Sei bravissimo! Se vuoi rigiocare, tocca una stella."
+quando = "la mappa dell'avventura completata, con tutte e tre le stelle conquistate"
+stato = "detta"
+
+[[frase]]
+id = "avventura-stella-nuova"
+testo = "Si parte per la {quale} stella! I giochi adesso sono più difficili. Torniamo al villaggio."
+quando = "la mappa dell'avventura completata: toccata la stella nuova"
+stato = "detta"
+
+[[frase]]
+id = "avventura-stella-rigioca"
+testo = "Rigiochiamo la {quale} stella! Torniamo al villaggio."
+quando = "la mappa dell'avventura completata: toccata una stella già conquistata"
+stato = "detta"
+
+[[frase]]
+id = "avventura-stella-chiusa"
+testo = "Questa stella è ancora chiusa: prima devi conquistare le altre!"
+quando = "la mappa dell'avventura completata: toccata una stella grigia, non ancora raggiungibile"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-inizio"
+testo = "Questo è {drago}, il draghetto del castello. Ha perso il suo fuoco, e non riesce più ad accendere le lanterne delle torri. Aiutiamolo! Rispondi ai suoi indovinelli: scrivi la risposta con la tastiera."
+quando = "il guardiano dell'avventura, la prima volta"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-bentornata"
+testo = "Bentornata! {drago} ti aspettava. Accendiamo le altre torri!"
+quando = "il guardiano dell'avventura, tornando con qualche torre già accesa"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-torre"
+testo = "Andiamo nella {torre}!"
+quando = "il guardiano: comincia una torre ({torre}: torre delle parole, dei numeri, dell'inglese)"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-inglese"
+testo = "Ecco un indovinello in inglese!"
+quando = "il guardiano: prima di un indovinello in inglese (l'indovinello lo dice la voce inglese)"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-traduzione"
+testo = "In italiano vuol dire: {traduzione}"
+quando = "il guardiano, torre dell'inglese: il pulsante In italiano ({traduzione}: la domanda in italiano)"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-giusto"
+testo = "Bravissima! È giusto: {risposta}!"
+quando = "il guardiano: la risposta scritta è giusta"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-quasi"
+testo = "Quasi! Quello che era giusto resta: riprova!"
+quando = "il guardiano: la risposta scritta non è giusta (le lettere al posto giusto restano)"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-aiuto"
+testo = "Ti aiuto io: ecco {cosa}!"
+quando = "il guardiano: passa il tempo senza la risposta e Pixellino mette una lettera ({cosa}: una lettera, una cifra)"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-soluzione"
+testo = "La risposta è: {risposta}. Scrivila tu!"
+quando = "il guardiano: finiti gli aiuti la risposta non arriva; compare chiara nelle caselle, da ricalcare"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-torre-accesa"
+testo = "Il fuoco di {drago} è tornato: la lanterna della torre si è accesa!"
+quando = "il guardiano: finiti gli indovinelli di una torre"
+stato = "detta"
+
+[[frase]]
+id = "guardiano-festa"
+testo = "Evviva! {drago} ha ritrovato tutto il suo fuoco, e il castello si illumina! Grazie, {nome}!"
+quando = "il guardiano: accese tutte e tre le torri"
+stato = "detta"
+
+[[frase]]
+id = "altri-giochi"
+testo = "Ecco gli altri giochi! Per tornare da me, clicca su Indietro."
+quando = "schermata dei giochi: si apre la pagina Altri giochi"
+stato = "detta"
+
+[[frase]]
+id = "gioco-acchiappa"
+testo = "Acchiappa Pixellino!"
+quando = "menu: il mouse si ferma sul gioco (è anche il nome scritto nel riquadro)"
+stato = "detta"
+
+[[frase]]
+id = "gioco-lettere"
+testo = "Premi la lettera!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
+id = "gioco-labirinto"
+testo = "Labirinto!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
+id = "gioco-esplora"
+testo = "Esplora l'Italia!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
+id = "gioco-arcobaleno"
+testo = "L'arcobaleno!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
+id = "gioco-regali"
+testo = "I regali di Pixellino!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
+id = "gioco-colonnina"
+testo = "Ricarica la colonnina!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
+id = "gioco-suoni"
+testo = "I suoni difficili!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
+id = "gioco-programma"
+testo = "Programma Pixellino!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
+id = "esplora-inizio"
+testo = "Questa è l'Italia! Clicca su una regione per entrarci."
+quando = "Esplora l'Italia: inizio, e quando si torna all'Italia intera"
+stato = "detta"
+
+[[frase]]
+id = "esplora-dentro"
+testo = "Clicca sulle città, sulle province, sui fiumi, sui laghi e sulle montagne!"
+quando = "Esplora l'Italia: dentro una regione, dopo il suo racconto"
+stato = "detta"
+
+[[frase]]
+id = "esplora-dentro-piccola"
+testo = "Clicca sulla città, sulle montagne e sui fiumi!"
+quando = "Esplora l'Italia: dentro una regione senza province (Valle d'Aosta)"
+stato = "detta"
+
+[[frase]]
+id = "esplora-capoluogo"
+testo = "Il capoluogo è {capoluogo}."
+quando = "Esplora l'Italia: regione aperta, o provincia con il capoluogo dal nome diverso"
+stato = "detta"
+
+[[frase]]
+id = "esplora-capoluoghi"
+testo = "I capoluoghi sono {capoluoghi}."
+quando = "Esplora l'Italia: provincia con più capoluoghi (Forlì e Cesena...)"
+stato = "detta"
+
+[[frase]]
+id = "esplora-capoluogo-regione"
+testo = "{citta}! È il capoluogo della regione."
+quando = "Esplora l'Italia: clic sul pallino di un capoluogo di regione, prima della curiosità"
+stato = "detta"
+
+[[frase]]
+id = "esplora-pallino"
+testo = "Clicca sul pallino della città per scoprire com'è!"
+quando = "Esplora l'Italia: la prima volta che si clicca una provincia"
+stato = "detta"
+
+[[frase]]
+id = "esplora-prima-scopri"
+testo = "Prima scopri qualche posto: clicca sulla carta, e poi ti faccio le domande su quello che hai visto!"
+quando = "Esplora l'Italia: si chiedono le domande ma non c'è ancora niente di sbloccato (le domande sono solo sui posti aperti)"
+stato = "detta"
+
+[[frase]]
+id = "esplora-satellite"
+testo = "Ecco l'Italia vista dal satellite, da lassù nello spazio! I posti da cliccare sono sempre colorati."
+quando = "Esplora l'Italia: si passa alla carta dal satellite"
+stato = "detta"
+
+[[frase]]
+id = "esplora-disegno"
+testo = "Ecco di nuovo la carta disegnata!"
+quando = "Esplora l'Italia: si torna alla carta disegnata"
+stato = "detta"
+
+[[frase]]
+id = "esplora-quota"
+testo = "Arriva a {quota} metri."
+quando = "Esplora l'Italia: clic su una montagna"
+stato = "detta"
+
+[[frase]]
+id = "esplora-dove"
+testo = "Dov'è {luogo}?"
+quando = "Esplora l'Italia: domanda ('{luogo}' con l'articolo: la Toscana, il lago di Garda)"
+stato = "detta"
+
+[[frase]]
+id = "esplora-trovato"
+testo = "Hai trovato {luogo}!"
+quando = "Esplora l'Italia: risposta giusta, dopo 'brava'"
+stato = "detta"
+
+[[frase]]
+id = "esplora-sbagliato"
+testo = "Hai cliccato {luogo}. Prova ancora!"
+quando = "Esplora l'Italia: risposta sbagliata"
+stato = "detta"
+
+[[frase]]
+id = "esplora-cartolina-domanda"
+testo = "In che regione è questo posto? Clicca sulla carta!"
+quando = "Esplora l'Italia, Cartoline: si mostra una cartolina"
+stato = "detta"
+
+[[frase]]
+id = "esplora-cartolina-giusto"
+testo = "{posto}: è {regione}!"
+quando = "Esplora l'Italia, Cartoline: risposta giusta, dopo 'brava' ('{regione}' come 'nel Lazio', 'in Toscana')"
+stato = "detta"
+
+[[frase]]
+id = "esplora-aiuto"
+testo = "Guarda dove lampeggia!"
+quando = "Esplora l'Italia: dopo due risposte sbagliate il posto giusto lampeggia"
+stato = "detta"
+
+[[frase]]
+id = "esplora-sfida"
+testo = "Ti faccio le domande su tutta l'Italia, anche sulle cartoline, ma senza aiuti!"
+quando = "Esplora l'Italia: inizio della sfida, dopo sfida-inizio e prima della domanda"
+stato = "detta"
+
+[[frase]]
+id = "esplora-sfida-sbagliato"
+testo = "Quella è {luogo}. {giusto} è dove lampeggia!"
+quando = "Esplora l'Italia, sfida: risposta sbagliata ({giusto} è il posto giusto, con la maiuscola), prima di sfida-cuore"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-inizio"
+testo = "Acchiappami! Clicca su di me!"
+quando = "Acchiappa Pixellino: inizio"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-preso"
+testo = "Mi hai preso!"
+quando = "Acchiappa Pixellino: clic riuscito"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-livello"
+testo = "Bravissima! Adesso divento più piccolo e più veloce!"
+maschile = "Bravissimo! Adesso divento più piccolo e più veloce!"
+quando = "Acchiappa Pixellino: ogni 5 prese"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-veloce"
+testo = "Bravissima! Adesso sono ancora più veloce!"
+quando = "Acchiappa: livello nuovo (4-6 e 10-11), resta fermo meno"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-amica-arriva"
+testo = "Bravissima! Adesso a volte arriva la mia amica: clicca solo me, non lei!"
+quando = "Acchiappa: livello 7, compare l'amica"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-colonnina-arriva"
+testo = "Bravissima! Adesso arriva anche la colonnina: clicca solo me!"
+quando = "Acchiappa: livello 8, compare la colonnina"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-tutti"
+testo = "Bravissima! Adesso siamo in tre: trova me!"
+quando = "Acchiappa: livello 9, l'amica e la colonnina insieme"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-cammino"
+testo = "Bravissima! Adesso cammino anche mentre aspetto: prendimi!"
+quando = "Acchiappa: livello 12, Pixellino cammina"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-camminano"
+testo = "Bravissima! Adesso camminano anche i miei amici!"
+quando = "Acchiappa: livello 13, camminano anche gli amici"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-livello-nuovo"
+testo = "Bravissima! Un livello nuovo!"
+quando = "Acchiappa: gli altri livelli dal 14"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-non-amica"
+testo = "Quella è la mia amica! Cerca me."
+quando = "Acchiappa: si clicca l'amica invece di Pixellino"
+stato = "detta"
+
+[[frase]]
+id = "acchiappa-non-colonnina"
+testo = "Quella è la colonnina! Cerca me."
+quando = "Acchiappa: si clicca la colonnina invece di Pixellino"
+stato = "detta"
+
+[[frase]]
+id = "premi-lettera"
+testo = "Premi la lettera {lettera}!"
+quando = "Premi la lettera: compare una lettera nuova ({lettera} è il suo nome: a, bi, ci...); con lo spazio si risente"
+stato = "detta"
+
+[[frase]]
+id = "lettera-sbagliata"
+testo = "Quasi! Cerca la lettera {lettera}."
+quando = "Premi la lettera: tasto sbagliato"
+stato = "detta"
+
+[[frase]]
+id = "lettere-livello"
+testo = "Bravissima! Adesso aggiungiamo altre lettere!"
+maschile = "Bravissimo! Adesso aggiungiamo altre lettere!"
+quando = "Premi la lettera: ogni 6 lettere giuste"
+stato = "detta"
+
+[[frase]]
+id = "lettere-maiuscole"
+testo = "Bravissima! Adesso le lettere arrivano maiuscole o minuscole: il tasto è sempre lo stesso!"
+quando = "Premi la lettera: livello 6"
+stato = "detta"
+
+[[frase]]
+id = "lettere-sillabe"
+testo = "Bravissima! Adesso le sillabe: premi le lettere una dopo l'altra!"
+quando = "Premi la lettera: livello 8"
+stato = "detta"
+
+[[frase]]
+id = "lettere-parole"
+testo = "Bravissima! Adesso scriviamo le parole!"
+quando = "Premi la lettera: livello 10"
+stato = "detta"
+
+[[frase]]
+id = "lettere-accenti"
+testo = "Bravissima! Adesso le lettere con l'accento: sono i tasti a destra, come è e à!"
+quando = "Premi la lettera: livello 13"
+stato = "detta"
+
+[[frase]]
+id = "lettere-apostrofo"
+testo = "Bravissima! Adesso l'apostrofo: è il tasto accanto allo zero!"
+quando = "Premi la lettera: livello 14"
+stato = "detta"
+
+[[frase]]
+id = "lettere-spazio"
+testo = "Bravissima! Adesso due parole: in mezzo c'è lo spazio, il tasto lungo in basso!"
+quando = "Premi la lettera: livello 15"
+stato = "detta"
+
+[[frase]]
+id = "lettere-livello-nuovo"
+testo = "Bravissima! Un livello nuovo!"
+quando = "Premi la lettera: gli altri livelli dal 7"
+stato = "detta"
+
+[[frase]]
+id = "scrivi-sillaba"
+testo = "Scrivi la sillaba {sillaba}!"
+quando = "Premi la lettera: la sillaba da scrivere"
+stato = "detta"
+
+[[frase]]
+id = "scrivi-parola"
+testo = "Scrivi la parola {parola}!"
+quando = "Premi la lettera: la parola da scrivere (con la figura)"
+stato = "detta"
+
+[[frase]]
+id = "scrivi-frase"
+testo = "Scrivi: {parola}!"
+quando = "Premi la lettera: accenti, apostrofi, due parole"
+stato = "detta"
+
+[[frase]]
+id = "dettato"
+testo = "Scrivi quello che dico: {parola}."
+quando = "Premi la lettera, sfida: il dettato (la parola non si vede)"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-inizio"
+testo = "Portami a casa! Usa le frecce."
+quando = "Labirinto: inizio"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-fine"
+testo = "Evviva, siamo a casa!"
+quando = "Labirinto: Pixellino arriva alla casetta"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-livello"
+testo = "Ecco un labirinto nuovo!"
+quando = "Labirinto: un labirinto nuovo (livelli senza novità)"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-porta"
+testo = "Ecco una porta chiusa! Prima trova la chiave, poi apri la porta e arriva a casa."
+quando = "Labirinto: livello 7, la prima porta"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-due-porte"
+testo = "Adesso le porte sono due: la chiave rossa apre la porta rossa, la chiave blu la porta blu!"
+quando = "Labirinto: livello 10, due porte"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-nuvola"
+testo = "Attenta alla nuvola: dove c'è lei non si passa. Aspetta che si sposti!"
+quando = "Labirinto: livello 13, la nuvola"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-porta-chiusa"
+testo = "La porta è chiusa: prima prendi la chiave!"
+quando = "Labirinto: contro la porta senza la chiave"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-porta-colore"
+testo = "Questa porta si apre con la chiave {colore}!"
+quando = "Labirinto: contro una porta colorata senza la sua chiave"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-nuvola-ferma"
+testo = "Aspetta che la nuvola passi!"
+quando = "Labirinto: contro la nuvola"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-chiave-presa"
+testo = "Hai preso la chiave! Adesso apri la porta."
+quando = "Labirinto: la chiave presa"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-chiave-colore"
+testo = "Hai preso la chiave {colore}!"
+quando = "Labirinto: una chiave colorata presa"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-buio"
+testo = "La sfida! Il labirinto è al buio e i passi sono contati: prendi tutti i cuoricini e poi vai a casa. Hai tre cuori."
+quando = "Labirinto: comincia la sfida"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-mancano-cuori"
+testo = "Prima prendi tutti i cuoricini!"
+quando = "Labirinto, sfida: alla casetta senza tutti i cuoricini"
+stato = "detta"
+
+[[frase]]
+id = "labirinto-passi-finiti"
+testo = "Sono finiti i passi! Riproviamo questo labirinto."
+quando = "Labirinto, sfida: finiti i passi"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-inizio"
+testo = "Ho la batteria quasi scarica! Disegna un arcobaleno con il mouse, da me fino alla colonnina, così mi ricarico. Tieni premuto il tasto e non toccare le montagne, gli alberi e l'acqua."
+quando = "L'arcobaleno: inizio"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-da-me"
+testo = "Comincia da me! Premi sopra di me, tieni premuto il tasto e disegna."
+quando = "L'arcobaleno: si preme lontano da Pixellino"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-continua"
+testo = "Puoi continuare da dove brilla la stellina, oppure ricominciare da me."
+quando = "L'arcobaleno: si lascia il tasto prima dell'arrivo (una volta per prato)"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-inizio-facile"
+testo = "Ho la batteria quasi scarica! Clicca su di me e poi muovi il mouse: disegni un arcobaleno fino alla colonnina, così mi ricarico. Non toccare le montagne, gli alberi e l'acqua."
+quando = "L'arcobaleno, senza tenere premuto: inizio"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-da-me-facile"
+testo = "Comincia da me! Clicca sopra di me e poi muovi il mouse."
+quando = "L'arcobaleno, senza tenere premuto: si clicca lontano da Pixellino"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-continua-facile"
+testo = "Ti sei fermata. Clicca sulla stellina per continuare, oppure su di me per ricominciare."
+maschile = "Ti sei fermato. Clicca sulla stellina per continuare, oppure su di me per ricominciare."
+quando = "L'arcobaleno, senza tenere premuto: un clic ferma l'arcobaleno (una volta per prato)"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-facile-si"
+testo = "Adesso non serve tenere premuto: clicca su di me e muovi il mouse. Un altro clic ferma l'arcobaleno."
+quando = "L'arcobaleno: si mette la spunta Senza tenere premuto"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-facile-no"
+testo = "Adesso l'arcobaleno si disegna tenendo premuto il tasto."
+quando = "L'arcobaleno: si toglie la spunta Senza tenere premuto"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-acqua"
+testo = "Splash, hai toccato l'acqua! Il fiume si passa solo sul ponte."
+quando = "L'arcobaleno: tocca un fiume, prima di arcobaleno-rotto"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-lago"
+testo = "Splash, hai toccato il laghetto! Giragli intorno."
+quando = "L'arcobaleno: tocca un laghetto"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-montagna"
+testo = "Hai toccato la montagna! Girale intorno."
+quando = "L'arcobaleno: tocca una montagna"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-albero"
+testo = "Hai toccato un albero! Giragli intorno."
+quando = "L'arcobaleno: tocca un albero"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-rotto"
+testo = "L'arcobaleno si è rotto: ricominciamo da me."
+quando = "L'arcobaleno: dopo che cosa si è toccato"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-aiuto"
+testo = "Ti faccio vedere una strada: segui le stelline!"
+quando = "L'arcobaleno: dopo tre rotture nello stesso prato"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-fatto"
+testo = "Che bell'arcobaleno! Adesso ci cammino sopra."
+quando = "L'arcobaleno: l'arcobaleno arriva alla colonnina o all'amica"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-arrivato"
+testo = "Evviva, la mia batteria è di nuovo carica!"
+quando = "L'arcobaleno: Pixellino arriva alla colonnina e si ricarica, dopo 'brava'"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-nuovo"
+testo = "Ecco un prato nuovo! Portami alla colonnina."
+quando = "L'arcobaleno: livello dopo"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-amica"
+testo = "Guarda, c'è la mia amica che mi saluta! Disegna l'arcobaleno fino a lei, così la vado a trovare."
+quando = "L'arcobaleno: livello con l'amica (ogni cinque), al posto di arcobaleno-nuovo"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-amica-arrivato"
+testo = "Che bello, ho raggiunto la mia amica! Grazie per l'arcobaleno."
+quando = "L'arcobaleno: Pixellino arriva dall'amica, dopo 'brava'"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-ponte"
+testo = "Ecco un fiume! L'arcobaleno può passare solo sul ponte."
+quando = "L'arcobaleno: il primo prato con un fiume"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-chiave"
+testo = "Guarda, la colonnina è dentro il recinto e il cancello è chiuso! Prima porta l'arcobaleno alla chiave, così il cancello si apre."
+quando = "L'arcobaleno: il primo prato con la chiave e il cancello (livello 11)"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-chiave-presa"
+testo = "Hai preso la chiave! Il cancello si è aperto."
+quando = "L'arcobaleno: l'arcobaleno tocca la chiave"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-cancello"
+testo = "Il cancello è chiuso! Prima prendi la chiave."
+quando = "L'arcobaleno: tocca il cancello chiuso, prima di arcobaleno-rotto"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-staccionata"
+testo = "Hai toccato la staccionata! Si passa solo dal cancello."
+quando = "L'arcobaleno: tocca la staccionata"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-fiori"
+testo = "Vedi i tre fiori? Prima di arrivare, l'arcobaleno deve toccarli tutti."
+quando = "L'arcobaleno: il primo prato con i fiori (livello 14)"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-fiore-manca"
+testo = "Manca ancora un fiore da toccare!"
+quando = "L'arcobaleno: si arriva ma manca un fiore"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-fiori-mancano"
+testo = "Mancano ancora {quanti} fiori da toccare!"
+quando = "L'arcobaleno: si arriva ma mancano dei fiori ({quanti}: due, tre)"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-fiori-tutti"
+testo = "Hai toccato tutti i fiori! Adesso puoi arrivare."
+quando = "L'arcobaleno: toccato l'ultimo fiore"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-nuvole"
+testo = "Arriva una nuvola! Se l'arcobaleno la tocca si rompe: aspetta che passi."
+quando = "L'arcobaleno: il primo prato con le nuvole (livello 16)"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-nuvola"
+testo = "Hai toccato la nuvola! Aspetta che passi."
+quando = "L'arcobaleno: tocca una nuvola (anche se la nuvola passa sulla punta), prima di arcobaleno-rotto"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-levatoio-nuovo"
+testo = "Questo è un ponte levatoio: si alza e si abbassa. Passa quando è giù!"
+quando = "L'arcobaleno: il primo prato con il ponte levatoio (livello 17)"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-levatoio"
+testo = "Il ponte levatoio era alzato! Aspetta che si abbassi."
+quando = "L'arcobaleno: passa sul ponte levatoio alzato"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-sfida"
+testo = "Il colore per l'arcobaleno è poco: guarda la barra in alto e cerca la strada più corta."
+quando = "L'arcobaleno: inizio della sfida, dopo sfida-inizio"
+stato = "detta"
+
+[[frase]]
+id = "arcobaleno-colore"
+testo = "Il colore è finito!"
+quando = "L'arcobaleno, sfida: finito il colore, prima di sfida-cuore"
+stato = "detta"
+
+[[frase]]
+id = "brava"
+testo = "Bravissima!"
+maschile = "Bravissimo!"
+quando = "risposta giusta nei giochi"
+stato = "detta"
+
+[[frase]]
+id = "piu-facile"
+testo = "Ecco, proviamo con questo!"
+quando = "tutti i giochi di Pixellino: dopo un po' di fatica si torna al livello prima (frase tranquilla, non un voto)"
+stato = "detta"
+
+[[frase]]
+id = "regali-inizio"
+testo = "Ho tanti regali da aprire! Per aprire un pacco fai doppio clic: due clic veloci con il tasto sinistro, senza muovere il mouse."
+quando = "I regali di Pixellino: inizio"
+stato = "detta"
+
+[[frase]]
+id = "regali-un-clic"
+testo = "Hai fatto un clic solo! Per aprire il pacco ne servono due, veloci."
+quando = "I regali di Pixellino: un clic su un pacco senza il secondo"
+stato = "detta"
+
+[[frase]]
+id = "regali-dentro-c-e"
+testo = "Dentro c'è {cosa}!"
+quando = "I regali di Pixellino: aperto un pacco nei livelli 1-3 ({cosa}: una palla, un orsetto...)"
+stato = "detta"
+
+[[frase]]
+id = "regali-tutti-aperti"
+testo = "Hai aperto tutti i pacchi!"
+quando = "I regali di Pixellino: aperti tutti i pacchi, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "regali-giro-fatto"
+testo = "Hai trovato tutto quello che cercavo!"
+quando = "I regali di Pixellino: trovati i giocattoli cercati, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "regali-livello-nuovo"
+testo = "Ecco altri regali!"
+quando = "I regali di Pixellino: un livello nuovo senza cose nuove"
+stato = "detta"
+
+[[frase]]
+id = "regali-tasto-destro"
+testo = "Adesso cerco un giocattolo. Con il tasto destro guardi dentro un pacco senza aprirlo; quando trovi quello giusto, aprilo con il doppio clic!"
+quando = "I regali di Pixellino: il primo livello con il tasto destro (livello 4)"
+stato = "detta"
+
+[[frase]]
+id = "regali-elfi-nuovo"
+testo = "Arrivano gli elfetti! Portano in giro i pacchi: segui il pacco con il mouse e aprilo mentre si muove!"
+quando = "I regali di Pixellino: il primo livello con gli elfetti (livello 8), o ripartendo da un livello con gli elfetti"
+stato = "detta"
+
+[[frase]]
+id = "regali-cerca"
+testo = "Cerco {cosa}!"
+quando = "I regali di Pixellino: inizio di un giro ({cosa}: la palla, l'orsetto...)"
+stato = "detta"
+
+[[frase]]
+id = "regali-cerca-due"
+testo = "Cerco {cosa} e {altra}!"
+quando = "I regali di Pixellino: inizio di un giro con due giocattoli"
+stato = "detta"
+
+[[frase]]
+id = "regali-leggi-nuovo"
+testo = "Adesso che cosa cerco è solo scritto: leggilo in alto!"
+quando = "I regali di Pixellino: il primo livello da leggere (livello 10)"
+stato = "detta"
+
+[[frase]]
+id = "regali-leggi"
+testo = "Leggi che cosa cerco!"
+quando = "I regali di Pixellino: inizio di un giro in un livello da leggere"
+stato = "detta"
+
+[[frase]]
+id = "regali-trovato"
+testo = "Hai trovato {cosa}!"
+quando = "I regali di Pixellino: trovato il primo di due giocattoli"
+stato = "detta"
+
+[[frase]]
+id = "regali-sbagliato"
+testo = "Qui c'è {questo}, non {cosa}. Prima guarda dentro con il tasto destro!"
+quando = "I regali di Pixellino: aperto il pacco sbagliato"
+stato = "detta"
+
+[[frase]]
+id = "regali-aiuto"
+testo = "Guarda il pacco che salta: è quello!"
+quando = "I regali di Pixellino: dopo tre pacchi sbagliati"
+stato = "detta"
+
+[[frase]]
+id = "regali-pacchi-dentro"
+testo = "Attenta: in qualche pacco c'è un altro pacco! Aprilo e guarda dentro anche a quello."
+quando = "I regali di Pixellino: il primo livello con i pacchi nei pacchi (livello 13)"
+stato = "detta"
+
+[[frase]]
+id = "regali-altro-pacco"
+testo = "Dentro c'era un altro pacco! Guarda dentro anche a questo."
+quando = "I regali di Pixellino: aperto un pacco con un altro pacco dentro"
+stato = "detta"
+
+[[frase]]
+id = "regali-sfida"
+testo = "Trova i regali senza aprire i pacchi sbagliati!"
+quando = "I regali di Pixellino: inizio della sfida, dopo sfida-inizio"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-inizio"
+testo = "La colonnina è scarica! Caricala con le decine e le unità: una decina vale dieci, un'unità vale uno. Quando hai finito, premi OK!"
+quando = "Ricarica la colonnina: inizio"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-carica"
+testo = "Carica la pila fino a {numero}!"
+quando = "Ricarica la colonnina: livelli 1-2, inizio di un giro"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-aggiungi-nuovo"
+testo = "Adesso la pila ha già un po' di carica: aggiungi quella che manca!"
+quando = "Ricarica la colonnina: il primo livello da aggiungere (livello 3)"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-aggiungi"
+testo = "La pila ha {a}: caricala fino a {b}!"
+quando = "Ricarica la colonnina: livelli 3-4, inizio di un giro"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-togli-nuovo"
+testo = "Adesso la pila è troppo carica: togli quella in più!"
+quando = "Ricarica la colonnina: il primo livello da togliere (livello 5)"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-togli"
+testo = "La pila ha {a}, ma ne servono {b}: togli quella in più!"
+quando = "Ricarica la colonnina: livelli 5-6, inizio di un giro"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-cambio"
+testo = "Dieci unità fanno una decina!"
+quando = "Ricarica la colonnina: la prima volta che con +1 si passa alla decina dopo"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-rompi"
+testo = "Una decina si cambia in dieci unità, e ne tolgo una."
+quando = "Ricarica la colonnina: la prima volta che con -1 si rompe una decina"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-conferma-poco"
+testo = "La pila ha {carica}, ma ne servono {numero}: aggiungine un po'!"
+quando = "Ricarica la colonnina: livelli con i tasti, premuto OK con troppo poca carica"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-conferma-troppo"
+testo = "La pila ha {carica}, ma ne servono {numero}: è troppa, togline un po'!"
+quando = "Ricarica la colonnina: livelli con i tasti, premuto OK con troppa carica"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-fatto-carica"
+testo = "{parti}: fa {numero}!"
+quando = "Ricarica la colonnina: caricata la pila ({parti}: 3 decine e 8 unità), dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-fatto-aggiungi"
+testo = "{a} più {n} fa {b}!"
+quando = "Ricarica la colonnina: aggiunto il giusto, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-fatto-togli"
+testo = "{a} meno {n} fa {b}!"
+quando = "Ricarica la colonnina: tolto il giusto, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-fatto-problema"
+testo = "{a} {segno} {n} fa {risposta}!"
+quando = "Ricarica la colonnina: problema giusto ({segno}: più, meno), dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-scrivi-nuovo"
+testo = "Adesso scrivi il numero con la tastiera e premi Invio!"
+quando = "Ricarica la colonnina: il primo livello da scrivere (livello 7)"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-domanda-aggiungi"
+testo = "Ne hai {a}, ne servono {b}: quante ne aggiungi?"
+quando = "Ricarica la colonnina: livelli 7-8, la domanda"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-domanda-togli"
+testo = "Ne hai {a}, ne servono {b}: quante ne togli?"
+quando = "Ricarica la colonnina: livelli 9-10, la domanda"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-poco"
+testo = "Con {risposta} arrivi a {arrivi}: non basta! Riprova."
+quando = "Ricarica la colonnina: risposta scritta troppo piccola, aggiungendo"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-troppo"
+testo = "Con {risposta} arrivi a {arrivi}: è troppo! Riprova."
+quando = "Ricarica la colonnina: risposta scritta troppo grande, aggiungendo"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-poco-tolto"
+testo = "Togliendo {risposta} arrivi a {arrivi}: hai tolto troppo poco! Riprova."
+quando = "Ricarica la colonnina: risposta scritta troppo piccola, togliendo"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-troppo-tolto"
+testo = "Togliendo {risposta} arrivi a {arrivi}: hai tolto troppo! Riprova."
+quando = "Ricarica la colonnina: risposta scritta troppo grande, togliendo"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-problemi-nuovo"
+testo = "Adesso leggi il problema e scrivi la risposta!"
+quando = "Ricarica la colonnina: il primo livello con i problemi (livello 11)"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-problema-aiuto"
+testo = "Non è {risposta}. È un conto con il {segno}: {a} {segno} {n}."
+quando = "Ricarica la colonnina: problema sbagliato"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-soluzione"
+testo = "Ecco come si fa: {conto} Andiamo avanti!"
+quando = "Ricarica la colonnina: dopo tre risposte sbagliate ({conto}: colonnina-fatto-...)"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-non-e"
+testo = "Non è {risposta}:"
+quando = "Ricarica la colonnina: sfida, risposta sbagliata, prima del conto giusto e di sfida-cuore"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-livello-nuovo"
+testo = "Ecco altri conti!"
+quando = "Ricarica la colonnina: un livello nuovo senza cose nuove"
+stato = "detta"
+
+[[frase]]
+id = "colonnina-sfida"
+testo = "Rispondi ai conti senza sbagliare!"
+quando = "Ricarica la colonnina: inizio della sfida, dopo sfida-inizio"
+stato = "detta"
+
+[[frase]]
+id = "suoni-inizio"
+testo = "Ti leggo una frase: in una parola manca un pezzo. Scegli come si scrive! Se vuoi riascoltare, premi Ascolta."
+quando = "I suoni difficili: inizio, prima della prima frase"
+stato = "detta"
+
+[[frase]]
+id = "suoni-giusto"
+testo = "{parola}!"
+quando = "I suoni difficili: risposta giusta, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "suoni-livello-nuovo"
+testo = "Ecco altre parole!"
+quando = "I suoni difficili: un livello nuovo senza suoni nuovi"
+stato = "detta"
+
+[[frase]]
+id = "suoni-gn-nuovo"
+testo = "Adesso il suono di ragno e bagno: si scrive GN!"
+quando = "I suoni difficili: il primo livello con GN (livello 3)"
+stato = "detta"
+
+[[frase]]
+id = "suoni-gli-nuovo"
+testo = "Adesso il suono di foglia e coniglio: si scrive GLI!"
+quando = "I suoni difficili: il primo livello con GLI (livello 5)"
+stato = "detta"
+
+[[frase]]
+id = "suoni-sc-nuovo"
+testo = "Adesso il suono di pesce e sciarpa: SC o SCI?"
+quando = "I suoni difficili: il primo livello con SC (livello 7)"
+stato = "detta"
+
+[[frase]]
+id = "suoni-ch-nuovo"
+testo = "Adesso il suono duro di chiave e funghi: ci vuole l'acca!"
+quando = "I suoni difficili: il primo livello con CH (livello 9)"
+stato = "detta"
+
+[[frase]]
+id = "suoni-qu-nuovo"
+testo = "Adesso QU, CU e CQU, come in quadro, cuore e acqua!"
+quando = "I suoni difficili: il primo livello con QU (livello 11)"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-doppia"
+testo = "Si scrive {parola}, con la doppia: si sente più forte."
+quando = "I suoni difficili: sbagliata una doppia"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-semplice"
+testo = "Si scrive {parola}, con una lettera sola."
+quando = "I suoni difficili: messa una doppia che non c'è"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-gn"
+testo = "Si scrive {parola}, con GN."
+quando = "I suoni difficili: sbagliato GN"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-ni"
+testo = "Si scrive {parola}, con NI: si sentono la N e la I."
+quando = "I suoni difficili: sbagliato NI"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-gli"
+testo = "Si scrive {parola}, con GLI."
+quando = "I suoni difficili: sbagliato GLI"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-li"
+testo = "Si scrive {parola}, con LI: si sentono la L e la I."
+quando = "I suoni difficili: sbagliato LI"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-sc"
+testo = "Prima della E e della I basta SC: {parola}."
+quando = "I suoni difficili: sbagliato SC"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-sci"
+testo = "Prima della A, della O e della U ci vuole SCI: {parola}."
+quando = "I suoni difficili: sbagliato SCI"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-ch"
+testo = "Prima della E e della I, per il suono duro ci vuole l'acca: {parola}."
+quando = "I suoni difficili: sbagliato CH"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-gh"
+testo = "Prima della E e della I, per il suono duro ci vuole l'acca: {parola}."
+quando = "I suoni difficili: sbagliato GH"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-c"
+testo = "Qui il suono è dolce: {parola}, senza acca."
+quando = "I suoni difficili: sbagliato C (dolce)"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-g"
+testo = "Qui il suono è dolce: {parola}, senza acca."
+quando = "I suoni difficili: sbagliato G (dolce)"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-qu"
+testo = "{parola} si scrive con QU."
+quando = "I suoni difficili: sbagliato QU"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-cu"
+testo = "{parola} si scrive con CU."
+quando = "I suoni difficili: sbagliato CU"
+stato = "detta"
+
+[[frase]]
+id = "suoni-regola-cqu"
+testo = "{parola} si scrive con CQU, come acqua."
+quando = "I suoni difficili: sbagliato CQU"
+stato = "detta"
+
+[[frase]]
+id = "suoni-sfida"
+testo = "È un dettato: ascolta la frase e scrivi la parola difficile!"
+quando = "I suoni difficili: inizio della sfida, dopo sfida-inizio"
+stato = "detta"
+
+[[frase]]
+id = "programma-inizio"
+testo = "Aiutami ad arrivare alla colonnina! Metti in fila le frecce, una per ogni passo, poi premi Vai e io le faccio una dopo l'altra."
+quando = "Programma Pixellino: inizio"
+stato = "detta"
+
+[[frase]]
+id = "programma-nuovo"
+testo = "Ecco un prato nuovo!"
+quando = "Programma Pixellino: livello dopo, senza cose nuove"
+stato = "detta"
+
+[[frase]]
+id = "programma-ostacoli-nuovo"
+testo = "Adesso ci sono gli alberi e le montagne: lì non posso passare!"
+quando = "Programma Pixellino: il primo livello con gli ostacoli (livello 4)"
+stato = "detta"
+
+[[frase]]
+id = "programma-stelline-nuovo"
+testo = "Prima di arrivare, fammi passare sulle stelline: le raccolgo tutte!"
+quando = "Programma Pixellino: il primo livello con le stelline (livello 7)"
+stato = "detta"
+
+[[frase]]
+id = "programma-numeri-nuovo"
+testo = "Adesso le caselle sono poche! Se premi più volte la stessa freccia diventa per due, per tre: così faccio più passi con una freccia sola."
+quando = "Programma Pixellino: il primo livello con i numeri (livello 10)"
+stato = "detta"
+
+[[frase]]
+id = "programma-ripeti-nuovo"
+testo = "Adesso c'è Ripeti: tutto il programma si ripete tante volte quante dice il numero. Guarda bene la strada: è sempre uguale!"
+quando = "Programma Pixellino: il primo livello con Ripeti (livello 13)"
+stato = "detta"
+
+[[frase]]
+id = "programma-arrivato"
+testo = "Ce l'ho fatta! Il tuo programma funziona!"
+quando = "Programma Pixellino: arrivato, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "programma-ostacolo"
+testo = "Ops, qui c'è un ostacolo! Cambia il programma e riprova."
+quando = "Programma Pixellino: Pixellino sbatte contro un albero o una montagna"
+stato = "detta"
+
+[[frase]]
+id = "programma-fuori"
+testo = "Ops, così esco dal prato! Cambia il programma e riprova."
+quando = "Programma Pixellino: il programma porta fuori dal prato"
+stato = "detta"
+
+[[frase]]
+id = "programma-finito"
+testo = "Il programma è finito, ma non sono arrivato alla colonnina. Aggiungi qualche freccia!"
+quando = "Programma Pixellino: il programma finisce prima dell'arrivo"
+stato = "detta"
+
+[[frase]]
+id = "programma-stelline-mancano"
+testo = "Sono arrivato, ma mancano delle stelline! Passa anche da loro."
+quando = "Programma Pixellino: arrivato senza tutte le stelline"
+stato = "detta"
+
+[[frase]]
+id = "programma-aiuto"
+testo = "Ti faccio vedere la strada: segui le stelline!"
+quando = "Programma Pixellino: dopo tre programmi che non arrivano"
+stato = "detta"
+
+[[frase]]
+id = "programma-pieno"
+testo = "Non ci sono più caselle!"
+quando = "Programma Pixellino: programma pieno"
+stato = "detta"
+
+[[frase]]
+id = "programma-pieno-numeri"
+testo = "Non ci sono più caselle: premi più volte la stessa freccia!"
+quando = "Programma Pixellino: programma pieno, livelli con i numeri"
+stato = "detta"
+
+[[frase]]
+id = "programma-pieno-ripeti"
+testo = "Non ci sono più caselle: usa Ripeti!"
+quando = "Programma Pixellino: programma pieno, livelli con Ripeti"
+stato = "detta"
+
+[[frase]]
+id = "programma-vuoto"
+testo = "Prima metti qualche freccia nel programma!"
+quando = "Programma Pixellino: Vai con il programma vuoto"
+stato = "detta"
+
+[[frase]]
+id = "programma-sfida"
+testo = "Ogni programma deve funzionare al primo colpo!"
+quando = "Programma Pixellino: inizio della sfida, dopo sfida-inizio"
+stato = "detta"
+
+# --- Altri mini giochi (futuri) -----------------------------------------------------------------------
+
+[[frase]]
+id = "medaglia"
+testo = "Hai preso tutte le stelline: la medaglia! E adesso si è aperta la sfida."
+quando = "Giochi di Pixellino: l'ultima stellina di un gioco, in coda a stellina-nuova"
+stato = "detta"
+
+[[frase]]
+id = "stella-oro"
+testo = "Una stella d'oro per {talento}!"
+quando = "Sfida: una soglia raggiunta (stella d'oro), in coda alla frase del gioco"
+stato = "detta"
+
+[[frase]]
+id = "medaglia-oro"
+testo = "Incredibile: la medaglia d'oro!"
+quando = "Sfida: l'ultima stella d'oro di un gioco"
+stato = "detta"
+
+[[frase]]
+id = "sfida-record"
+testo = "Nuovo record!"
+quando = "Sfida: superato il record (una volta per partita)"
+stato = "detta"
+
+[[frase]]
+id = "sfida-finita"
+testo = "Ops, i cuori sono finiti! Hai fatto {punti} {unita} di fila. Riproviamo!"
+quando = "Sfida: persi tutti e tre i cuori ({unita}: prese, parole, labirinti, prati, risposte); si ricomincia"
+stato = "detta"
+
+[[frase]]
+id = "sfida-cuore"
+testo = "Ahi, un cuore in meno!"
+quando = "Sfida: un errore che costa un cuore"
+stato = "detta"
+
+[[frase]]
+id = "sfida-scelta"
+testo = "Vuoi giocare come sempre o fare la sfida? Nella sfida hai tre cuori: se li perdi tutti, si ricomincia."
+quando = "Apri un gioco che ha la medaglia: si sceglie tra gioco normale e sfida"
+stato = "detta"
+
+[[frase]]
+id = "livelli-scegli"
+testo = "Quale livello vuoi fare? Tocca il numero!"
+quando = "Tocchi la targhetta del livello, in alto a destra: si sceglie un livello già fatto"
+stato = "detta"
+
+[[frase]]
+id = "sfida-inizio"
+testo = "La sfida! Hai tre cuori. Vediamo quanto arrivi lontano!"
+quando = "Comincia la sfida di un gioco"
+stato = "detta"
+
+[[frase]]
+id = "stellina-nuova"
+testo = "E c'è una stellina nuova per {talento}!"
+quando = "Giochi di Pixellino: una tappa nuova raggiunta, in coda alla frase del gioco ({talento}: il talento, per esempio Mani svelte)"
+stato = "detta"
+
+[[frase]]
+id = "stelline-nuove"
+testo = "E ci sono {quante} stelline nuove per {talento}!"
+quando = "Giochi di Pixellino: più tappe nuove insieme, in coda alla frase del gioco"
+stato = "detta"
+
+[[frase]]
+id = "porta-a-casa-inizio"
+testo = "Portami a casa! Tieni premuto e trascinami."
+quando = "mini gioco 'porta Pixellino a casa': inizio"
+stato = "futura"

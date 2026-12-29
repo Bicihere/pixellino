@@ -1,0 +1,10 @@
+// Gli amministratori (gruppo sudo), seduti davanti allo schermo, possono avviare senza password
+// /usr/local/sbin/aggiorna-sistema con pkexec: è la finestra "Aggiorna il sistema" del loro menu.
+// Nelle loro sessioni non c'è un programma che chieda la password (agente polkit).
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" &&
+        action.lookup("program") == "/usr/local/sbin/aggiorna-sistema" &&
+        subject.isInGroup("sudo") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+});

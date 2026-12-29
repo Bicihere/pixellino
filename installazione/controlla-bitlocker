@@ -1,0 +1,40 @@
+#!/bin/sh
+# A ogni accensione di Pixellino (pixellino-bitlocker.service): se il menu di accensione è quello di Pixellino
+# accanto a Windows e nel frattempo su Windows è comparso BitLocker, passa al menu del PC rilanciando
+# avvio-accanto. Avviato dal menu di Pixellino, un Windows con BitLocker chiederebbe la chiave di ripristino
+# (il Secure Boot passa da shim: BitLocker vede cambiato il PCR 7); con il menu del PC Windows parte da solo
+# e Pixellino si sceglie dal menu di avvio del PC (F12, F11, F8 o Esc).
+#
+# Solo in questa direzione. Il ritorno al menu di Pixellino, quando BitLocker viene tolto, si fa a mano
+# (guida): se un giorno il controllo leggesse male il disco e credesse sparito BitLocker, tornare da solo al
+# menu di Pixellino farebbe chiedere la chiave a Windows.
+#
+# Legge soltanto: 8 byte all'inizio delle partizioni dei dischi interni (la firma "-FVE-FS-" di BitLocker,
+# scritta in chiaro). Non apre le partizioni di Windows, non tocca il TPM né le chiavi. Se cambia qualcosa
+# lo scrive nel registro (journalctl -u pixellino-bitlocker).
+#
+# Per le prove (prove/controlla-bitlocker.sh): ACCANTO, AVVIO e BITLOCKER sostituiscono il file dello stato,
+# il comando avvio-accanto e il controllo dei dischi.
+set -u
+
+QUI=$(cd "$(dirname "$0")" && pwd)
+ACCANTO=${ACCANTO:-/var/lib/pixellino/accanto}
+AVVIO=${AVVIO:-sh $QUI/avvio-accanto}
+
+[ -f "$ACCANTO" ] || exit 0              # prima della procedura guidata, o installato senza avvio-accanto
+# letto senza eseguirlo: i nomi vengono dagli altri sistemi
+MENU=$(sed -n 's/^MENU=//p' "$ACCANTO" | head -n 1)
+NOMI=$(sed -n 's/^NOMI=//p' "$ACCANTO" | head -n 1)
+[ "$MENU" = pixellino ] || exit 0       # gli altri menu non avviano Windows da Pixellino (o già del PC)
+case "$NOMI" in *Windows*) ;; *) exit 0 ;; esac
+
+if [ -n "${BITLOCKER:-}" ]; then
+	trovato=$BITLOCKER                   # per le prove: si / no
+else
+	. "$QUI/riconosci.sh"
+	if windows_con_bitlocker; then trovato=si; else trovato=no; fi
+fi
+[ "$trovato" = si ] || exit 0
+
+echo "controlla-bitlocker: su Windows c'è BitLocker: passo al menu del PC (Windows parte da solo, Pixellino dal menu di avvio del PC)"
+$AVVIO

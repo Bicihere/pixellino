@@ -1,0 +1,175 @@
+#!/usr/bin/python3 -I
+"""Finestra "Progressi dei giochi" del genitore (menu del tasto destro).
+
+Per ogni gioco di "Gioca con Pixellino": fin dove è arrivata la bambina (livello, stelline, sfida) e il tasto
+per cancellarne i progressi, così il gioco riparte dal livello 1. Serve per esempio dopo aver provato un gioco
+che poi cambia (richiesta del genitore, 26 dicembre). Sotto, la modalità avventura: fin dove è arrivata e il
+tasto per farla ricominciare dalla prima casella (richiesta del genitore, con il guardiano). Legge e cancella /usr/local/sbin/progressi-giochi, come
+root, tramite pkexec: la regola polkit 50-genitore-progressi lo permette senza password agli amministratori
+davanti allo schermo.
+"""
+
+import subprocess
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk  # noqa: E402
+
+COMANDO = ["pkexec", "/usr/local/sbin/progressi-giochi"]
+
+
+def esegui(*argomenti: str) -> tuple[bool, str]:
+    try:
+        uscita = subprocess.run(COMANDO + list(argomenti), capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as errore:
+        return False, str(errore)
+    return uscita.returncode == 0, uscita.stdout if uscita.returncode == 0 else uscita.stderr.strip()
+
+
+def descrizione(livello: int, prese: int, tutte: int, oro: int, tutto_oro: int, record: int,
+                a_livelli: bool) -> tuple[str, str, str]:
+    """Le tre colonne di un gioco: fin dove è arrivata, stelline, sfida."""
+    if a_livelli:
+        arrivata = f"livello {livello} finito" if livello else "non ancora giocato"
+    else:  # Esplora l'Italia: le stelline sono le regioni
+        arrivata = f"{prese} regioni su {tutte}" if prese else "non ancora giocato"
+    stelline = f"{prese} su {tutte}" + (" · medaglia" if tutte and prese == tutte else "")
+    sfida = f"record {record} · stelle d'oro {oro} su {tutto_oro}" if record or oro else "—"
+    return arrivata, stelline, sfida
+
+
+def descrizione_avventura(nome: str, caselle: int, quante: int, torri: int, tutte_le_torri: int,
+                          aiutato: bool, stelle: int = 0, stella: int = 1) -> str:
+    """Fin dove è arrivata nell'avventura, in una riga: le stelle conquistate (su 3) e la stella in corso."""
+    if aiutato:
+        dove = f"{nome}: completato, il guardiano è stato aiutato"
+    elif quante and caselle >= quante:
+        dove = f"{nome}: tutte le {quante} caselle superate; al castello, torri accese {torri} su {tutte_le_torri}"
+    elif caselle:
+        dove = f"{nome}: {caselle} caselle superate su {quante}"
+    elif not stelle:
+        return "non ancora cominciata"
+    else:
+        dove = f"{nome}: all'inizio"
+    return f"stelle conquistate: {stelle} su 3. Stella {stella}, {dove}"
+
+
+class Finestra(Gtk.Window):
+    def __init__(self) -> None:
+        super().__init__(title="Progressi dei giochi")
+        self.set_default_size(820, 0)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.connect("destroy", Gtk.main_quit)
+
+        scatola = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=16)
+        self.add(scatola)
+        spiegazione = Gtk.Label(xalign=0, wrap=True)
+        spiegazione.set_markup(
+            "<b>I progressi della bambina in «Gioca con Pixellino».</b>\n"
+            "Cancellando i progressi di un gioco, riparte dal livello 1: senza stelline, stelle d'oro e record. "
+            "Serve per esempio dopo aver provato un gioco che poi è cambiato. In fondo c'è l'avventura, che si "
+            "può far ricominciare dalla prima casella.")
+        scatola.pack_start(spiegazione, False, False, 0)
+        self.griglia = Gtk.Grid(column_spacing=18, row_spacing=8)
+        scatola.pack_start(self.griglia, False, False, 0)
+        self.stato = Gtk.Label(xalign=0, wrap=True)
+        scatola.pack_start(self.stato, False, False, 0)
+
+        tasti = Gtk.Box(spacing=8)
+        chiudi = Gtk.Button(label="Chiudi")
+        chiudi.connect("clicked", lambda _: self.destroy())
+        tasti.pack_end(chiudi, False, False, 0)
+        scatola.pack_start(tasti, False, False, 0)
+        self.show_all()
+        self._riempi()
+
+    def _riempi(self) -> None:
+        for figlio in self.griglia.get_children():
+            self.griglia.remove(figlio)
+        riuscito, uscita = esegui("elenco")
+        if not riuscito:
+            self.stato.set_markup("<b>Non riesco a leggere i progressi.</b>\n" + GLib.markup_escape_text(uscita))
+            return
+        for colonna, titolo in enumerate(("Gioco", "Fin dove è arrivata", "Stelline", "Sfida")):
+            etichetta = Gtk.Label(xalign=0)
+            etichetta.set_markup(f"<b>{titolo}</b>")
+            self.griglia.attach(etichetta, colonna, 0, 1, 1)
+        for riga, testo in enumerate(r for r in uscita.splitlines() if r.strip()):
+            gioco, nome, *numeri = testo.split("\t")
+            livello, prese, tutte, oro, tutto_oro, record = (int(n) for n in numeri)
+            colonne = (nome,) + descrizione(livello, prese, tutte, oro, tutto_oro, record, gioco != "esplora")
+            for colonna, valore in enumerate(colonne):
+                self.griglia.attach(Gtk.Label(label=valore, xalign=0), colonna, riga + 1, 1, 1)
+            tasto = Gtk.Button(label="Cancella")
+            tasto.set_sensitive(bool(livello or prese or oro or record))
+            tasto.connect("clicked", self._cancella, gioco, nome)
+            self.griglia.attach(tasto, len(colonne), riga + 1, 1, 1)
+        # l'avventura, sotto i giochi, con il tasto nella stessa colonna
+        fondo = len([r for r in uscita.splitlines() if r.strip()]) + 1
+        self.griglia.attach(Gtk.Separator(), 0, fondo, 5, 1)
+        titolo = Gtk.Label(xalign=0)
+        titolo.set_markup("<b>Avventura</b>")
+        self.griglia.attach(titolo, 0, fondo + 1, 1, 1)
+        self.avventura = Gtk.Label(xalign=0, wrap=True, max_width_chars=44)
+        self.griglia.attach(self.avventura, 1, fondo + 1, 3, 1)
+        self.tasto_avventura = Gtk.Button(label="Cancella")
+        self.tasto_avventura.connect("clicked", self._cancella_avventura)
+        self.griglia.attach(self.tasto_avventura, 4, fondo + 1, 1, 1)
+        self.griglia.show_all()
+        riuscito, uscita = esegui("avventura")
+        try:
+            nome, _numero, caselle, quante, torri, tutte, aiutato, *stelle = uscita.strip().split("\t")
+            stelle, stella = (int(stelle[0]), int(stelle[1])) if len(stelle) >= 2 else (0, 1)
+            testo = descrizione_avventura(nome, int(caselle), int(quante), int(torri), int(tutte), aiutato == "1",
+                                          stelle, stella)
+            iniziata = bool(int(caselle) or int(torri) or aiutato == "1" or int(_numero) > 1 or stelle or stella > 1)
+        except ValueError:
+            testo, iniziata = "non riesco a leggerla", False
+        self.avventura.set_text(testo if riuscito else "non riesco a leggerla")
+        self.tasto_avventura.set_sensitive(riuscito and iniziata)
+
+    def _cancella(self, _tasto, gioco: str, nome: str) -> None:
+        domanda = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                    buttons=Gtk.ButtonsType.NONE, text=f"Cancellare i progressi di «{nome}»?")
+        domanda.format_secondary_text("Il gioco ripartirà dal livello 1, senza stelline, stelle d'oro e record. "
+                                      "Non si può tornare indietro.")
+        domanda.add_buttons("Annulla", Gtk.ResponseType.CANCEL, "Cancella", Gtk.ResponseType.OK)
+        domanda.set_default_response(Gtk.ResponseType.CANCEL)
+        risposta = domanda.run()
+        domanda.destroy()
+        if risposta != Gtk.ResponseType.OK:
+            return
+        riuscito, uscita = esegui("cancella", gioco)
+        if riuscito:
+            self.stato.set_markup(f"I progressi di «{GLib.markup_escape_text(nome)}» sono cancellati.")
+        else:
+            self.stato.set_markup(f"<b>Non sono riuscito a cancellare i progressi di «"
+                                  f"{GLib.markup_escape_text(nome)}».</b>\n" + GLib.markup_escape_text(uscita))
+        self._riempi()
+
+
+    def _cancella_avventura(self, _tasto) -> None:
+        domanda = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                    buttons=Gtk.ButtonsType.NONE, text="Cancellare i progressi dell'avventura?")
+        domanda.format_secondary_text("L'avventura ricomincerà dal primo mondo, dalla prima casella; anche le torri "
+                                      "accese, i guardiani aiutati e le stelle conquistate si cancellano. I livelli e le stelline dei "
+                                      "giochi non cambiano. Non si può tornare indietro.")
+        domanda.add_buttons("Annulla", Gtk.ResponseType.CANCEL, "Cancella", Gtk.ResponseType.OK)
+        domanda.set_default_response(Gtk.ResponseType.CANCEL)
+        risposta = domanda.run()
+        domanda.destroy()
+        if risposta != Gtk.ResponseType.OK:
+            return
+        riuscito, uscita = esegui("cancella-avventura")
+        if riuscito:
+            self.stato.set_markup("I progressi dell'avventura sono cancellati: si ricomincia dalla prima casella.")
+        else:
+            self.stato.set_markup("<b>Non sono riuscito a cancellare i progressi dell'avventura.</b>\n"
+                                  + GLib.markup_escape_text(uscita))
+        self._riempi()
+
+
+if __name__ == "__main__":
+    Finestra()
+    Gtk.main()

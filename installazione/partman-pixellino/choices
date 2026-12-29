@@ -1,0 +1,32 @@
+#!/bin/sh
+# Voce del menu "Metodo di partizionamento" dell'installatore di Debian, messa da prima-delle-partizioni.sh:
+# "Installa Pixellino accanto a ...", nello spazio libero più grande del disco dell'altro sistema (come la
+# voce "usa il più grande spazio libero contiguo" di partman-auto, ma solo su quel disco). Se lì non c'è
+# abbastanza spazio, la voce spiega che cosa fare e spegne il computer.
+. /lib/partman/lib/base.sh
+
+disco=$(cat /var/lib/pixellino/disco 2>/dev/null) || exit 0
+nomi=$(cat /var/lib/pixellino/nomi 2>/dev/null)
+MINIMO=10000000000     # 10 GB: la ricetta del preseed ne vuole almeno 9,3
+
+scelta=''
+grande=0
+for dev in $DEVICES/*; do
+	[ -d "$dev" ] || continue
+	[ "$(cat "$dev/device")" = "$disco" ] || continue
+	cd "$dev"
+	open_dialog PARTITIONS
+	while { read_line num id size type fs path name; [ "$id" ]; }; do
+		if [ "$fs" = free ] && [ "$type" != unusable ] && ! longint_le "$size" "$grande"; then
+			grande=$size
+			scelta=$dev//$id
+		fi
+	done
+	close_dialog
+done
+
+if [ "$scelta" ] && longint_le "$MINIMO" "$grande"; then
+	printf '%s\tInstalla Pixellino accanto a %s, nello spazio libero (%s)\n' "$scelta" "$nomi" "$(longint2human "$grande")"
+else
+	printf 'spegni\tNon c'"'"'è abbastanza spazio libero accanto a %s: spegni il computer e leggi la guida\n' "$nomi"
+fi

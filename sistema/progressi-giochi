@@ -1,0 +1,145 @@
+#!/usr/bin/python3 -I
+"""I progressi della bambina nei giochi di Pixellino, per la finestra "Progressi dei giochi" del genitore.
+Come root (il file è nella casa della bambina).
+
+    progressi-giochi elenco          una riga per gioco, campi separati da tab: nome del gioco in progressi.py,
+                                     nome da mostrare, ultimo livello finito, stelline prese, stelline in tutto,
+                                     stelle d'oro prese, stelle d'oro in tutto, record della sfida
+    progressi-giochi cancella GIOCO  cancella i progressi di quel gioco (livelli, stelline, stelle d'oro e
+                                     record): ripartirà dal livello 1
+    progressi-giochi avventura       la modalità avventura, una riga separata da tab: nome del mondo, numero
+                                     del mondo, caselle superate, caselle del mondo, torri accese, torri del
+                                     guardiano, 1 se il suo guardiano è stato aiutato (se no 0)
+    progressi-giochi cancella-avventura   l'avventura ricomincia dal mondo 1, prima casella (i giochi scelti
+                                     liberamente non cambiano)
+
+Serve per esempio dopo aver provato un gioco che poi cambia: si ricomincia da capo. Lo usa la finestra
+progressi-bambina con pkexec (regola polkit 50-genitore-progressi). Il file e il modo di leggerlo e scriverlo
+sono quelli dei giochi (gioca/progressi.py); dopo averlo riscritto, il file torna della bambina.
+"""
+
+import os
+import pwd
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+UTENTE = "bambina"
+CARTELLA_GIOCHI = next((c for c in (Path("/opt/pixellino-gioca"), Path(__file__).resolve().parent.parent / "gioca")
+                        if (c / "progressi.py").is_file()), Path("/opt/pixellino-gioca"))
+FILE_FRASI = next((f for f in (Path("/opt/schermata/frasi.toml"),
+                               Path(__file__).resolve().parent.parent / "voce" / "frasi.toml") if f.is_file()),
+                  Path("/opt/schermata/frasi.toml"))
+
+sys.path.insert(0, str(CARTELLA_GIOCHI))
+import progressi  # noqa: E402
+
+FILE_MONDI = CARTELLA_GIOCHI / "avventura.toml"
+
+
+def file_della_bambina(utente: str = UTENTE) -> Path:
+    return Path(pwd.getpwnam(utente).pw_dir) / ".local/share/pixellino/progressi.json"
+
+
+def nomi_dei_giochi(percorso: Path = FILE_FRASI) -> dict[str, str]:
+    """I nomi dei giochi come li dice Pixellino (frasi "gioco-NOME"), senza il punto esclamativo."""
+    try:
+        frasi = tomllib.loads(percorso.read_text(encoding="utf-8")).get("frase", [])
+    except (OSError, ValueError):
+        return {}
+    return {f["id"].removeprefix("gioco-"): f["testo"].rstrip("!") for f in frasi
+            if f.get("id", "").startswith("gioco-") and "testo" in f}
+
+
+def elenco(file: Path, nomi: dict[str, str]) -> list[str]:
+    p = progressi.Progressi(file)
+    righe = []
+    for gioco in progressi.GIOCHI:
+        prese, tutte = p.stelline(gioco)
+        oro, tutto_oro = p.oro(gioco)
+        campi = [gioco, nomi.get(gioco, gioco), p.livello(gioco), prese, tutte, oro, tutto_oro, p.record(gioco)]
+        righe.append("\t".join(str(campo) for campo in campi))
+    return righe
+
+
+def avventura(file: Path, file_mondi: Path = FILE_MONDI) -> str:
+    """Fin dove è arrivata nell'avventura (la riga del comando "avventura")."""
+    p = progressi.Progressi(file)
+    numero, caselle = p.punto_avventura()
+    try:
+        mondi = tomllib.loads(file_mondi.read_text(encoding="utf-8")).get("mondo", [])
+    except (OSError, ValueError):
+        mondi = []
+    mondo = mondi[min(numero, len(mondi)) - 1] if mondi else {}
+    quante = len(mondo.get("caselle", []))
+    torri = len(mondo.get("guardiano", {}).get("torri", []))
+    campi = [mondo.get("nome", f"mondo {numero}"), numero, min(caselle, quante) if quante else caselle, quante,
+             p.torri_accese(numero), torri, int(p.guardiano_aiutato(numero)), p.stelle(), p.stella()]
+    return "\t".join(str(campo) for campo in campi)
+
+
+def cancella_avventura(file: Path, utente: str | None = UTENTE) -> bool:
+    """L'avventura da capo; False se non era ancora cominciata. Il file riscritto torna dell'utente."""
+    p = progressi.Progressi(file)
+    if not p.avventura_iniziata():
+        return False
+    p.ricomincia_avventura()
+    if utente is not None:
+        dati = pwd.getpwnam(utente)
+        os.chown(file, dati.pw_uid, dati.pw_gid)
+    return True
+
+
+def cancella(file: Path, gioco: str, utente: str | None = UTENTE) -> bool:
+    """Toglie il gioco dal file; False se non c'era niente da cancellare. Il file riscritto torna dell'utente."""
+    p = progressi.Progressi(file)
+    if gioco not in p.giochi:
+        return False
+    del p.giochi[gioco]
+    p.salva()
+    if utente is not None:
+        dati = pwd.getpwnam(utente)
+        os.chown(file, dati.pw_uid, dati.pw_gid)
+    return True
+
+
+def giochi_aperti(utente: str = UTENTE) -> bool:
+    """Gioca con Pixellino è aperto nella sessione della bambina? Allora, quando lei finisce un livello,
+    riscriverebbe i progressi che ha in memoria, compresi quelli appena cancellati."""
+    return subprocess.run(["pgrep", "-u", utente, "-f", "pixellino-gioca/gioca.py"],
+                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+
+
+def main(argomenti: list[str]) -> int:
+    if os.geteuid() != 0:
+        print("Serve root", file=sys.stderr)
+        return 2
+    if argomenti == ["elenco"]:
+        print("\n".join(elenco(file_della_bambina(), nomi_dei_giochi())))
+        return 0
+    if argomenti == ["avventura"]:
+        print(avventura(file_della_bambina()))
+        return 0
+    if argomenti == ["cancella-avventura"]:
+        if giochi_aperti():
+            print("Gioca con Pixellino è aperto nella sessione della bambina: chiudilo e riprova.", file=sys.stderr)
+            return 3
+        cancella_avventura(file_della_bambina())
+        return 0
+    if len(argomenti) == 2 and argomenti[0] == "cancella":
+        gioco = argomenti[1]
+        if gioco not in progressi.GIOCHI:
+            print(f"Gioco sconosciuto: {gioco}", file=sys.stderr)
+            return 2
+        if giochi_aperti():
+            print("Gioca con Pixellino è aperto nella sessione della bambina: chiudilo e riprova.", file=sys.stderr)
+            return 3
+        cancella(file_della_bambina(), gioco)
+        return 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

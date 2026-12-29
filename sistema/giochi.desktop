@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Giochi
+Comment=Solo la schermata dei giochi
+Exec=/usr/local/bin/sessione-giochi
+TryExec=/usr/local/bin/sessione-giochi
+Type=Application

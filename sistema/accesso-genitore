@@ -1,0 +1,146 @@
+#!/usr/bin/python3
+"""Ctrl+Alt+G nella sessione dei giochi: chiede se passare all'accesso del genitore.
+
+Prima la domanda la faceva openbox con il suo "prompt": una finestrella minuscola, con il titolo "Esegui"
+e i pulsanti piccoli, difficile da cliccare su uno schermo grande. Questa ha lo stile della schermata
+dei giochi: testo e pulsanti grandi. "No" è il pulsante scelto all'inizio, così Invio o Esc premuti per
+sbaglio dalla bambina non chiudono i giochi.
+
+Con "Sì" la sessione della bambina si chiude (il suo tempo si ferma) e riparte la schermata di accesso,
+sulla stessa console: vedi il commento in /etc/giochi/openbox.xml.
+
+  accesso-genitore           la domanda vera
+  accesso-genitore --prova   la domanda, ma "Sì" scrive solo cosa farebbe
+"""
+
+from __future__ import annotations
+
+import fcntl
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+STILE = Path("/opt/schermata/stile.css")
+DOMANDA = "Vuoi entrare come genitore?"
+SPIEGAZIONE = "I giochi aperti si chiudono."
+SI = "Sì, entra"
+NO = "No, continua a giocare"
+
+
+def un_solo_esemplare() -> object | None:
+    """Ctrl+Alt+G premuto più volte apre una sola domanda: il lucchetto resta finché il programma è aperto."""
+    cartella = os.environ.get("XDG_RUNTIME_DIR") or "/tmp"
+    lucchetto = open(Path(cartella) / f"accesso-genitore-{os.getuid()}.lock", "w")
+    try:
+        fcntl.flock(lucchetto, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        lucchetto.close()
+        return None
+    return lucchetto
+
+
+def chiudi_sessione(prova: bool) -> None:
+    comando = ["loginctl", "terminate-session", os.environ.get("XDG_SESSION_ID", "")]
+    if prova or not comando[-1]:
+        print("Prova: qui si chiuderebbe la sessione:" if prova else "Manca XDG_SESSION_ID:", *comando,
+              file=sys.stderr)
+        return
+    subprocess.run(comando, check=False)
+
+
+def carica_stile() -> None:
+    """Lo stile della schermata dei giochi (pulsanti, colori), più le cose solo di questa finestra."""
+    schermo = Gdk.Screen.get_default()
+    if STILE.exists():
+        comune = Gtk.CssProvider()
+        comune.load_from_path(str(STILE))
+        Gtk.StyleContext.add_provider_for_screen(schermo, comune, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    proprio = Gtk.CssProvider()
+    proprio.load_from_data(b"""
+        .accesso { background: #FFF8EA; color: #33302B; border: 6px solid #33302B; }
+        .accesso .disegno { font-size: 96px; }
+        .accesso .messaggio { font-size: 40px; font-weight: 800; }
+        .accesso .spiegazione { font-size: 28px; }
+        .accesso .comando { font-size: 30px; font-weight: 800; padding: 22px 40px; border-radius: 28px; }
+    """)
+    Gtk.StyleContext.add_provider_for_screen(schermo, proprio, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+
+
+def etichetta(testo: str, classe: str) -> Gtk.Label:
+    risultato = Gtk.Label(label=testo)
+    risultato.get_style_context().add_class(classe)
+    return risultato
+
+
+def pulsante(testo: str, azione, forte: bool = False) -> Gtk.Button:
+    risultato = Gtk.Button(label=testo)
+    risultato.get_style_context().add_class("comando")
+    if forte:
+        risultato.get_style_context().add_class("forte")
+    risultato.connect("clicked", lambda _tasto: azione())
+    return risultato
+
+
+class Domanda(Gtk.Window):
+    def __init__(self, prova: bool):
+        super().__init__(title="Accesso del genitore")
+        self.prova = prova
+        # Un "dialog" e non una finestra normale: openbox.xml ingrandisce a tutto schermo le finestre normali.
+        self.set_type_hint(Gdk.WindowTypeHint.DIALOG)
+        self.set_decorated(False)
+        self.set_keep_above(True)
+        self.set_skip_taskbar_hint(True)
+        self.set_position(Gtk.WindowPosition.CENTER_ALWAYS)
+        self.set_resizable(False)
+        self.get_style_context().add_class("accesso")
+
+        no = pulsante(NO, self.close, forte=True)
+        si = pulsante(SI, self.entra)
+        pulsanti = Gtk.Box(spacing=32, halign=Gtk.Align.CENTER)
+        pulsanti.pack_start(si, False, False, 0)
+        pulsanti.pack_start(no, False, False, 0)
+
+        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=24, margin=56)
+        for elemento in (etichetta("🔑", "disegno"), etichetta(DOMANDA, "messaggio"),
+                         etichetta(SPIEGAZIONE, "spiegazione"), pulsanti):
+            colonna.pack_start(elemento, False, False, 0)
+        self.add(colonna)
+
+        self.connect("key-press-event", self._tasto)
+        self.connect("destroy", Gtk.main_quit)
+        self.show_all()
+        no.grab_focus()
+        self.present()
+
+    def _tasto(self, _finestra, evento) -> bool:
+        if evento.keyval == Gdk.KEY_Escape:
+            self.close()
+            return True
+        return False
+
+    def entra(self) -> None:
+        self.hide()
+        chiudi_sessione(self.prova)
+        self.close()
+
+
+def main() -> int:
+    prova = "--prova" in sys.argv[1:]
+    lucchetto = un_solo_esemplare()
+    if lucchetto is None:
+        return 0
+    carica_stile()
+    Domanda(prova)
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

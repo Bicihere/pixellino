@@ -1,0 +1,597 @@
+{
+ "torino": {
+  "autore": "Hpnx9420",
+  "licenza": "CC BY 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Turin_monte_cappuccini.jpg"
+ },
+ "vercelli": {
+  "autore": "Alessandro Vecchi",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Vercelli_PiazzaCavour.jpg"
+ },
+ "novara": {
+  "autore": "Alessandro Vecchi",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Novara_panorama11.jpg"
+ },
+ "cuneo": {
+  "autore": "SchiDD",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:PiazzaGalimberti-Cuneo1.jpg"
+ },
+ "asti": {
+  "autore": "Faberh at Italian Wikipedia",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Torre_Troyana_2006.jpg"
+ },
+ "alessandria": {
+  "autore": "Lampofinale",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Alessandria_panorama_landscape_pontemeier_mandrogni_lisondria_tanaro.jpg"
+ },
+ "biella": {
+  "autore": "Alessandro Vecchi",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Biella_veduta.jpg"
+ },
+ "verbania": {
+  "autore": "Carsten Steger",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_Verbania_(view_from_the_south).jpg"
+ },
+ "aosta": {
+  "autore": "Tiia Monto",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Aosta_and_mountains.jpg"
+ },
+ "imperia": {
+  "autore": "BMK",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Imperia_Porto_Maurizio_BMK.jpg"
+ },
+ "savona": {
+  "autore": "Roberta Salamone",
+  "licenza": "CC BY 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Savona_(260099167).jpeg"
+ },
+ "genova": {
+  "autore": "Tassiano Daniele",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:La_Lanterna_di_Genova_al_Tramonto.jpg"
+ },
+ "la-spezia": {
+  "autore": "Riottoso",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:La_Spezia_Harbor_1.JPG"
+ },
+ "milano": {
+  "autore": "Steffen Schmitz",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Milano,_Duomo_with_Milan_Cathedral_and_Galleria_Vittorio_Emanuele_II,_2016.jpg"
+ },
+ "varese": {
+  "autore": "Marrabbio2",
+  "licenza": "Copyrighted free use",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Varese_Palazzo_Estense.jpg"
+ },
+ "como": {
+  "autore": "Pxhere",
+  "licenza": "CC0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Como_and_its_lake.jpg"
+ },
+ "sondrio": {
+  "autore": "Paolobordoni",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Panorama_sondrio.jpg"
+ },
+ "bergamo": {
+  "autore": "Ввласенко",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:The_Upper_City_of_Bergamo._View_from_Via_al_Castello._Italy.jpg"
+ },
+ "brescia": {
+  "autore": "Fredericks",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Brescia_city_skyline_from_the_city_castle.jpg"
+ },
+ "pavia": {
+  "autore": "Konki",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:20160807-Pavia-002.jpg"
+ },
+ "cremona": {
+  "autore": "Bensch",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cremona_centro.jpg"
+ },
+ "mantova": {
+  "autore": "EdoM",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Dsc_1150_Mantua.jpg"
+ },
+ "lecco": {
+  "autore": "Pytt",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Lecco_dai_Piani_d%27Erna.JPG"
+ },
+ "lodi": {
+  "autore": "Gabriele Zuffetti",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_duomo_lodi.jpg"
+ },
+ "monza": {
+  "autore": "Diego Bonacina",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Reggia_di_Monza.jpg"
+ },
+ "trento": {
+  "autore": "Haneburger",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Paganella_Brenta_Trento.jpg"
+ },
+ "bolzano": {
+  "autore": "Bartleby08",
+  "licenza": "CC BY 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bozen-Bolzano_from_the_Oswaldpromenade.jpg"
+ },
+ "venezia": {
+  "autore": "kallerna",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Venezia_aerial_view.jpg"
+ },
+ "verona": {
+  "autore": "Jakub Hałun",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:20110720_Verona_3078.jpg"
+ },
+ "vicenza": {
+  "autore": "Didier Descouens",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Basilica_Palladiana_(Vicenza)_-_facade_on_Piazza_dei_signori.jpg"
+ },
+ "belluno": {
+  "autore": "Seval",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Belluno-Schiara.jpg"
+ },
+ "treviso": {
+  "autore": "Didier Descouens",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_dei_Signori_e_Palazzo_dei_Trecento.jpg"
+ },
+ "padova": {
+  "autore": "Didier Descouens",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Padua_-_Prato_della_Valle.jpg"
+ },
+ "rovigo": {
+  "autore": "Atigra",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_vittorio_emanuele_rovigo.jpg"
+ },
+ "trieste": {
+  "autore": "Nick Savchenko from Kiev, Ukraine",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Trieste_(28766391880).jpg"
+ },
+ "udine": {
+  "autore": "Gian77 at Italian Wikipedia",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_san_giacomo.jpg"
+ },
+ "gorizia": {
+  "autore": "T137",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Panorama_Gorizia_(tramonto).jpg"
+ },
+ "pordenone": {
+  "autore": "Sebi1",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Pordenone-Palazzo_comunale_e_campanile_del_Duomo_di_San_Marco.jpg"
+ },
+ "bologna": {
+  "autore": "Vanni Lazzari",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_Maggiore_-_Panoramica.jpg"
+ },
+ "piacenza": {
+  "autore": "Harrie Gielen",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_dei_Cavalli_Piacenza.JPG"
+ },
+ "parma": {
+  "autore": "Città di Parma",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Parma_dal_Duomo,_settembre_2014-1_(15481932581).jpg"
+ },
+ "reggio-emilia": {
+  "autore": "Paolo da Reggio",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Reggio_emilia_piazza_san_prospero_abside_duomo.jpg"
+ },
+ "modena": {
+  "autore": "SIG SG 510",
+  "licenza": "CC0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Panorama_modena_09.jpg"
+ },
+ "ferrara": {
+  "autore": "Massimo Baraldi",
+  "licenza": "CC BY 2.5 it",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Castello_esterno.jpg"
+ },
+ "ravenna": {
+  "autore": "Commonists",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Basilica_of_San_Vitale.jpg"
+ },
+ "forli": {
+  "autore": "Szeder László",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:IT-FC-Forl%C3%AC025.jpg"
+ },
+ "cesena": {
+  "autore": "Terragio67",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cesena_-_Comune_di_Cesena_-_Centro_Storico_(2)_-_2023-09-21_22-59-57_001.jpg"
+ },
+ "rimini": {
+  "autore": "Emilio Salvatori",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:08_b_piazza_cavour_pan_301.jpg"
+ },
+ "firenze": {
+  "autore": "Petar Milošević",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Florence_Duomo_from_Michelangelo_hill.jpg"
+ },
+ "prato": {
+  "autore": "Wolfgang Moroder",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_del_Duomo_e_Cattedrale_Santo_Stefano_Prato.jpg"
+ },
+ "pistoia": {
+  "autore": "Photo2023",
+  "licenza": "CC BY 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Campanile_Pistoia.jpg"
+ },
+ "lucca": {
+  "autore": "Arne Müseler",
+  "licenza": "CC BY-SA 3.0 de",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Italy_-_Lucca_-_2.jpg"
+ },
+ "pisa": {
+  "autore": "Arne Müseler",
+  "licenza": "CC BY-SA 3.0 de",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Italy_-_Pisa.jpg"
+ },
+ "livorno": {
+  "autore": "Luca Aless",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Livorno_dall%27aereo_1.JPG"
+ },
+ "massa": {
+  "autore": "Sgado walter",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Massa_-_Comune_di_Massa_-_2023-09-10_12-00-37_001.jpg"
+ },
+ "carrara": {
+  "autore": "Sailko",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Carrara,_veduta_verso_il_centro_storico,_avenza_e_il_mare_da_via_salita_sponda_03.jpg"
+ },
+ "arezzo": {
+  "autore": "Andrewrabbott",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_Grande,_Arezzo.JPG"
+ },
+ "siena": {
+  "autore": "Massimo Catarinella",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:PiazzadelCampoSiena.jpg"
+ },
+ "grosseto": {
+  "autore": "Attilios",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Comune_grosseto_citta.jpg"
+ },
+ "perugia": {
+  "autore": "Edward Stephenson",
+  "licenza": "CC BY 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Perugia-Piazza-del-Comune.jpg"
+ },
+ "terni": {
+  "autore": "LigaDue",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:TerniPanorama4.jpg"
+ },
+ "ancona": {
+  "autore": "Giacomus",
+  "licenza": "CC BY-SA 2.5 it",
+  "pagina": "https://commons.wikimedia.org/wiki/File:AnkonPanorama.jpg"
+ },
+ "pesaro": {
+  "autore": "Florian Prischl",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_del_Popolo,_Pesaro,_Italy.jpg"
+ },
+ "urbino": {
+  "autore": "Fabio Demitri",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Palazzo_Ducale,_Urbino_(Marche)_02.JPG"
+ },
+ "macerata": {
+  "autore": "Abraham Sobkowski OFM",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:PanoramaMaceraty2010.JPG"
+ },
+ "ascoli-piceno": {
+  "autore": "trolvag",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Centro_storico,_63100_Ascoli_Piceno_AP,_Italy_-_panoramio_(17).jpg"
+ },
+ "fermo": {
+  "autore": "Flickr user lastquest",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Fermo_Panorama.JPG"
+ },
+ "roma": {
+  "autore": "Bert Kaufmann from Roermond, Netherlands",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Rome_Skyline_(8012016319).jpg"
+ },
+ "viterbo": {
+  "autore": "Mac9 at Italian Wikipedia",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Viterbo_IMG_1537.JPG"
+ },
+ "rieti": {
+  "autore": "Alessandro Antonelli",
+  "licenza": "CC BY 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Rieti_da_Colle_San_Mauro_-_Centro_storico,_2_(mid).JPG"
+ },
+ "latina": {
+  "autore": "Gaetano Rap from Latina, Italia",
+  "licenza": "CC BY 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Vista_panoramica_latina.jpg"
+ },
+ "frosinone": {
+  "autore": "Moongateclimber at Italian Wikipedia",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Panorama_Frosinone_edit.jpg"
+ },
+ "l-aquila": {
+  "autore": "Ra Boe",
+  "licenza": "CC BY-SA 2.5",
+  "pagina": "https://commons.wikimedia.org/wiki/File:L%27Aquila_Piazza_del_Duomo_2007_by-RaBoe.jpg"
+ },
+ "teramo": {
+  "autore": "Idéfix",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Teramo0002.jpg"
+ },
+ "pescara": {
+  "autore": "Visit Abruzzo",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Canal_port_in_Pescara.jpg"
+ },
+ "chieti": {
+  "autore": "Ra Boe",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Chieti_2008_by-RaBoe_002.jpg"
+ },
+ "campobasso": {
+  "autore": "Emmin (E. Minardi)",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Campobasso_Campanile_S._Bartolomeo.jpg"
+ },
+ "isernia": {
+  "autore": "TheFab4",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Fontana_Fraterna_(Isernia).JPG"
+ },
+ "napoli": {
+  "autore": "Wolfgang Moroder",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Naples_from_the_Castello_Sant_Elmo_with_Abbazia_San_Martino_the_port_and_the_Vesuv.jpg"
+ },
+ "caserta": {
+  "autore": "Carsten Steger",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Aerial_image_of_the_Palace_of_Caserta_(view_from_the_south).jpg"
+ },
+ "benevento": {
+  "autore": "Decan",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Benevento-Arch_of_Trajan_from_South.jpg"
+ },
+ "avellino": {
+  "autore": "Costangelopacilio",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Campanile_del_Duomo_e_Torre_dell%27Orologio_al_tramonto.jpg"
+ },
+ "salerno": {
+  "autore": "Giaros",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:SalernoCanalone.jpg"
+ },
+ "bari": {
+  "autore": "Francesco Di Stefano 08",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Puglia_bari_old-town.jpg"
+ },
+ "foggia": {
+  "autore": "Orledio",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_Camillo_Benso_conte_di_Cavour.jpg"
+ },
+ "taranto": {
+  "autore": "Livioandronico2013",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Castello_Aragonese(Taranto).JPG"
+ },
+ "brindisi": {
+  "autore": "LPLT",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cath%C3%A9drale_de_Brindisi.JPG"
+ },
+ "lecce": {
+  "autore": "Tango7174",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Puglia_Lecce3_tango7174.jpg"
+ },
+ "andria": {
+  "autore": "ParisTaras",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Castel_del_Monte_-_Andria.jpg"
+ },
+ "barletta": {
+  "autore": "LPLT",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cath%C3%A9drale_Santa_Maria_Maggiore_de_Barletta.JPG"
+ },
+ "trani": {
+  "autore": "Martin Stiburek",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Trani_061.JPG"
+ },
+ "potenza": {
+  "autore": "Antonio Petrullo",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:View_of_Potenza_(Basilicata,_Italy).jpg"
+ },
+ "matera": {
+  "autore": "Idéfix",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cittadimatera1.jpg"
+ },
+ "catanzaro": {
+  "autore": "Glabb",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Viadotto_Bisantis,_Catanzaro.jpg"
+ },
+ "cosenza": {
+  "autore": "Lupo silano 1914",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Panorama_Cosenza_nuova.jpg"
+ },
+ "reggio-di-calabria": {
+  "autore": "Mimmo Zema",
+  "licenza": "Public domain",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Reggio_calabria.jpg"
+ },
+ "crotone": {
+  "autore": "Revolweb",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Crotone_panorama.jpeg"
+ },
+ "vibo-valentia": {
+  "autore": "DomBeats93",
+  "licenza": "CC0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Veduta_aerea_del_castello_di_Vibo_Valentia.jpg"
+ },
+ "palermo": {
+  "autore": "Xerones",
+  "licenza": "CC BY 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Palermo02_flickr.jpg"
+ },
+ "catania": {
+  "autore": "Ted Eytan",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:2026_in_Catania.jpg"
+ },
+ "messina": {
+  "autore": "Stefano Barillà",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Messina_harbour_-_aerial_view.jpg"
+ },
+ "agrigento": {
+  "autore": "jschoenhofer",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Agrigento_4m1.jpg"
+ },
+ "caltanissetta": {
+  "autore": "AlessandroAM",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Caltanissetta_Panorama_2018.jpg"
+ },
+ "enna": {
+  "autore": "Leandro Neumann Ciuffo",
+  "licenza": "CC BY 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Enna_Alta_(1356824462).jpg"
+ },
+ "ragusa": {
+  "autore": "Chris Down",
+  "licenza": "CC BY 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ragusa_Ibla,_Sicily.jpg"
+ },
+ "siracusa": {
+  "autore": "AndreaCT78",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ortigia_(SR).jpg"
+ },
+ "trapani": {
+  "autore": "Myke Bryan",
+  "licenza": "CC BY 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Trapani,_Sicily.jpg"
+ },
+ "cagliari": {
+  "autore": "Eduard Marmet",
+  "licenza": "CC BY-SA 2.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bastione_San_Remy_seen_from_piazza_Costituzione.jpg"
+ },
+ "sassari": {
+  "autore": "LPLT",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_d%27Italia_di_Sassari.JPG"
+ },
+ "olbia": {
+  "autore": "Kin4 at Italian Wikipedia",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Olbia010.jpg"
+ },
+ "tempio-pausania": {
+  "autore": "Gianni Careddu",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Tempio_Pausania,_panorama_(01).jpg"
+ },
+ "nuoro": {
+  "autore": "Max.oppo",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Vista_di_Nuoro_dal_monte_Ortobene.JPG"
+ },
+ "oristano": {
+  "autore": "Sailko",
+  "licenza": "CC BY 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Oristano,_piazza_eleonora_01.jpg"
+ },
+ "tortoli": {
+  "autore": "trolvag",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Tortoli_-_panoramio.jpg"
+ },
+ "lanusei": {
+  "autore": "Hpschaefer",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Sardinien_larusei.jpg"
+ },
+ "villacidro": {
+  "autore": "Yugiz",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Vue_villacidro.jpg"
+ },
+ "sanluri": {
+  "autore": "Gianni Careddu",
+  "licenza": "CC BY-SA 4.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Sanluri_-_Panorama_(01).jpg"
+ },
+ "carbonia": {
+  "autore": "Alex10",
+  "licenza": "CC BY-SA 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Piazza_Roma_Carbonia.jpg"
+ },
+ "iglesias": {
+  "autore": "Sailko",
+  "licenza": "CC BY 3.0",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Iglesias,_duomo,_esterno_01.jpg"
+ }
+}

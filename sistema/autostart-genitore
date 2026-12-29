@@ -1,0 +1,4 @@
+# Avvio della sessione Openbox degli amministratori: installa.sh lo copia in ~/.config/openbox/autostart.
+# openbox-session lo esegue con sh, dopo /etc/xdg/openbox/autostart: i programmi vanno con "&".
+# La scrivania del genitore: lo sfondo con le icone delle funzioni (le stesse del menu del tasto destro).
+/usr/local/bin/scrivania-genitore &

@@ -1,0 +1,13 @@
+[Unit]
+Description=Pixellino: se su Windows compare BitLocker, Windows torna a partire da solo
+# Vedi installazione/controlla-bitlocker. Dopo la procedura guidata (che scrive il file dello stato), con i
+# dischi e la partizione EFI montati; non rallenta la sessione della bambina.
+ConditionPathExists=/var/lib/pixellino/accanto
+After=local-fs.target systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /opt/sistema-bambini/installazione/controlla-bitlocker
+
+[Install]
+WantedBy=multi-user.target

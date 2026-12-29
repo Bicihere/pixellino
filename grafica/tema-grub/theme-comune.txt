@@ -1,0 +1,42 @@
+# Tema del menu della chiavetta di installazione (GRUB), sul paesaggio di Pixellino: crea-iso.sh lo unisce a
+# theme-chiavetta.txt (le righe di aiuto). Il menu di accensione (Mint) ha un tema suo: theme-avvio.txt.
+# Sfondo e cornice: grafica/pixellino.py. Caratteri: grafica/crea-font-grub.sh.
+title-text: ""
+desktop-image: "sfondo.png"
+desktop-image-scale-method: "crop"
+desktop-color: "#bde0fe"
+message-color: "#2b2d42"
+message-bg-color: "#ffffff"
+terminal-font: "DejaVu Sans Regular 18"
+terminal-box: "scelta_*.png"
+
+# Largo abbastanza anche a 800 x 600 (lo schermo di alcuni PC e delle macchine virtuali)
++ boot_menu {
+  left = 10%
+  top = 34%
+  width = 72%
+  height = 34%
+  item_font = "DejaVu Sans Bold 28"
+  item_color = "#2b2d42"
+  selected_item_font = "DejaVu Sans Bold 28"
+  selected_item_color = "#2b2d42"
+  selected_item_pixmap_style = "scelta_*.png"
+  item_height = 52
+  item_padding = 16
+  item_spacing = 14
+  icon_width = 0
+  icon_height = 0
+  scrollbar = false
+}
+
+# Il conto alla rovescia (GRUB scrive lui il testo, con i secondi che mancano)
++ label {
+  id = "__timeout__"
+  left = 10%
+  top = 70%
+  width = 80%
+  align = "left"
+  font = "DejaVu Sans Regular 18"
+  color = "#2b2d42"
+  text = "Parte da solo tra %d secondi"
+}

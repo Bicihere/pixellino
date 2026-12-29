@@ -1,0 +1,20 @@
+#!/bin/sh
+# Scelta la voce di choices: le partizioni di Pixellino nello spazio libero (come partman-auto con "usa il più
+# grande spazio libero contiguo"), oppure, se non c'è spazio, il messaggio e il computer si spegne.
+. /lib/partman/lib/base.sh
+
+if [ "$1" = spegni ]; then
+	db_subst pixellino/niente-spazio NOME "$(cat /var/lib/pixellino/nomi 2>/dev/null)"
+	db_fset pixellino/niente-spazio seen false
+	db_input critical pixellino/niente-spazio || true
+	db_go || true
+	poweroff
+	exit 1
+fi
+
+dev=${1%//*}
+id=${1#*//}
+autopartition "$dev" "$id"
+code=$?
+[ $code -eq 255 ] && code=99
+exit $code

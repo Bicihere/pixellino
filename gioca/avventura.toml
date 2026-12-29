@@ -1,0 +1,43 @@
+# I mondi della modalità avventura (progetto-avventura.md). Le posizioni sono in pixel della mappa, a grandezza
+# vera rispetto a Pixellino (lui è 35 x 30): la mappa la disegna grafica/mappa_avventura.py leggendo questo file, e
+# il gioco la mostra ingrandita come gli altri disegni (3 volte a 1280 x 800), con la vista che segue Pixellino.
+#
+#   giochi    l'ordine fisso dei giochi nelle caselle (si ricomincia dall'inizio quando finisce)
+#   livelli   per ogni stella dell'avventura, da che livello a che livello vanno i giochi, dalla prima
+#             all'ultima casella (difficoltà fissa, slegata da "Scegli il gioco": deciso con il genitore il 28
+#             dicembre). Un gioco con meno livelli si ferma al suo ultimo (Colonnina e Suoni ne hanno 12).
+#             Le stelle (genitore, 28 dicembre): la prima volta i livelli 1-5; finita l'avventura si conquista
+#             la prima stella e si può tentare la seconda (5-10), poi la terza (10-15), o rigiocarne una già presa.
+#   sentiero  i punti della strada, in ordine, dal villaggio al castello (la strada disegnata è una curva morbida
+#             che passa vicino a questi punti; Pixellino cammina sulla stessa curva)
+#   caselle   quali punti del sentiero sono caselle (contati da 0)
+#   castello  dove sta il castello del guardiano (il portone: la strada finisce lì)
+#   lanterne  dove stanno sulla mappa le lanterne delle tre torri del castello (si accendono con il guardiano)
+#
+#   [mondo.guardiano]  il guardiano alla fine del sentiero (progetto-avventura.md, punto 8)
+#     nome      come si chiama
+#     disegno   i suoi disegni: disegno-triste, -normale, -felice, -fuoco (grafica/pixellino.py)
+#     torri     una per torre: il gruppo di indovinelli.toml da cui pesca
+#     domande   quanti indovinelli per torre
+
+[[mondo]]
+nome = "Il regno incantato"
+mappa = "mappa-regno"
+giochi = ["regali", "arcobaleno", "colonnina", "labirinto", "suoni", "acchiappa", "programma", "lettere"]
+livelli = [[1, 5], [5, 10], [10, 15]]
+sentiero = [
+    [220, 790], [300, 840], [390, 904], [480, 910], [580, 864], [670, 790], [680, 700], [630, 620], [660, 536],
+    [600, 464], [524, 400], [440, 330], [456, 256], [524, 196], [640, 172], [760, 192], [860, 236], [940, 280],
+    [1000, 296], [1090, 300], [1160, 336], [1208, 410], [1196, 480], [1170, 550], [1200, 624], [1280, 700],
+    [1380, 780], [1460, 820], [1560, 790], [1640, 720], [1684, 624], [1676, 524], [1624, 430], [1580, 340],
+    [1544, 256],
+]
+caselle = [0, 3, 5, 7, 8, 10, 13, 16, 21, 24, 27, 30]
+castello = [1544, 200]
+lanterne = [[1489, 147], [1544, 117], [1599, 147]]
+
+[mondo.guardiano]
+nome = "Sbuffo"
+disegno = "drago"
+torri = ["parole", "numeri", "inglese"]
+domande = 4

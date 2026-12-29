@@ -1,0 +1,53 @@
+#!/bin/sh
+# Audio che non si sente con le casse collegate: alcune schede audio non "sentono" che nei jack c'è qualcosa
+# (PC fisso con scheda madre ASUS Z77-A e Realtek ALC887, 24 dicembre 2026: tutti i jack risultavano
+# scollegati, e PipeWire mandava l'audio all'uscita digitale S/PDIF).
+#
+#     sudo sh audio-senza-rilevamento-jack          poi riavviare
+#     sudo sh audio-senza-rilevamento-jack --togli  per tornare come prima (poi riavviare)
+#
+# Dice al driver (snd-hda-intel) di non usare il rilevamento dei jack per i chip audio analogici del PC
+# (non per l'HDMI delle schede video): le uscite analogiche risultano sempre disponibili e PipeWire usa
+# quelle. Effetto collaterale: le cuffie davanti non spengono più le casse dietro.
+# Non lo fa installa.sh: sui PC dove il rilevamento funziona si perderebbe il passaggio automatico alle cuffie.
+set -eu
+
+SUGGERIMENTI=/lib/firmware/pixellino-audio.fw
+OPZIONI=/etc/modprobe.d/pixellino-audio.conf
+
+[ "$(id -u)" = 0 ] || { echo "Va lanciato con sudo:  sudo sh $0"; exit 1; }
+
+if [ "${1:-}" = "--togli" ]; then
+	rm -f "$SUGGERIMENTI" "$OPZIONI"
+	echo "Tolto: al prossimo riavvio il rilevamento dei jack torna attivo."
+	exit 0
+fi
+
+# Un blocco [codec] per ogni chip audio che non è HDMI o DisplayPort: identificativo del chip, della scheda
+# e indirizzo, letti da /proc/asound
+blocchi=""
+for c in /proc/asound/card*/codec#*; do
+	[ -f "$c" ] || continue
+	nome=$(sed -n 's/^Codec: //p' "$c")
+	case "$nome" in *HDMI* | *[Dd]isplay[Pp]ort* | *DP*) continue ;; esac
+	chip=$(sed -n 's/^Vendor Id: //p' "$c")
+	scheda=$(sed -n 's/^Subsystem Id: //p' "$c")
+	indirizzo=$(sed -n 's/^Address: //p' "$c")
+	echo "Chip audio: $nome ($chip $scheda, indirizzo $indirizzo)"
+	blocchi="$blocchi[codec]
+$chip $scheda $indirizzo
+
+[hint]
+jack_detect = no
+
+"
+done
+[ -n "$blocchi" ] || { echo "Nessun chip audio analogico trovato: niente da fare."; exit 1; }
+
+printf '%s' "$blocchi" >"$SUGGERIMENTI"
+# Il file vale per ogni scheda gestita dal driver (l'ordine delle schede può cambiare da un avvio all'altro):
+# i blocchi [codec] fanno sì che si applichi solo ai chip elencati
+schede=$(ls -d /proc/asound/card[0-9]* | wc -l)
+elenco=$(for _ in $(seq 1 "$schede"); do printf 'pixellino-audio.fw,'; done)
+echo "options snd-hda-intel patch=${elenco%,}" >"$OPZIONI"
+echo "Fatto. Riavvia il computer: dopo, l'audio esce dalle uscite analogiche (jack verde dietro)."

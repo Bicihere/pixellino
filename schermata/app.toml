@@ -1,0 +1,59 @@
+# Giochi mostrati nella schermata, nell'ordine in cui appaiono. La pagina principale ha i giochi senza
+# "altri" e, se ce ne sono, il riquadro "Altri giochi", che apre la pagina con i giochi "altri = true".
+# Al massimo 8 giochi per pagina.
+#
+#   nome      testo sotto l'icona: breve, parole da seconda elementare
+#   emoji     disegno grande del riquadro
+#   colore    sfondo del riquadro
+#   comando   programma e opzioni, come elenco
+#   tasto_casa  facoltativo: true mostra il tasto "Torna ai giochi" mentre il gioco è aperto,
+#               per i giochi che non hanno un tasto evidente per uscire
+#   altri     facoltativo: true mette il gioco nella pagina "Altri giochi"
+#
+# Un programma non installato non viene mostrato.
+
+[[app]]
+nome = "Gioca con Pixellino"
+emoji = "🎮"
+colore = "#FFC8DD"
+# I giochi di Pixellino (gioca/): acchiappa, lettere, labirinto, Esplora l'Italia. Ha il suo tasto con la
+# casetta per uscire.
+comando = ["gioca-con-pixellino"]
+
+[[app]]
+nome = "Giochi e attività"
+altri = true
+emoji = "🧩"
+colore = "#FFD166"
+# "gcompris-giochi" (da sistema/) rimette le impostazioni importanti di GCompris, poi lo avvia
+comando = ["gcompris-giochi", "--fullscreen", "--disable-kioskmode"]
+
+[[app]]
+nome = "Disegno"
+altri = true
+emoji = "🎨"
+colore = "#F7A6B8"
+# --noprint: il tasto "Stampa" resta ma non fa nulla (non c'è un programma di stampa)
+comando = ["tuxpaint", "--fullscreen=native", "--noprint"]
+
+[[app]]
+nome = "Numeri"
+altri = true
+emoji = "🔢"
+colore = "#9BD1F5"
+comando = ["tuxmath", "--fullscreen"]
+
+[[app]]
+nome = "Esercizi"
+altri = true
+emoji = "✏️"
+colore = "#B8E0A0"
+# "esercizi" (da sistema/) avvia pysiogame correggendo un difetto del pacchetto di Debian 13
+comando = ["esercizi"]
+
+[[app]]
+nome = "Memoria"
+altri = true
+emoji = "🧠"
+colore = "#D3BDF0"
+comando = ["blinken"]

@@ -1,0 +1,107 @@
+#!/usr/bin/python3 -I
+"""Avvia GCompris per la sessione "Giochi", dopo aver rimesso le impostazioni decise dal genitore.
+
+Il file di configurazione di GCompris è della bambina: così GCompris ricorda i preferiti e i livelli scelti
+nelle attività. Dalla chiave inglese, però, si possono cambiare anche impostazioni che lascerebbero la
+bambina bloccata (un'altra lingua, il menu delle sezioni nascosto...). Queste vengono rimesse a ogni avvio:
+cambiate dentro GCompris valgono solo fino alla sua chiusura.
+
+Le opzioni ricevute passano a gcompris-qt così come sono (vedi schermata/app.toml).
+"""
+
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+CASA = str(Path.home())
+CONFIGURAZIONE = Path(CASA) / ".config/gcompris/gcompris-qt.conf"
+
+# Sezioni come le scrive Qt: "General" diventa "%General".
+SEMPRE = {
+    "Admin": {
+        "cachePath": f"{CASA}/.cache/KDE/gcompris-qt",  # qui ci sono voci, immagini e musica
+        "userDataPath": f"{CASA}/.local/share/GCompris",
+    },
+    "%General": {
+        "locale": "system",  # italiano
+        "enableAutomaticDownloads": "false",  # la rete della bambina è chiusa comunque
+        "fullscreen": "true",
+        "kiosk": "false",  # con la modalità chiosco sparisce il tasto per uscire
+        "sectionVisible": "true",  # il menu delle sezioni
+        "enableAudioVoices": "true",
+        "enableAudioEffects": "true",
+    },
+}
+# Solo se mancano: senza, GCompris mostra il benvenuto del primo avvio. Poi le aggiorna lui.
+SE_MANCANO = {
+    "Internal": {"lastGCVersionRan": "250012"},
+}
+
+
+def leggi_sezioni(testo: str) -> list[tuple[str, list[str]]]:
+    """Divide il file in sezioni ("" per le righe prima della prima sezione), mantenendo l'ordine."""
+    sezioni: list[tuple[str, list[str]]] = [("", [])]
+    for riga in testo.splitlines():
+        if riga.startswith("[") and riga.rstrip().endswith("]"):
+            sezioni.append((riga.strip()[1:-1], []))
+        else:
+            sezioni[-1][1].append(riga)
+    return sezioni
+
+
+def imposta(sezioni: list[tuple[str, list[str]]], nome: str, valori: dict[str, str], sostituisci: bool) -> None:
+    righe = next((r for n, r in sezioni if n == nome), None)
+    if righe is None:
+        righe = []
+        sezioni.append((nome, righe))
+    for chiave, valore in valori.items():
+        indice = next((i for i, r in enumerate(righe) if r.split("=", 1)[0] == chiave), None)
+        if indice is None:
+            # prima delle righe vuote in fondo alla sezione
+            fine = len(righe)
+            while fine > 0 and not righe[fine - 1].strip():
+                fine -= 1
+            righe.insert(fine, f"{chiave}={valore}")
+        elif sostituisci:
+            righe[indice] = f"{chiave}={valore}"
+
+
+def scrivi_sezioni(sezioni: list[tuple[str, list[str]]]) -> str:
+    righe: list[str] = list(sezioni[0][1])
+    for nome, contenuto in sezioni[1:]:
+        if righe and righe[-1].strip():
+            righe.append("")
+        righe.append(f"[{nome}]")
+        righe.extend(contenuto)
+    return "\n".join(righe).rstrip("\n") + "\n"
+
+
+def correggi(percorso: Path) -> None:
+    testo = percorso.read_text(encoding="utf-8") if percorso.exists() else ""
+    sezioni = leggi_sezioni(testo)
+    for nome, valori in SEMPRE.items():
+        imposta(sezioni, nome, valori, sostituisci=True)
+    for nome, valori in SE_MANCANO.items():
+        imposta(sezioni, nome, valori, sostituisci=False)
+    nuovo = scrivi_sezioni(sezioni)
+    if nuovo == testo:
+        return
+    percorso.parent.mkdir(parents=True, exist_ok=True)
+    # scritto a parte e poi sostituito: se qualcosa va storto il file vecchio resta intero
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=percorso.parent, delete=False) as f:
+        f.write(nuovo)
+    os.chmod(f.name, percorso.stat().st_mode & 0o777 if percorso.exists() else 0o644)
+    os.replace(f.name, percorso)
+
+
+def main() -> None:
+    try:
+        correggi(CONFIGURAZIONE)
+    except OSError as errore:  # per esempio un file di sola lettura: GCompris parte comunque
+        print(f"gcompris-giochi: configurazione non corretta: {errore}", file=sys.stderr)
+    os.execvp("gcompris-qt", ["gcompris-qt", *sys.argv[1:]])
+
+
+if __name__ == "__main__":
+    main()

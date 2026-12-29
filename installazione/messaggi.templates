@@ -1,0 +1,26 @@
+Template: pixellino/avvio-bios
+Type: error
+Description: La chiavetta è partita nel modo sbagliato
+ Questo computer si avvia in modalità UEFI, ma la chiavetta di Pixellino è partita nella modalità vecchia
+ (BIOS). Così Pixellino non potrebbe partire accanto all'altro sistema.
+ .
+ Premi Continua: il computer si riavvia. Subito all'accensione apri il menu di avvio del PC (di solito F12,
+ F11, F8 o Esc) e scegli la voce della chiavetta che ha "UEFI" nel nome.
+
+Template: pixellino/altro-debian
+Type: error
+Description: C'è già un sistema della famiglia Debian
+ Su questo computer c'è già ${NOME}, che si avvia dalla stessa cartella di Pixellino (anche Pixellino è un
+ Debian): installandolo, Pixellino prenderebbe il posto del suo avvio. Per non rovinarlo, l'installazione si
+ ferma qui e non cambia nulla.
+ .
+ Premi Continua per spegnere il computer.
+
+Template: pixellino/niente-spazio
+Type: error
+Description: Non c'è abbastanza spazio libero
+ Sul disco di ${NOME} servono almeno 15 GB liberi (meglio 20), cioè non usati da nessuna partizione.
+ L'installazione non ha cambiato nulla.
+ .
+ Premi Continua per spegnere il computer. Poi fai spazio come spiega la guida (punto 1) e rifai
+ l'installazione.

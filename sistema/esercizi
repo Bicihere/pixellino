@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+"""Avvia pysiogame (eduActiv8) correggendo in memoria un difetto del pacchetto di Debian 13
+e un errore della traduzione italiana (vedi CORREZIONI_ITALIANO).
+
+pysiogame 4.20.01-3 carica ogni attività con exec("import ...") seguito da eval(...) dentro una
+funzione. Con Python 3.13 l'import fatto da exec non è più visibile a eval: premendo "Entra" il
+gioco si chiude con "NameError: name 'game_boards' is not defined".
+Qui le due righe vengono eseguite nello spazio globale del modulo. I file del pacchetto non sono
+toccati: se una versione futura cambia quelle righe, la correzione non si applica e parte il
+programma originale così com'è.
+"""
+
+import gettext
+import os
+import sys
+
+# Errori nel catalogo italiano del pacchetto, corretti in memoria quando il gioco lo carica:
+# (testo inglese, forma) -> testo italiano giusto. Forma 0 = singolare, 1 = plurale.
+CORREZIONI_ITALIANO = {
+    ("pepper", 0): "peperone",  # il catalogo dice "pepeone" (Lista della spesa)
+}
+_leggi_catalogo = gettext.GNUTranslations._parse
+
+
+def _leggi_e_correggi(self, fp):
+    _leggi_catalogo(self, fp)
+    if getattr(fp, "name", "").endswith("/it/LC_MESSAGES/eduactiv8.mo"):
+        for chiave, testo in CORREZIONI_ITALIANO.items():
+            if chiave in self._catalog:
+                self._catalog[chiave] = testo
+
+
+gettext.GNUTranslations._parse = _leggi_e_correggi
+
+CARTELLA = "/usr/share/games/pysiogame"
+PROGRAMMA = os.path.join(CARTELLA, "eduactiv8.py")
+CORREZIONI = (
+    ('exec("import game_boards.%s" % m.game_constructor[0:7])',
+     'exec("import game_boards.%s" % m.game_constructor[0:7], globals())'),
+    ('eval("game_boards.%s" % m.game_constructor)',
+     'eval("game_boards.%s" % m.game_constructor, globals())'),
+)
+
+with open(PROGRAMMA, encoding="utf-8") as file:
+    sorgente = file.read()
+for vecchio, nuovo in CORREZIONI:
+    if sorgente.count(vecchio) == 1:
+        sorgente = sorgente.replace(vecchio, nuovo)
+    else:
+        print(f"esercizi: correzione non applicata, riga non trovata: {vecchio}", file=sys.stderr)
+
+# Come lo script /usr/games/pysiogame: si parte dalla cartella del gioco.
+os.chdir(CARTELLA)
+sys.path.insert(0, CARTELLA)
+sys.argv[0] = PROGRAMMA
+exec(compile(sorgente, PROGRAMMA, "exec"), {"__name__": "__main__", "__file__": PROGRAMMA})

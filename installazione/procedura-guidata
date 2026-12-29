@@ -1,0 +1,204 @@
+#!/bin/sh
+# Procedura guidata del primo avvio: chiede al genitore le scelte personali, installa tutto con
+# sistema/installa.sh, applica le scelte e riavvia. La lancia giochi-primo-avvio.service sulla prima
+# console, come root. Se qualcosa va storto riparte al prossimo avvio: finisce davvero solo quando ha
+# scritto /etc/giochi/scelte.conf.
+set -u
+
+REPO=/opt/sistema-bambini
+PACCHETTO=/var/lib/giochi/sistema-bambini.bundle   # il repository, messo qui dalla chiavetta di installazione
+REMOTO=https://github.com/Bicihere/pixellino.git
+SCELTE=/etc/giochi/scelte.conf
+REGISTRO=/var/log/giochi-installazione.log
+TITOLO="Pixellino"
+
+# Tasti premuti mentre nessuna finestra li aspetta (controllo di internet, installazione): la console non
+# li ripete a schermo (prima ogni Invio faceva salire di una riga la finestra rimasta disegnata) e prima di
+# ogni finestra si buttano via, così non rispondono da soli alla domanda successiva.
+stty -echo 2>/dev/null
+svuota_tastiera() {
+	stty -icanon min 0 time 0 2>/dev/null && cat >/dev/null 2>&1
+	stty icanon 2>/dev/null
+}
+# whiptail scrive la risposta su stderr: la si scambia con stdout per poterla leggere
+chiedi() { svuota_tastiera; whiptail --title "$TITOLO" "$@" 3>&1 1>&2 2>&3; }
+avvisa() { svuota_tastiera; whiptail --title "$TITOLO" --msgbox "$1" 0 0; }
+# Messaggio che resta a schermo mentre si lavora: non aspetta tasti
+informa() { clear; whiptail --title "$TITOLO" --infobox "$1" 0 0; }
+
+# Poco dopo l'avvio si carica il driver della scheda video e la console passa alla risoluzione piena:
+# una finestra disegnata prima resta piccola in un angolo (PC fisso, 24 dicembre). Si aspetta che i driver
+# siano caricati e che la misura dello schermo resti uguale per 3 secondi (al massimo 20).
+aspetta_schermo() {
+	udevadm settle --timeout=30 2>/dev/null || true
+	prima=""
+	uguale=0
+	for _ in $(seq 1 20); do
+		ora=$(stty size 2>/dev/null)
+		if [ "$ora" = "$prima" ]; then
+			uguale=$((uguale + 1))
+			[ "$uguale" -ge 3 ] && break
+		else
+			uguale=0
+			prima=$ora
+		fi
+		sleep 1
+	done
+	clear
+}
+
+# Numero intero tra $2 e $3? (vuoto o lettere: no)
+numero_tra() {
+	case "$1" in '' | *[!0-9]*) return 1 ;; esac
+	[ "$1" -ge "$2" ] && [ "$1" -le "$3" ]
+}
+
+internet_ok() { curl -fsS -o /dev/null --max-time 10 https://deb.debian.org/debian/; }
+
+aspetta_internet() {
+	for _ in 1 2 3 4 5 6; do internet_ok && return 0; sleep 5; done
+	while ! internet_ok; do
+		chiedi --yes-button "Riprova" --no-button "Spegni" --yesno \
+			"Non riesco a collegarmi a internet.\n\nControlla che il cavo di rete sia collegato al computer e al router, poi scegli \"Riprova\"." 0 0 ||
+			{ poweroff; exit 1; }
+	done
+}
+
+fallito() {
+	avvisa "Qualcosa non è andato:\n\n$1\n\nI dettagli sono in $REGISTRO.\nAl prossimo avvio la procedura riparte da capo.\n\nPremi Invio per spegnere."
+	poweroff
+	exit 1
+}
+
+# --- Domande -----------------------------------------------------------------------------------------
+domande() {
+	NOME=$(chiedi --inputbox "Come si chiama la bambina?\n\nLa schermata dei giochi la saluterà con questo nome. Puoi lasciarlo vuoto." 0 60 "${NOME:-}") || return 1
+	case "$NOME" in *[,:=\"\'\\\$\`]*) avvisa "Il nome non può contenere virgole, due punti, virgolette o simboli."; return 2 ;; esac
+
+	MINUTI_FERIALI=$(chiedi --inputbox "Quanti minuti al giorno può giocare dal lunedì al venerdì?\n\n(da 0 a 600; poi si cambia dal menu \"Tempo della bambina\")" 0 60 "${MINUTI_FERIALI:-30}") || return 1
+	numero_tra "$MINUTI_FERIALI" 0 600 || { avvisa "Scrivi un numero di minuti da 0 a 600."; return 2; }
+	MINUTI_FESTIVI=$(chiedi --inputbox "Quanti minuti al giorno può giocare il sabato e la domenica?\n\n(da 0 a 600)" 0 60 "${MINUTI_FESTIVI:-60}") || return 1
+	numero_tra "$MINUTI_FESTIVI" 0 600 || { avvisa "Scrivi un numero di minuti da 0 a 600."; return 2; }
+
+	ORA_INIZIO=$(chiedi --inputbox "Da che ora può giocare?\n\n(un'ora intera, da 0 a 23)" 0 60 "${ORA_INIZIO:-8}") || return 1
+	numero_tra "$ORA_INIZIO" 0 23 || { avvisa "Scrivi un'ora da 0 a 23."; return 2; }
+	ORA_FINE=$(chiedi --inputbox "Fino a che ora può giocare?\n\n(un'ora intera, da $((ORA_INIZIO + 1)) a 24: alle 20 vuol dire fino alle 20:00)" 0 60 "${ORA_FINE:-20}") || return 1
+	numero_tra "$ORA_FINE" $((ORA_INIZIO + 1)) 24 || { avvisa "Scrivi un'ora da $((ORA_INIZIO + 1)) a 24."; return 2; }
+
+	PASSWORD=$(chiedi --passwordbox "Scegli una password per le impostazioni di \"Esercizi\".\n\nServe a te per cambiarle; la bambina non la deve conoscere." 12 64) || return 1
+	[ -n "$PASSWORD" ] || { avvisa "La password non può essere vuota."; return 2; }
+	# Le finestre della password hanno l'altezza fissa: con quella automatica whiptail ne mostra solo la
+	# prima riga di testo, o nessuna se è una sola (provato il 24 dicembre: compariva solo il campo)
+	RIPETUTA=$(chiedi --passwordbox "Conferma la password: scrivila di nuovo, uguale a quella di prima.\n\nServe a essere sicuri che non ci siano errori di battitura." 12 64) || return 1
+	[ "$PASSWORD" = "$RIPETUTA" ] || { avvisa "Le due password sono diverse. Riproviamo."; return 2; }
+	return 0
+}
+
+riepilogo() {
+	chiedi --yes-button "Installa" --no-button "Cambia" --yesno "Riepilogo\n
+Nome della bambina:     ${NOME:-(nessuno)}
+Dal lunedì al venerdì:  $MINUTI_FERIALI minuti al giorno
+Sabato e domenica:      $MINUTI_FESTIVI minuti al giorno
+Orario permesso:        dalle $ORA_INIZIO alle $ORA_FINE
+Password di Esercizi:   scelta
+
+Ora installo i giochi e tutto il resto: servono internet e circa mezz'ora.
+Alla fine il computer si riavvia da solo." 0 0
+}
+
+# --- Esecuzione --------------------------------------------------------------------------------------
+aspetta_schermo
+avvisa "Benvenuto in Pixellino!\n\nQuesta procedura prepara Pixellino per la bambina: i giochi, il limite di tempo e le protezioni.\n\nTi farò poche domande. Si usano le frecce, il tasto Tab e Invio."
+informa "Controllo la connessione a internet...\n\nPuò volerci fino a un minuto."
+aspetta_internet
+
+while :; do
+	domande
+	esito=$?
+	[ $esito -eq 0 ] && riepilogo && break
+	[ $esito -eq 1 ] && ! chiedi --yes-button "Continua" --no-button "Spegni" --yesno "Vuoi continuare con l'installazione?" 0 0 && { poweroff; exit 1; }
+done
+
+clear
+echo "Installazione in corso: può durare a lungo. Non spegnere il computer."
+echo
+mkdir -p /etc/giochi /var/log
+{
+	echo "=== $(date) procedura guidata"
+	if [ ! -d "$REPO/.git" ]; then
+		git clone "$PACCHETTO" "$REPO" &&
+			git -C "$REPO" remote set-url origin "$REMOTO" &&
+			git -C "$REPO" checkout -q "$(git -C "$REPO" tag -l 'versione-*' --sort=-v:refname | head -1)"
+	fi
+} >>"$REGISTRO" 2>&1 || fallito "non sono riuscito a preparare i file del sistema."
+
+# set -o pipefail non c'è in sh: l'esito di installa.sh passa da un file
+ESITO=$(mktemp)
+{ sh "$REPO/sistema/installa.sh"; echo $? >"$ESITO"; } 2>&1 | tee -a "$REGISTRO"
+[ "$(cat "$ESITO")" = 0 ] || fallito "l'installazione dei programmi si è fermata."
+
+applica_scelte() {
+	usermod -c "$NOME" bambina || return 1
+	# timekpr: giorni da lunedì (1) a domenica (7), limiti in secondi; ore permesse da ORA_INIZIO a ORA_FINE-1
+	f=$((MINUTI_FERIALI * 60)); w=$((MINUTI_FESTIVI * 60))
+	ore=$(seq -s ';' "$ORA_INIZIO" $((ORA_FINE - 1)))
+	# timekpr conosce solo gli account che esistevano quando è partito: al primo avvio parte prima che si
+	# crei quello della bambina, e i comandi qui sotto rispondevano "configurazione non trovata" (PC fisso,
+	# 24 dicembre: limiti e orari mai impostati). Lo si riavvia (anche durante l'avvio del computer) e si
+	# aspetta che conosca la bambina.
+	systemctl restart --job-mode=ignore-dependencies timekpr.service || return 1
+	pronto=""
+	for _ in $(seq 1 30); do
+		if timekpra --userinfo bambina 2>/dev/null | grep -q '^ALLOWED_WEEKDAYS'; then pronto=1; break; fi
+		sleep 1
+	done
+	[ -n "$pronto" ] || { echo "timekpr non conosce l'account della bambina"; return 1; }
+	timekpra --setalloweddays bambina '1;2;3;4;5;6;7' || return 1
+	timekpra --settimelimits bambina "$f;$f;$f;$f;$f;$w;$w" || return 1
+	timekpra --setallowedhours bambina ALL "$ore" || return 1
+	# A tempo finito timekpr non chiude la sessione ("lock", che qui non fa nulla): la schermata dei giochi
+	# resta sulla buonanotte con il tasto Spegni (richiesta del genitore, 24 dicembre)
+	timekpra --setlockouttype bambina lock || return 1
+	# timekpra finisce senza errore anche quando non riesce: si controlla che minuti e orari siano quelli scelti
+	stato=$(timekpra --userinfo bambina 2>&1)
+	echo "$stato" | grep -qx "LIMITS_PER_WEEKDAYS: $f;$f;$f;$f;$f;$w;$w" &&
+		echo "$stato" | grep -qx "ALLOWED_HOURS_1: $ore" &&
+		echo "$stato" | grep -qx "LOCKOUT_TYPE: lock" ||
+		{ echo "timekpr: limiti non salvati"; echo "$stato"; return 1; }
+	# Esercizi: amministratore = primo amministratore del computer, con la password scelta
+	amministratore=$(getent group sudo | cut -d: -f4 | cut -d, -f1)
+	printf '%s' "$PASSWORD" | runuser -u bambina -- python3 -I "$REPO/sistema/prepara-esercizi" "${amministratore:-genitore}" || return 1
+	# Accanto agli altri sistemi: come si accende il computer lo decide avvio-accanto (menu dell'altro sistema,
+	# menu di Pixellino o menu del PC) e lo scrive in /var/lib/pixellino/accanto. Esito 3: il menu dell'altro
+	# sistema va configurato a mano (lo spiega il messaggio finale).
+	A_MANO=""
+	sh "$REPO/installazione/avvio-accanto" || { [ $? -eq 3 ] && A_MANO=si; } || return 1
+	# Per ultimo: finché non c'è scelte.conf, la procedura riparte a ogni avvio (giochi-primo-avvio.service)
+	cat >"$SCELTE" <<-FINE || return 1
+		# Scelte fatte con la procedura guidata il $(date '+%d/%m/%Y'). Non servono agli aggiornamenti:
+		# tempi e orari si cambiano dal menu "Tempo della bambina".
+		NOME="$NOME"
+		MINUTI_FERIALI=$MINUTI_FERIALI
+		MINUTI_FESTIVI=$MINUTI_FESTIVI
+		ORA_INIZIO=$ORA_INIZIO
+		ORA_FINE=$ORA_FINE
+	FINE
+	systemctl disable giochi-primo-avvio.service
+}
+applica_scelte >>"$REGISTRO" 2>&1 || fallito "non sono riuscito ad applicare le tue scelte."
+
+DOPO="Quando la sessione della bambina si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi i tuoi comandi nel menu del tasto destro sul desktop. Mentre la bambina gioca, per entrare premi Ctrl+Alt+G."
+MENU=nessuno
+NOMI=""
+PRIMO=""
+[ -f /var/lib/pixellino/accanto ] && . /var/lib/pixellino/accanto
+if [ -n "${A_MANO:-}" ]; then
+	avvisa "Fatto, manca un passo!\n\nIl computer ora si riavvia e parte $NOMI, come prima. Non sono riuscito ad aggiungere Pixellino al suo menu di avvio: va fatto una volta sola, da $NOMI.\n\n1. Inserisci la chiavetta di Pixellino e aprila.\n2. Entra nella cartella \"pixellino\", tasto destro, \"Apri nel terminale\".\n3. Scrivi  sudo sh configura-menu-altro.sh  e premi Invio.\n\nDa allora, a ogni accensione, nel menu sceglierai \"Pixellino\".\n\n$DOPO"
+elif [ "$MENU" = altro ] || [ "$MENU" = pixellino ]; then
+	avvisa "Fatto!\n\nIl computer ora si riavvia. Da adesso, a ogni accensione, compare il menu con Pixellino e $NOMI: se non tocchi niente, dopo 10 secondi parte $PRIMO come sempre. Per i giochi scegli \"Pixellino\" con le frecce e premi Invio.\n\n$DOPO"
+elif [ "$MENU" = pc ]; then
+	avvisa "Fatto!\n\nIl computer ora si riavvia e parte Windows, come prima: Windows è protetto con BitLocker e, avviato da un altro menu, chiederebbe la chiave di ripristino.\n\nPer i giochi: subito all'accensione apri il menu di avvio del PC (di solito si preme F12, F11, F8 o Esc: dipende dalla marca) e scegli \"Pixellino\". La guida spiega come avere invece il menu a ogni accensione.\n\n$DOPO"
+else
+	avvisa "Fatto!\n\nIl computer ora si riavvia e parte Pixellino.\n\n$DOPO"
+fi
+reboot

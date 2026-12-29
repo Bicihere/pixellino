@@ -1,0 +1,26 @@
+# Primo avvio dopo l'installazione di Debian: la procedura guidata sulla prima console, al posto della
+# richiesta di accesso. La copia qui la chiavetta di installazione (preseed.cfg); la procedura lo
+# disattiva quando ha finito. Finché non c'è /etc/giochi/scelte.conf riparte a ogni avvio.
+[Unit]
+Description=Procedura guidata di Pixellino
+# plymouth-quit-wait: la schermata di accensione di Pixellino non deve coprire la procedura (se riparte
+# dopo un errore, quando installa.sh l'ha già attivata)
+After=network-online.target systemd-user-sessions.service plymouth-quit-wait.service
+Wants=network-online.target
+Before=getty@tty1.service
+ConditionPathExists=!/etc/giochi/scelte.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/procedura-guidata
+StandardInput=tty
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TimeoutStartSec=infinity
+Environment=TERM=linux LANG=it_IT.UTF-8
+
+[Install]
+WantedBy=multi-user.target

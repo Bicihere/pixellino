@@ -1,0 +1,148 @@
+#!/usr/bin/python3 -I
+"""Avvia KGeography già sulla carta scelta, senza la domanda iniziale.
+
+KGeography non ha un'opzione per scegliere la carta: apre l'ultima usata, scritta in
+~/.config/kgeographyrc (gruppo [general], chiave lastMap). Qui la si scrive prima di avviarlo, così ogni
+riquadro della schermata apre sempre la sua carta (vedi schermata/app.toml):
+
+    carte-geografiche italy           le regioni d'Italia
+    carte-geografiche italyprovince   le province d'Italia
+
+Le altre impostazioni del file restano come sono.
+
+Le immagini delle carte sono piccole (la carta delle province è 415x480) e KGeography non ricorda
+l'"Ingrandimento automatico". Per questo qui si prepara, una volta per misura di schermo, una copia della
+carta in ~/.cache/pixellino-carte/ con l'immagine ingrandita fino a riempire lo spazio. L'ingrandimento è
+"a pixel" (senza sfumature): KGeography riconosce le province dal colore esatto dei punti. Il file .kgm
+mantiene il suo nome, che KGeography usa per trovare le traduzioni italiane dei nomi.
+"""
+
+import os
+import re
+import shutil
+import sys
+import tempfile
+import warnings
+from pathlib import Path
+
+CARTE = Path("/usr/share/kgeography")
+CONFIGURAZIONE = Path.home() / ".config/kgeographyrc"
+COPIE = Path.home() / ".cache/pixellino-carte"
+# Lo spazio che KGeography, a finestra massimizzata, lascia alla carta: a sinistra il pannello con i
+# pulsanti, in alto barra del titolo, menu e barra degli strumenti (misurati a 1280x800, con un po' di margine).
+PANNELLO = 230
+TESTATA = 110
+
+
+def con_carta(testo: str, carta: str) -> str:
+    """Il testo del file con lastMap=carta nel gruppo [general]."""
+    righe = testo.splitlines()
+    inizio = next((i for i, r in enumerate(righe) if r.strip() == "[general]"), None)
+    if inizio is None:
+        if righe and righe[-1].strip():
+            righe.append("")
+        righe += ["[general]", f"lastMap={carta}"]
+    else:
+        fine = next((i for i in range(inizio + 1, len(righe)) if re.match(r"\s*\[", righe[i])), len(righe))
+        chiave = next((i for i in range(inizio + 1, fine) if righe[i].split("=", 1)[0].strip() == "lastMap"), None)
+        if chiave is None:
+            righe.insert(inizio + 1, f"lastMap={carta}")
+        else:
+            righe[chiave] = f"lastMap={carta}"
+    return "\n".join(righe) + "\n"
+
+
+def scrivi_carta(percorso: Path, carta: str) -> None:
+    testo = percorso.read_text(encoding="utf-8") if percorso.exists() else ""
+    nuovo = con_carta(testo, carta)
+    if nuovo == testo:
+        return
+    percorso.parent.mkdir(parents=True, exist_ok=True)
+    # scritto a parte e poi sostituito: se qualcosa va storto il file vecchio resta intero
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=percorso.parent, delete=False) as f:
+        f.write(nuovo)
+    os.chmod(f.name, percorso.stat().st_mode & 0o777 if percorso.exists() else 0o644)
+    os.replace(f.name, percorso)
+
+
+def misura_schermo() -> tuple[int, int] | None:
+    try:
+        import gi
+
+        gi.require_version("Gdk", "3.0")
+        from gi.repository import Gdk
+
+        schermo = Gdk.Display.get_default()
+        area = (schermo.get_primary_monitor() or schermo.get_monitor(0)).get_geometry()
+        return area.width, area.height
+    except (ImportError, ValueError, AttributeError):
+        return None
+
+
+def nome_immagine(testo_kgm: str) -> str:
+    trovato = re.search(r"<mapFile>\s*([^<]+?)\s*</mapFile>", testo_kgm)
+    if not trovato or "/" in trovato.group(1):
+        raise ValueError("immagine della carta non trovata")
+    return trovato.group(1)
+
+
+def misura_ingrandita(immagine: tuple[int, int], schermo: tuple[int, int]) -> tuple[int, int] | None:
+    """La misura dell'immagine che riempie lo spazio della carta, o None se non vale la pena ingrandirla."""
+    fattore = min((schermo[0] - PANNELLO) / immagine[0], (schermo[1] - TESTATA) / immagine[1])
+    if fattore < 1.1:
+        return None
+    return int(immagine[0] * fattore), int(immagine[1] * fattore)
+
+
+def copia_ingrandita(carta: Path, schermo: tuple[int, int]) -> Path:
+    """La carta con l'immagine ingrandita per questo schermo (la prepara se manca); se non serve, la carta."""
+    testo = carta.read_text(encoding="utf-8")
+    originale = carta.parent / nome_immagine(testo)
+    cartella = COPIE / f"{schermo[0]}x{schermo[1]}"
+    copia = cartella / carta.name
+    if copia.exists() and copia.stat().st_mtime >= max(carta.stat().st_mtime, originale.stat().st_mtime):
+        return copia
+
+    os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        import pygame
+
+    immagine = pygame.image.load(str(originale))
+    misura = misura_ingrandita(immagine.get_size(), schermo)
+    if misura is None:
+        return carta
+    cartella.mkdir(parents=True, exist_ok=True)
+    # transform.scale non sfuma: ogni punto prende il colore di un punto dell'originale
+    pygame.image.save(pygame.transform.scale(immagine, misura), str(cartella / originale.name))
+    bandiere = cartella / "flags"
+    if not bandiere.exists() and (carta.parent / "flags").is_dir():
+        bandiere.symlink_to(carta.parent / "flags")
+    # per ultima: finché non c'è, la copia si rifà da capo
+    nuovo = cartella / f".{carta.name}.nuovo"
+    shutil.copyfile(carta, nuovo)
+    os.replace(nuovo, copia)
+    return copia
+
+
+def main() -> None:
+    nome = sys.argv[1] if len(sys.argv) > 1 else "italy"
+    carta = CARTE / f"{nome}.kgm"
+    if re.fullmatch(r"[a-z0-9_-]+", nome) and carta.exists():
+        schermo = misura_schermo()
+        if schermo:
+            try:
+                carta = copia_ingrandita(carta, schermo)
+            except Exception as errore:  # pygame, file... si usa la carta originale, più piccola
+                print(f"carte-geografiche: carta non ingrandita: {errore}", file=sys.stderr)
+        try:
+            scrivi_carta(CONFIGURAZIONE, str(carta))
+        except OSError as errore:  # KGeography parte comunque, con l'ultima carta usata
+            print(f"carte-geografiche: carta non impostata: {errore}", file=sys.stderr)
+    else:
+        print(f"carte-geografiche: carta sconosciuta: {nome}", file=sys.stderr)
+    os.execvp("kgeography", ["kgeography"])
+
+
+if __name__ == "__main__":
+    main()

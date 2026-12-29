@@ -1,0 +1,57 @@
+#!/bin/sh
+# Aggiornamenti del sistema dei giochi, dal repository pubblico su GitHub (senza chiave). Come root.
+#
+#   aggiorna-sistema controlla          scarica l'elenco delle versioni; scrive la versione installata,
+#                                       l'ultima disponibile e le novità (NOVITA.md) che mancano
+#   aggiorna-sistema installa VERSIONE  passa alla versione (etichetta git "versione-N"), rilancia
+#                                       installa.sh e installa anche gli aggiornamenti di Debian
+#
+# Le versioni sono solo le etichette "versione-N": il lavoro a metà sul ramo principale non arriva qui.
+# Lo usa la finestra "aggiornamenti" del genitore, con pkexec (regola polkit 50-genitore-aggiornamenti).
+set -eu
+
+REPO=/opt/sistema-bambini
+# Il repository pubblico. I PC installati prima della versione-38 scaricavano dal vecchio repository privato
+# (distro-bambini) con una chiave in sola lettura: qui l'indirizzo si corregge da solo, e installa.sh toglie la
+# chiave.
+REMOTO=https://github.com/Bicihere/pixellino.git
+export GIT_TERMINAL_PROMPT=0   # se l'indirizzo non risponde, mai una domanda di password: un errore
+export DEBIAN_FRONTEND=noninteractive
+
+[ "$(id -u)" = 0 ] || { echo "Serve root" >&2; exit 2; }
+[ -d "$REPO/.git" ] || { echo "Non trovo il sistema in $REPO" >&2; exit 2; }
+
+installata() { cat /etc/giochi/versione 2>/dev/null || echo "sconosciuta"; }
+ultima() { git -C "$REPO" tag -l 'versione-*' --sort=-v:refname | head -1; }
+
+case "${1:-}" in
+controlla)
+	# --force: se su GitHub un'etichetta è diversa da quella sul PC (per esempio un'etichetta spostata dopo aver
+	# costruito la chiavetta), vale quella di GitHub. Senza, git si ferma con "would clobber existing tag"
+	# (PC fisso, 24 dicembre: versione-1 diversa, e la finestra diceva che mancava internet).
+	[ "$(git -C "$REPO" remote get-url origin)" = "$REMOTO" ] || git -C "$REPO" remote set-url origin "$REMOTO"
+	git -C "$REPO" fetch -q --force --tags --prune --prune-tags origin
+	echo "INSTALLATA=$(installata)"
+	echo "ULTIMA=$(ultima)"
+	echo "---"
+	# Le novità delle versioni più nuove di quella installata: dal NOVITA.md dell'ultima, le sezioni
+	# "## versione-N" dall'alto fino a quella installata (esclusa)
+	git -C "$REPO" show "$(ultima):NOVITA.md" 2>/dev/null |
+		awk -v fine="## $(installata)" '$0 == fine { exit } /^## versione-/ { dentro = 1 } dentro' || true
+	;;
+installa)
+	versione=${2:-}
+	case "$versione" in versione-[0-9]*) ;; *) echo "Versione non valida: $versione" >&2; exit 2 ;; esac
+	git -C "$REPO" rev-parse -q --verify "refs/tags/$versione" >/dev/null || { echo "Non esiste: $versione" >&2; exit 2; }
+	echo "Passo a $versione"
+	git -C "$REPO" checkout -q --force "$versione"
+	sh "$REPO/sistema/installa.sh"
+	echo "Aggiornamenti di Debian"
+	apt-get -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade
+	echo "Aggiornamento finito: $(installata)"
+	;;
+*)
+	sed -n '2,10p' "$0" >&2
+	exit 2
+	;;
+esac

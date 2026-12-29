@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Openbox per la sessione "Giochi": un solo desktop, nessun menu, nessuna scorciatoia (salvo Ctrl+Alt+G per il genitore),
+     sulle finestre solo il tasto di chiusura (riducendo a icona la finestra sparirebbe). -->
+<openbox_config xmlns="http://openbox.org/3.4/rc" xmlns:xi="http://www.w3.org/2001/XInclude">
+  <focus>
+    <focusNew>yes</focusNew>
+    <followMouse>no</followMouse>
+  </focus>
+  <placement>
+    <policy>Smart</policy>
+    <center>yes</center>
+  </placement>
+  <theme>
+    <name>Clearlooks</name>
+    <titleLayout>LC</titleLayout>
+    <keepBorder>yes</keepBorder>
+    <animateIconify>no</animateIconify>
+    <font place="ActiveWindow"><name>sans</name><size>14</size><weight>bold</weight></font>
+    <font place="InactiveWindow"><name>sans</name><size>14</size><weight>bold</weight></font>
+  </theme>
+  <desktops>
+    <number>1</number>
+    <firstdesk>1</firstdesk>
+    <names><name>Giochi</name></names>
+  </desktops>
+  <keyboard>
+    <keybind key="A-F4"><action name="Close"/></keybind>
+    <!-- Ctrl+Alt+G: il genitore passa alla schermata di accesso senza aspettare la fine del tempo.
+         La sessione della bambina si chiude (il suo tempo si ferma) e la schermata di accesso riparte sulla
+         stessa console (la 7). Prima si usava "dm-tool switch-to-greeter", che lascia aperta la sessione e
+         mette la schermata di accesso sulla console 8: timekpr si annotava la 8 e, a tempo finito, portava lo
+         schermo lì, quando la schermata di accesso era sulla 7 (PC fisso, 24 dicembre: schermo nero).
+         Per tornare ai giochi il genitore usa "Torna ai giochi della bambina", come prima.
+         La domanda la fa accesso-genitore, grande come la schermata dei giochi: il "prompt" di openbox era
+         una finestrella minuscola, difficile da cliccare (visto nelle riprese del video, 27 dicembre). -->
+    <keybind key="C-A-g">
+      <action name="Execute"><execute>accesso-genitore</execute></action>
+    </keybind>
+  </keyboard>
+  <mouse>
+    <dragThreshold>8</dragThreshold>
+    <doubleClickTime>500</doubleClickTime>
+    <context name="Client">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="Middle" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="Right" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+    </context>
+    <context name="Titlebar">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+    </context>
+    <context name="Close">
+      <mousebind button="Left" action="Press"><action name="Focus"/><action name="Raise"/></mousebind>
+      <mousebind button="Left" action="Click"><action name="Close"/></mousebind>
+    </context>
+  </mouse>
+  <applications>
+    <!-- I giochi in finestra occupano tutto lo schermo, ma tengono la barra con il tasto di chiusura. -->
+    <application class="*" type="normal">
+      <maximized>yes</maximized>
+    </application>
+  </applications>
+</openbox_config>

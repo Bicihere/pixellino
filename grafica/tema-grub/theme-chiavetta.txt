@@ -1,0 +1,29 @@
+
+# Chiavetta di installazione: aiuto fisso sotto il menu (GRUB non sa mostrare un aiuto per ogni voce)
++ label {
+  left = 10%
+  top = 76%
+  width = 80%
+  align = "left"
+  font = "DejaVu Sans Bold 18"
+  color = "#2b2d42"
+  text = "Installa Pixellino: la scelta consigliata."
+}
++ label {
+  left = 10%
+  top = 80%
+  width = 80%
+  align = "left"
+  font = "DejaVu Sans Regular 18"
+  color = "#2b2d42"
+  text = "Solo testo: senza grafica, se la prima non si vede bene."
+}
++ label {
+  left = 10%
+  top = 88%
+  width = 80%
+  align = "left"
+  font = "DejaVu Sans Regular 18"
+  color = "#2b2d42"
+  text = "Frecce: scegli     Invio: avvia"
+}

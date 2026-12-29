@@ -1,0 +1,301 @@
+#!/bin/sh
+# Installa il sistema dei giochi su Debian 13 minimo, oppure lo aggiorna. Da eseguire come root.
+# Si può rieseguire quante volte si vuole: è anche il modo in cui si applica un aggiornamento.
+# Non tocca le scelte del genitore (nome della bambina, limiti di tempo, password di Esercizi):
+# quelle le imposta una volta sola la procedura guidata (../installazione/procedura-guidata).
+# Serve la rete (pacchetti di Debian e risorse di GCompris).
+set -eu
+cd "$(dirname "$0")"
+export DEBIAN_FRONTEND=noninteractive
+
+# --- Pacchetti di Debian ----------------------------------------------------------------------------
+PACCHETTI="
+lightdm plymouth openbox xserver-xorg-core xserver-xorg-video-all xserver-xorg-input-libinput xinit x11-xserver-utils
+python3-gi python3-gi-cairo python3-cairo gir1.2-gtk-3.0 fonts-noto-color-emoji
+gcompris-qt tuxpaint tuxpaint-stamps-default tuxmath pysiogame kgeography blinken
+pipewire-audio alsa-utils
+timekpr-next espeak-ng
+nftables gettext curl git
+python3-venv
+lxterminal openssh-server
+unattended-upgrades
+"
+# Al primo avvio questo script gira dentro l'avvio del computer (giochi-primo-avvio.service), che finisce
+# solo quando finisce lui. I pacchetti che avviano un loro servizio ordinato dopo la fine dell'avvio
+# (timekpr: After=multi-user.target) aspetterebbero per sempre. Finché il computer si sta avviando,
+# policy-rc.d dice ai pacchetti di non avviare i servizi: partono al riavvio che chiude la procedura.
+# Così, a metà procedura, non parte nemmeno la schermata di accesso.
+# Il file porta una marca: se un giro precedente è stato interrotto (computer spento a metà), il file
+# rimasto si riconosce e si toglie. Un policy-rc.d messo da altri non si tocca.
+POLICY=/usr/sbin/policy-rc.d
+MARCA="messo da installa.sh dei giochi"
+togli_policy() { if grep -qs "$MARCA" "$POLICY"; then rm -f "$POLICY"; fi; }
+togli_policy
+IN_AVVIO=
+case "$(systemctl is-system-running 2>/dev/null || true)" in
+initializing | starting) IN_AVVIO=1 ;;
+esac
+if [ -n "$IN_AVVIO" ] && [ ! -e "$POLICY" ]; then
+	printf '#!/bin/sh\n# %s, durante il primo avvio: nessun servizio parte con apt\nexit 101\n' "$MARCA" >"$POLICY"
+	chmod 755 "$POLICY"
+	trap togli_policy EXIT
+fi
+
+apt-get update
+# shellcheck disable=SC2086 # l'elenco va diviso in parole
+apt-get install -y $PACCHETTI
+# Voce femminile italiana; i pacchetti raccomandati non servono
+apt-get install -y --no-install-recommends festival festvox-italp16k
+
+if [ -n "$IN_AVVIO" ]; then
+	togli_policy
+	trap - EXIT
+	# La procedura guidata imposta subito i limiti con timekpra, che parla con il servizio: lo si avvia
+	# adesso, senza aspettare la fine dell'avvio del computer (ordinamento ignorato solo per lui).
+	systemctl is-active --quiet timekpr.service ||
+		systemctl start --job-mode=ignore-dependencies timekpr.service
+fi
+
+# Aggiornamenti di Debian automatici, ogni giorno (configurazione standard di unattended-upgrades)
+install -m 644 aggiornamenti-automatici.conf /etc/apt/apt.conf.d/52giochi-aggiornamenti-automatici
+
+# --- Account della bambina --------------------------------------------------------------------------
+# Senza password (bloccata): entra solo con l'accesso automatico. Il nome vero lo mette la procedura guidata.
+id bambina >/dev/null 2>&1 || adduser --disabled-password --comment "" bambina
+
+# --- Sessione "Giochi", schermata, protezioni --------------------------------------------------------
+install -d -m 755 /opt/schermata
+install -m 644 ../schermata/schermata.py ../schermata/app.toml ../schermata/stile.css /opt/schermata/
+install -d -m 755 /opt/schermata/pixellino
+install -m 644 ../grafica/schermata/*.png /opt/schermata/pixellino/      # i fotogrammi di Pixellino
+install -m 644 ../voce/frasi.toml /opt/schermata/                          # le frasi di Pixellino
+# Gioca con Pixellino: i giochi (python3-pygame c'è già: lo usa Esercizi) e le loro immagini
+install -d -m 755 /opt/pixellino-gioca/grafica
+install -m 644 ../gioca/comune.py ../gioca/gioca.py ../gioca/acchiappa.py ../gioca/lettere.py \
+	../gioca/labirinto.py ../gioca/esplora.py ../gioca/arcobaleno.py ../gioca/progressi.py \
+	../gioca/regali.py ../gioca/programma.py ../gioca/colonnina.py ../gioca/suoni.py ../gioca/avventura.py \
+	../gioca/avventura.toml ../gioca/guardiano.py ../gioca/indovinelli.toml /opt/pixellino-gioca/
+# Esplora l'Italia: la carta (preparata da gioca/dati/prepara-italia.py) e le parole di Pixellino
+install -m 644 ../gioca/italia.json ../gioca/luoghi.toml ../gioca/cartoline.toml ../gioca/citta.toml \
+	/opt/pixellino-gioca/
+# le cartoline e le foto delle città: foto vere (preparate da gioca/dati/prepara-cartoline.py), con autore e
+# licenza; la carta dal satellite (preparata da gioca/dati/prepara-satellite.py)
+for cartella in cartoline citta satellite; do
+	install -d -m 755 /opt/pixellino-gioca/$cartella
+	rm -f /opt/pixellino-gioca/$cartella/*.jpg      # quelle tolte o cambiate nelle versioni nuove
+	install -m 644 ../gioca/$cartella/*.jpg ../gioca/$cartella/*.json /opt/pixellino-gioca/$cartella/
+done
+rm -f /opt/pixellino-gioca/grafica/*.png          # le immagini delle versioni precedenti
+install -m 644 ../grafica/gioca/*.png /opt/pixellino-gioca/grafica/
+install -D -m 755 gioca-con-pixellino /usr/local/bin/gioca-con-pixellino
+install -D -m 755 sessione-giochi /usr/local/bin/sessione-giochi
+install -D -m 755 accesso-genitore /usr/local/bin/accesso-genitore      # Ctrl+Alt+G
+install -D -m 755 esercizi /usr/local/bin/esercizi
+install -D -m 755 gcompris-giochi /usr/local/bin/gcompris-giochi
+install -D -m 755 carte-geografiche /usr/local/bin/carte-geografiche
+install -D -m 644 giochi.desktop /usr/share/xsessions/giochi.desktop
+install -D -m 644 openbox.xml /etc/giochi/openbox.xml
+# Dalla versione-38 il repository è pubblico e si scarica senza chiave: via quella in sola lettura del vecchio
+# repository privato, sui PC installati prima (aggiorna-sistema corregge l'indirizzo).
+rm -f /etc/giochi/chiave-github /etc/giochi/github-known-hosts
+# timekpr si annota la console della schermata di accesso la prima volta che la vede e, a tempo finito,
+# porta lì lo schermo. Le versioni fino alla 4 le facevano annotare la console 8 (Ctrl+Alt+G) invece della 7:
+# negli aggiornamenti lo si riavvia perché la dimentichi (al primo avvio è appena partito).
+if [ -z "$IN_AVVIO" ]; then systemctl try-restart timekpr.service; fi
+# Menu di accensione (installazione/avvio-accanto): se è cambiato dall'installazione (VERSIONE_MENU), lo si rifà
+# una volta. Solo dove la procedura guidata l'aveva già configurato. I computer installati con la versione 1
+# hanno il segno in menu-mint.
+VERSIONE_MENU=$(sed -n 's/^VERSIONE_MENU=//p' ../installazione/avvio-accanto)
+MENU_FATTO=$(cat /var/lib/pixellino/menu-avvio 2>/dev/null || cat /var/lib/pixellino/menu-mint 2>/dev/null || echo 1)
+if [ -z "$IN_AVVIO" ] && [ -f /etc/default/grub.d/50-pixellino.cfg ] && [ "$MENU_FATTO" -lt "$VERSIONE_MENU" ]; then
+	echo "Aggiorno il menu di accensione..."
+	sh ../installazione/avvio-accanto || echo "Il menu di accensione non è stato aggiornato: si può fare a mano" \
+		"dall'altro sistema con  sudo sh configura-menu-altro.sh  (cartella pixellino della chiavetta)." >&2
+fi
+# Se su Windows compare BitLocker, Windows torna a partire da solo (installazione/controlla-bitlocker): il
+# controllo gira a ogni accensione, dalla prossima.
+install -D -m 644 pixellino-bitlocker.service /etc/systemd/system/pixellino-bitlocker.service
+systemctl daemon-reload
+systemctl enable pixellino-bitlocker.service
+# A tempo finito la sessione della bambina non si chiude più: la schermata dei giochi resta sulla buonanotte,
+# con il tasto Spegni; il genitore entra con Ctrl+Alt+G. timekpr "lock" in questa sessione non fa nulla.
+# Al primo avvio lo imposta la procedura guidata; qui per i sistemi già installati.
+if [ -z "$IN_AVVIO" ] && id bambina >/dev/null 2>&1 && command -v timekpra >/dev/null; then
+	for _ in $(seq 1 20); do
+		timekpra --userinfo bambina 2>/dev/null | grep -q '^LOCKOUT_TYPE' && break
+		sleep 1
+	done
+	timekpra --setlockouttype bambina lock >/dev/null 2>&1 || echo "Attenzione: timekpr non impostato su lock" >&2
+fi
+install -D -m 644 lightdm-bambina.conf /etc/lightdm/lightdm.conf.d/50-bambina.conf
+install -D -m 644 xorg-niente-console.conf /etc/X11/xorg.conf.d/50-niente-console.conf
+install -D -m 644 sysrq-bambini.conf /etc/sysctl.d/50-sysrq-bambini.conf
+sysctl -q -p /etc/sysctl.d/50-sysrq-bambini.conf
+install -D -m 644 blocco-rete-bambina.nft /etc/giochi/blocco-rete-bambina.nft
+install -D -m 644 blocco-rete-bambina.service /etc/systemd/system/blocco-rete-bambina.service
+systemctl daemon-reload
+systemctl enable --now blocco-rete-bambina.service
+
+# --- Pixellino: schermata di accensione e sfondo dell'accesso del genitore -----------------------------
+install -d -m 755 /usr/share/pixellino
+install -m 644 ../grafica/sfondo.png ../grafica/qr-donazioni.png /usr/share/pixellino/
+install -D -m 644 lightdm-greeter-pixellino.conf /etc/xdg/lightdm/lightdm-gtk-greeter.conf.d/50-pixellino.conf
+TEMA_ACCENSIONE=/usr/share/plymouth/themes/pixellino
+install -d -m 755 "$TEMA_ACCENSIONE"
+install -m 644 plymouth/pixellino.plymouth plymouth/pixellino.script ../grafica/accensione.png \
+	../grafica/plymouth/*.png "$TEMA_ACCENSIONE/"
+install -D -m 644 grub-pixellino.cfg /etc/default/grub.d/40-pixellino.cfg      # "quiet splash"
+# Il tema finisce nell'initramfs: va rifatto (mezzo minuto) solo se il tema scelto cambia. Un aggiornamento
+# delle immagini del tema, a tema uguale, arriva con il prossimo initramfs (per esempio un kernel nuovo).
+if [ "$(plymouth-set-default-theme)" != pixellino ]; then
+	plymouth-set-default-theme pixellino
+	update-initramfs -u
+fi
+update-grub
+
+# --- La voce di Pixellino: Piper con la voce Serena -------------------------------------------------
+# Piper non è nei pacchetti di Debian: si installa con pip in un ambiente a parte, a una versione fissata.
+# La voce si scarica da una revisione fissata dell'archivio delle voci e se ne controllano le impronte.
+# Se qualcosa non va (per esempio manca la rete) l'installazione continua: la schermata usa Festival.
+VOCE=/opt/pixellino-voce
+PIPER_VERSIONE=1.9.2
+VOCI=https://huggingface.co/rhasspy/piper-voices/resolve/97f2183611472245675bc257b5849a85ad0e853e/it/it_IT/serena/medium
+VOCI_EN=https://huggingface.co/rhasspy/piper-voices/resolve/97f2183611472245675bc257b5849a85ad0e853e/en/en_GB/cori/medium
+scarica_controllato() {   # URL FILE IMPRONTA: scarica solo se manca o è diverso
+	if [ -f "$2" ] && echo "$3  $2" | sha256sum -c --quiet 2>/dev/null; then return 0; fi
+	curl -fsSL --retry 3 -o "$2.nuovo" "$1" || return 1
+	echo "$3  $2.nuovo" | sha256sum -c --quiet || { rm -f "$2.nuovo"; return 1; }
+	mv "$2.nuovo" "$2"
+}
+installa_voce() {
+	install -d -m 755 "$VOCE" || return 1
+	if [ "$("$VOCE/venv/bin/python" -c 'import importlib.metadata as m; print(m.version("piper-tts"))' 2>/dev/null)" != "$PIPER_VERSIONE" ]; then
+		python3 -m venv "$VOCE/venv" || return 1
+		"$VOCE/venv/bin/pip" install -q --disable-pip-version-check "piper-tts==$PIPER_VERSIONE" || return 1
+	fi
+	scarica_controllato "$VOCI/it_IT-serena-medium.onnx" "$VOCE/it_IT-serena-medium.onnx" \
+		fe4e26b2c1236e2a44d2e295cad564d94a0d8b0a9fca1ccdfd70dd4af3116eb5 || return 1
+	scarica_controllato "$VOCI/it_IT-serena-medium.onnx.json" "$VOCE/it_IT-serena-medium.onnx.json" \
+		14cb4995874138b2792ae07753b5540942124761af9ae6609f9b520f28837881 || return 1
+	# La scheda della voce: licenza CC-BY-4.0, va citata la fonte (dati committa/serena-synthetic-it-27h)
+	scarica_controllato "$VOCI/MODEL_CARD" "$VOCE/MODEL_CARD" \
+		1d0dbdc0182d19f6510fd3dcd2893587912a65f8cafe6da57754863f168bbe7e || return 1
+	# La voce inglese (Cori, inglese britannico) per gli indovinelli in inglese del guardiano dell'avventura.
+	# Facoltativa: se non si scarica, i pezzi in inglese li dice la voce italiana. Licenza CC-BY-4.0, da citare
+	# (dati Hi-Fi TTS di NVIDIA, voce di Cori Samuel per LibriVox): la sua scheda è MODEL_CARD-en_GB-cori.
+	if ! { scarica_controllato "$VOCI_EN/en_GB-cori-medium.onnx" "$VOCE/en_GB-cori-medium.onnx" \
+			2e0a55e140de672aa19b182602b407607bd2e6c35fc6020c0b1516053c02e995 &&
+		scarica_controllato "$VOCI_EN/en_GB-cori-medium.onnx.json" "$VOCE/en_GB-cori-medium.onnx.json" \
+			7204f5ead17759278419129290e51ebb414f09f7ac6cd0e567532592956bbbac &&
+		scarica_controllato "$VOCI_EN/MODEL_CARD" "$VOCE/MODEL_CARD-en_GB-cori" \
+			b1cdf93d1b0586941518677eb69c4ebd2db65573c57daeb7e45d3a658aae6cb8; }; then
+		echo "Attenzione: voce inglese non installata: l'inglese lo dirà la voce italiana" >&2
+		[ -f "$VOCE/en_GB-cori-medium.onnx.json" ] || rm -f "$VOCE/en_GB-cori-medium.onnx"   # senza .json non va
+	fi
+	install -m 644 ../voce/voce_pixellino.py ../voce/parla.py "$VOCE/" || return 1
+	# Prova: la voce si carica e dice una parola (senza suonarla)
+	"$VOCE/venv/bin/python" -c "import sys; sys.path.insert(0, '$VOCE'); from voce_pixellino import VocePixellino; VocePixellino(__import__('pathlib').Path('$VOCE/it_IT-serena-medium.onnx')).suono('Ciao')" || return 1
+}
+if installa_voce; then
+	echo "Voce di Pixellino installata in $VOCE"
+else
+	echo "Attenzione: voce di Pixellino non installata (manca la rete?): la schermata userà Festival" >&2
+fi
+
+# --- Audio -------------------------------------------------------------------------------------------
+# Volume iniziale di PipeWire all'80% (scala cubica: 0,8³ = 0,512; il predefinito è 0,064, cioè il 40%).
+# Vale per le schede che PipeWire non ha ancora visto: non cambia un volume già scelto.
+install -D -m 644 volume-giochi.conf /etc/wireplumber/wireplumber.conf.d/50-volume-giochi.conf
+# Volume della scheda (ALSA) solo la prima volta: dopo, resta quello salvato. Non tutte le schede hanno
+# il controllo "Master": in quel caso non si fa nulla.
+if [ ! -e /var/lib/alsa/asound.state ]; then
+	amixer -q sset Master 80% unmute 2>/dev/null && alsactl store || true
+fi
+
+# --- Impostazioni dei giochi nell'account della bambina ---------------------------------------------
+install -d -o bambina -g bambina -m 755 /home/bambina/.config
+
+# GCompris: il file è della bambina, così GCompris ricorda preferiti e livelli. Le impostazioni
+# importanti (lingua, schermo intero, niente scaricamenti...) le rimette gcompris-giochi a ogni avvio.
+# Nelle installazioni fatte prima della fase 6 file e cartella erano di root (sola lettura): li si
+# restituisce alla bambina.
+install -d -o bambina -g bambina -m 755 /home/bambina/.config/gcompris
+if [ -e /home/bambina/.config/gcompris/gcompris-qt.conf ]; then
+	chown bambina:bambina /home/bambina/.config/gcompris/gcompris-qt.conf
+else
+	install -o bambina -g bambina -m 644 gcompris-qt.conf /home/bambina/.config/gcompris/gcompris-qt.conf
+fi
+
+# KGeography: senza questo file, al primo avvio chiede quale carta usare (con un elenco lunghissimo).
+# La carta poi la sceglie carte-geografiche a ogni avvio, secondo il riquadro.
+if [ ! -e /home/bambina/.config/kgeographyrc ]; then
+	install -o bambina -g bambina -m 644 kgeographyrc /home/bambina/.config/kgeographyrc
+fi
+
+# Risorse di GCompris che Debian non ha (voci italiane, immagini, musica); salta quelle già a posto
+sh ./voci-gcompris.sh
+
+# --- Traduzioni --------------------------------------------------------------------------------------
+# Traduzioni italiane mancanti nei pacchetti (traduzioni/NOME.po per il catalogo NOME.mo).
+# Il catalogo del pacchetto viene spostato da parte con dpkg-divert (gli aggiornamenti scrivono lì, in
+# NOME.mo.distrib) e al suo posto va l'unione: le nostre traduzioni prima, poi quelle del pacchetto.
+# Dopo un aggiornamento del gioco basta rilanciare questo script per rifare l'unione.
+CATALOGHI=/usr/share/locale/it/LC_MESSAGES
+TMP=$(mktemp -d)
+for po in traduzioni/*.po; do
+	nome=$(basename "$po" .po)
+	dpkg-divert --local --rename --divert "$CATALOGHI/$nome.mo.distrib" --add "$CATALOGHI/$nome.mo"
+	msgunfmt -o "$TMP/$nome-pacchetto.po" "$CATALOGHI/$nome.mo.distrib"
+	msgcat --use-first -o "$TMP/$nome.po" "$po" "$TMP/$nome-pacchetto.po"
+	msgfmt --check-format -o "$TMP/$nome.mo" "$TMP/$nome.po"
+	install -m 644 "$TMP/$nome.mo" "$CATALOGHI/$nome.mo"
+done
+rm -rf "$TMP"
+
+# --- Accesso SSH -----------------------------------------------------------------------------------
+# Per intervenire da un altro computer. Solo gli amministratori (gruppo sudo), mai root.
+install -D -m 644 ssh-giochi.conf /etc/ssh/sshd_config.d/50-giochi.conf
+# sshd -t vuole /run/sshd, che esiste solo mentre il servizio è attivo (o appena installato il pacchetto)
+install -d -m 755 /run/sshd
+sshd -t
+if systemctl is-active --quiet ssh; then systemctl reload ssh; fi
+
+# --- Amministratori ----------------------------------------------------------------------------------
+# Amministratori (gruppo sudo): il gruppo timekpr apre loro "Tempo della bambina" e il pannello di timekpr senza password
+# (vale dal prossimo accesso) e il loro menu di Openbox ha "Tempo della bambina", "Torna ai giochi",
+# "Progressi dei giochi", "Aggiorna il sistema" e "Sostieni Pixellino"; le stesse voci sono icone sulla loro scrivania
+# (scrivania-genitore, avviata da ~/.config/openbox/autostart).
+# Un amministratore aggiunto più avanti ha bisogno di rieseguire questo script.
+install -D -m 644 genitore-torna-ai-giochi.rules /etc/polkit-1/rules.d/50-genitore-torna-ai-giochi.rules
+install -D -m 644 genitore-aggiornamenti.rules /etc/polkit-1/rules.d/50-genitore-aggiornamenti.rules
+install -D -m 755 aggiorna-sistema /usr/local/sbin/aggiorna-sistema
+install -D -m 755 aggiornamenti /usr/local/bin/aggiornamenti
+install -D -m 644 genitore-progressi.rules /etc/polkit-1/rules.d/50-genitore-progressi.rules
+install -D -m 755 progressi-giochi /usr/local/sbin/progressi-giochi
+install -D -m 755 progressi-bambina /usr/local/bin/progressi-bambina
+install -D -m 755 tempo-bambina /usr/local/bin/tempo-bambina
+install -D -m 755 scrivania-genitore /usr/local/bin/scrivania-genitore
+install -D -m 755 sostieni-pixellino /usr/local/bin/sostieni-pixellino
+# Il pannello annota qui l'orario normale del giorno cambiato "solo per oggi" (gruppo timekpr: tutti gli
+# amministratori); tempo-bambina-ripristina lo rimette dopo la mezzanotte e all'accensione.
+install -d -m 2775 -g timekpr /var/lib/tempo-bambina
+install -D -m 644 tempo-bambina-ripristina.service /etc/systemd/system/tempo-bambina-ripristina.service
+install -D -m 644 tempo-bambina-ripristina.timer /etc/systemd/system/tempo-bambina-ripristina.timer
+systemctl daemon-reload
+systemctl enable --now tempo-bambina-ripristina.timer
+for utente in $(getent group sudo | cut -d: -f4 | tr , ' '); do
+	id -nG "$utente" | grep -qw timekpr || adduser --quiet "$utente" timekpr
+	casa=$(getent passwd "$utente" | cut -d: -f6)
+	[ -d "$casa/.config" ] || install -d -o "$utente" -g "$utente" -m 700 "$casa/.config"
+	install -d -o "$utente" -g "$utente" -m 755 "$casa/.config/openbox"
+	install -o "$utente" -g "$utente" -m 644 menu-genitore.xml "$casa/.config/openbox/menu.xml"
+	install -o "$utente" -g "$utente" -m 644 autostart-genitore "$casa/.config/openbox/autostart"
+done
+
+# Versione installata, per "Aggiorna il sistema": l'etichetta git "versione-N" della cartella da cui si
+# installa; "sviluppo" se non è una versione segnata (per esempio nella VM di sviluppo).
+versione=$(git -C .. describe --tags --exact-match --match 'versione-*' 2>/dev/null || echo sviluppo)
+install -d -m 755 /etc/giochi
+echo "$versione" >/etc/giochi/versione
+
+echo "Fatto. Per applicare: sudo systemctl restart lightdm (oppure riavvia)."

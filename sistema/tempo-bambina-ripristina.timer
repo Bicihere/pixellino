@@ -1,0 +1,11 @@
+# Poco dopo la mezzanotte e due minuti dopo l'accensione (se il computer era spento a mezzanotte).
+# Niente ordinamento dopo timekpr: il servizio lo aspetta da sé, e all'accensione timekpr parte solo a fine avvio.
+[Unit]
+Description=Orario della bambina: controllo dopo la mezzanotte e all'accensione
+
+[Timer]
+OnCalendar=*-*-* 00:01:00
+OnBootSec=2min
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,92 @@
+#!/usr/bin/python3 -I
+"""Finestra "Sostieni Pixellino" del genitore (scrivania e menu del tasto destro).
+
+Pixellino è gratuito per le famiglie; chi vuole può lasciare una donazione libera sulla pagina Ko-fi
+(richiesta del genitore, 29 dicembre). Sul sistema non c'è un browser: la finestra mostra il codice QR da
+inquadrare con il telefono (grafica/qr-donazioni.py) e l'indirizzo scritto. Non si collega a internet e non
+compare mai nella sessione della bambina.
+"""
+
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gtk  # noqa: E402
+
+INDIRIZZO = "ko-fi.com/pixellino"
+QR = Path("/usr/share/pixellino/qr-donazioni.png")
+QR_PROGETTO = Path(__file__).resolve().parent.parent / "grafica" / "qr-donazioni.png"   # per provarla da qui
+
+TESTO = ("Pixellino è gratuito per le famiglie, senza pubblicità e senza abbonamenti.\n"
+         "Se ti piace e vuoi aiutarlo a crescere, con nuovi giochi e nuove materie, puoi lasciare "
+         "una donazione libera, anche piccola.")
+
+STILE = b"""
+.titolo { font-size: 24px; font-weight: bold; color: #2b2d42; }
+.testo { font-size: 15px; color: #2b2d42; }
+.indirizzo { font-size: 20px; font-weight: bold; color: #ef476f; }
+.grazie { font-size: 18px; font-weight: bold; color: #2b2d42; }
+"""
+
+
+def etichetta(testo: str, classe: str, selezionabile: bool = False) -> Gtk.Label:
+    e = Gtk.Label(label=testo, wrap=True, max_width_chars=56, justify=Gtk.Justification.CENTER,
+                  selectable=selezionabile)
+    e.set_can_focus(False)   # selezionabile col mouse, ma non selezionato tutto all'apertura
+    e.get_style_context().add_class(classe)
+    return e
+
+
+class Sostieni(Gtk.Window):
+    def __init__(self) -> None:
+        super().__init__(title="Sostieni Pixellino")
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.connect("destroy", Gtk.main_quit)
+        self.connect("key-press-event", self._tasto)
+
+        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=20)
+        colonna.set_size_request(470, -1)   # più larga: il testo va su meno righe e sta negli schermi bassi
+        colonna.pack_start(etichetta("❤️ Sostieni Pixellino", "titolo"), False, False, 0)
+        colonna.pack_start(etichetta(TESTO, "testo"), False, False, 0)
+        qr = QR if QR.exists() else QR_PROGETTO
+        if qr.exists():
+            colonna.pack_start(etichetta("Inquadra il codice con la fotocamera del telefono:", "testo"),
+                               False, False, 0)
+            colonna.pack_start(Gtk.Image.new_from_file(str(qr)), False, False, 0)
+            colonna.pack_start(etichetta("oppure apri questo indirizzo:", "testo"), False, False, 0)
+        else:
+            colonna.pack_start(etichetta("Apri questo indirizzo dal telefono o da un altro computer:", "testo"),
+                               False, False, 0)
+        colonna.pack_start(etichetta(INDIRIZZO, "indirizzo", selezionabile=True), False, False, 0)
+        colonna.pack_start(etichetta("Grazie!", "grazie"), False, False, 0)
+
+        chiudi = Gtk.Button(label="Chiudi", halign=Gtk.Align.CENTER)
+        chiudi.set_size_request(140, -1)
+        chiudi.connect("clicked", lambda _p: self.destroy())
+        colonna.pack_start(chiudi, False, False, 6)
+        self.add(colonna)
+        chiudi.grab_focus()
+
+    def _tasto(self, _finestra, evento) -> bool:
+        if evento.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+
+def main() -> int:
+    stile = Gtk.CssProvider()
+    stile.load_from_data(STILE)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), stile,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    Sostieni().show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
