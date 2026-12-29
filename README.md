@@ -12,6 +12,8 @@
 <a href="installazione/GUIDA.md">Guida all'installazione</a> ·
 <a href="https://ko-fi.com/pixellino">❤️ Sostieni Pixellino</a></p>
 
+https://github.com/user-attachments/assets/9d335f8c-30e2-4543-9b08-79621dff32d0
+
 ## Che cos'è Pixellino
 
 Pixellino è un progetto nato per **insegnare a usare il computer ai bambini, dalla prima elementare in poi**.
