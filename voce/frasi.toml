@@ -35,6 +35,12 @@ quando = "all'apertura della schermata dei giochi, dopo le 18"
 stato = "detta"
 
 [[frase]]
+id = "chi-gioca"
+testo = "Ciao! Chi gioca con me? Tocca il tuo nome!"
+quando = "con più bambini sullo stesso computer: all'accensione, e con il pulsante «Chi gioca?»"
+stato = "detta"
+
+[[frase]]
 id = "bentornata"
 testo = "Bentornata {nome}! Vuoi fare un altro gioco?"
 maschile = "Bentornato {nome}! Vuoi fare un altro gioco?"

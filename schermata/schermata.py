@@ -60,6 +60,33 @@ FILE_FRASI = next(
 """Le frasi di Pixellino (voce/frasi.toml): installate accanto alla schermata, o in voce/ nel progetto."""
 ATTESA_NOME_MS = 700
 """Quanto deve restare il mouse su un gioco perché Pixellino ne dica il nome."""
+CAMBIA_GIOCATORE = ["pkexec", "/usr/local/sbin/cambia-giocatore"]
+"""Fa ripartire i giochi nell'account di un altro bambino ("Chi gioca?"; regola polkit 50-cambia-giocatore)."""
+COLORI_BAMBINI = ("#FFD6E0", "#C9E4FF", "#D7F5D0", "#FFE7B3", "#E6D9FF", "#FFD9C2")
+
+# Gli account dei giochi, uno per bambino (sistema/account_giochi.py: installato in /usr/local/lib/pixellino)
+sys.path[:0] = ["/usr/local/lib/pixellino", str(CARTELLA.parent / "sistema")]
+try:
+    import account_giochi
+except ImportError:
+    account_giochi = None
+
+
+def bambini_del_computer() -> list[tuple[str, str, str]]:
+    """(account, nome, genere) di ogni bambino; vuoto se non si sa (allora niente "Chi gioca?")."""
+    if account_giochi is None:
+        return []
+    try:
+        return [(a, account_giochi.nome_da_mostrare(a), account_giochi.genere(a)) for a in account_giochi.elenco()]
+    except (OSError, KeyError):
+        return []
+
+
+def account_attuale() -> str:
+    try:
+        return pwd.getpwuid(os.getuid()).pw_name
+    except KeyError:
+        return ""
 
 
 @dataclass(frozen=True)
@@ -861,8 +888,17 @@ class Schermata(Gtk.Stack):
     """Le pagine: giochi (con le due facce: principali e altri giochi), attesa, finito, errore, spegnimento.
     Chiuso un gioco si torna alla faccia da cui era partito."""
 
-    def __init__(self, elenco: list[App], prova: bool, larghezza: int, altezza: int | None = None):
+    def __init__(self, elenco: list[App], prova: bool, larghezza: int, altezza: int | None = None,
+                 bambini: list[tuple[str, str, str]] | None = None, account: str | None = None):
+        """bambini: (account, nome, genere) dei bambini del computer (con più di uno, "Chi gioca?");
+        None: quelli veri (nessuno con --prova)."""
         super().__init__(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        self.bambini = ([] if prova else bambini_del_computer()) if bambini is None else bambini
+        self._account = account_attuale() if account is None else account
+        appena = (account_giochi is not None and not prova
+                  and account_giochi.appena_scelto(self._account, time.time()))
+        self.chi_gioca = len(self.bambini) > 1 and not appena
+        """All'inizio si chiede "Chi gioca?" (più bambini, e non è appena stato scelto questo)."""
         self.get_style_context().add_class("schermata")
         self._prova = prova
         self._secondi: int | None = None
@@ -889,7 +925,7 @@ class Schermata(Gtk.Stack):
         """Il timer del mouse fermo su un gioco (per dirne il nome)."""
         self.pixellino = PixellinoAnimato(quando_cliccato=lambda: self.dici("solletico"))
         self.pixellino.saluta()  # ciao!
-        self.dici(saluto_per_ora(time.localtime().tm_hour))
+        self.dici("chi-gioca" if self.chi_gioca else saluto_per_ora(time.localtime().tm_hour))
         self._attesa = etichetta("", "messaggio")
 
         mostrate = elenco if prova else [app for app in elenco if app.installata]
@@ -904,14 +940,21 @@ class Schermata(Gtk.Stack):
             pixellino.set_no_show_all(True)
         self._fuori_dorme.set_visible(bool(self._fuori_dorme._immagini))
         self._fuori_righe = (etichetta("", "messaggio"), etichetta("", "messaggio"))
+        pulsanti_fuori = [pulsante("Spegni il computer", self._chiedi_spegni, forte=True)]
+        if len(self.bambini) > 1:                  # finito il tempo di uno, può giocare un altro
+            pulsanti_fuori.append(pulsante("👥 Chi gioca?", self.mostra_chi))
         self.add_named(
             colonna(
                 riga(self._fuori_disegno, self._fuori_dorme, self._fuori_sveglio),
                 *self._fuori_righe,
-                riga(pulsante("Spegni il computer", self._chiedi_spegni, forte=True)),
+                riga(*pulsanti_fuori),
             ),
             "finito",
         )
+        if len(self.bambini) > 1:
+            self.add_named(self._pagina_chi(), "chi")
+            if self.chi_gioca:
+                GLib.idle_add(self._chi_all_inizio)
         self.add_named(
             colonna(
                 etichetta("🙈", "disegno"),
@@ -928,6 +971,79 @@ class Schermata(Gtk.Stack):
             ),
             "spegni",
         )
+
+    # --- "Chi gioca?" (più bambini sullo stesso computer) ---
+
+    def _pagina_chi(self) -> Gtk.Widget:
+        """I bambini come riquadri grandi, al centro; se sono tanti vanno a capo (4 per riga) e più piccoli."""
+        per_riga = 4 if len(self.bambini) > 4 else len(self.bambini)
+        caselle = Gtk.Grid(column_spacing=28, row_spacing=28, halign=Gtk.Align.CENTER)
+        lato = 300 if len(self.bambini) <= 3 else 240 if len(self.bambini) <= 8 else 180
+        for indice, (account, nome, genere) in enumerate(self.bambini):
+            scritta = etichetta(nome, "nome")
+            scritta.set_line_wrap(True)
+            scritta.set_justify(Gtk.Justification.CENTER)
+            tasto = Gtk.Button()
+            tasto.add(colonna(etichetta("👦" if genere == "bambino" else "👧", "disegno"), scritta, spazio=8))
+            tasto.set_size_request(lato, int(lato * 0.75))
+            tasto.get_style_context().add_class("riquadro")
+            if len(self.bambini) <= 3:
+                tasto.get_style_context().add_class("grande")
+            colora(tasto, COLORI_BAMBINI[indice % len(COLORI_BAMBINI)])
+            tasto.get_accessible().set_name(nome)
+            tasto.connect("clicked", lambda _t, a=account: self.scegli(a))
+            caselle.attach(tasto, indice % per_riga, indice // per_riga, 1, 1)
+        self._chi_errore = etichetta("", "messaggio")
+        self._chi_errore.set_no_show_all(True)
+        return colonna(Pixellino(), etichetta("Chi gioca?", "messaggio"), caselle, self._chi_errore)
+
+    def _chi_all_inizio(self) -> bool:
+        self.set_visible_child_name("chi")
+        return False
+
+    def mostra_chi(self) -> None:
+        if self.avviata:
+            return
+        self._chi_errore.hide()
+        self.set_visible_child_name("chi")
+        self.dici("chi-gioca")
+
+    def scegli(self, account: str) -> None:
+        """Un bambino ha toccato il suo nome. Se è questo account si gioca qui; se no si riparte nel suo."""
+        if account == self._account:
+            self.torna()
+            if self.finito:
+                self.dici(FUORI[self.perche][4], ora=ora_da_secondi(self._inizio) if self._inizio is not None else "")
+            else:
+                self.dici(saluto_per_ora(time.localtime().tm_hour))
+            return
+        if self._prova:
+            print(f"Prova: qui si ripartirebbe nell'account {account}.")
+            return
+        self._attesa.set_text("Un momento…")
+        self.set_visible_child_name("attesa")
+        try:
+            processo = Gio.Subprocess.new(CAMBIA_GIOCATORE + [account], Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as errore:
+            self._non_cambiato(errore.message)
+            return
+
+        def fatto(processo, risultato) -> None:
+            try:
+                _ok, _uscita, errori = processo.communicate_utf8_finish(risultato)
+            except GLib.Error as errore:
+                self._non_cambiato(errore.message)
+                return
+            if processo.get_exit_status() != 0:
+                self._non_cambiato(errori or "")
+            # se è andato, la sessione si chiude e riparte nell'altro account
+        processo.communicate_utf8_async(None, None, fatto)
+
+    def _non_cambiato(self, errore: str) -> None:
+        print(f"Chi gioca?: non riesco a cambiare account: {errore.strip()}", file=sys.stderr)
+        self._chi_errore.set_text("Non riesco a cambiare. Chiama un adulto.")
+        self._chi_errore.show()
+        self.set_visible_child_name("chi")
 
     def dici(self, id_frase: str, prima: str = "", **valori: str) -> None:
         """Pixellino dice la frase id_frase (da frasi.toml), con il nome della bambina e i 'valori' ({ora});
@@ -950,6 +1066,8 @@ class Schermata(Gtk.Stack):
         self._titolo = etichetta(titolo_giochi(self._nome), "titolo")
         testata.pack_start(self._titolo, False, False, 0)
         testata.pack_end(self._tempo, False, False, 0)
+        if len(self.bambini) > 1:                  # si torna a "Chi gioca?"
+            testata.pack_end(pulsante("👥 Chi gioca?", self.mostra_chi), False, False, 0)
         pagina.pack_start(testata, False, False, 0)
 
         principali = [app for app in elenco if not app.altri]
@@ -1178,7 +1296,8 @@ class Schermata(Gtk.Stack):
             if finito:
                 self._aggiorna_fuori()
                 frase = FUORI[self.perche][4]
-                self.dici(frase, ora=ora_da_secondi(self._inizio) if self._inizio is not None else "")
+                if self.get_visible_child_name() != "chi":   # la dirà dopo la scelta, se tocca a questo account
+                    self.dici(frase, ora=ora_da_secondi(self._inizio) if self._inizio is not None else "")
                 self.chiudi_gioco(forzando_dopo_s=5)  # il gioco aperto si chiude: resta la buonanotte
             if self.get_visible_child_name() in ("giochi", "finito"):
                 self.torna()
@@ -1195,7 +1314,7 @@ class Schermata(Gtk.Stack):
         if self._avviso and self._avviso.get_visible() and secondi < min(AVVISI_MINUTI) * 60:
             self._avviso.cambia_testo(frase_tempo(secondi))  # nell'ultimo minuto: "quasi finito"
         soglia = avviso_da_dare(prima, secondi)
-        if soglia is not None and not finito:
+        if soglia is not None and not finito and self.get_visible_child_name() != "chi":
             # Si annuncia la soglia: il tempo arriva ogni 30 secondi, e "5 minuti" detto a 4:50
             # sarebbe arrotondato a "4 minuti", che non è l'avviso che la bambina si aspetta.
             frase = frase_tempo(soglia * 60)

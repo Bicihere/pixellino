@@ -1,0 +1,12 @@
+// "Chi gioca?" della schermata dei giochi (/usr/local/sbin/cambia-giocatore, con pkexec): un bambino
+// (gli account del gruppo giochi), davanti allo schermo, può far ripartire i giochi nell'account di un altro
+// bambino, senza password. Il programma accetta solo gli account dei giochi.
+// La installa sistema/installa.sh in /etc/polkit-1/rules.d/50-cambia-giocatore.rules.
+polkit.addRule(function(action, subject) {
+    if (action.id == "org.freedesktop.policykit.exec" &&
+        action.lookup("program") == "/usr/local/sbin/cambia-giocatore" &&
+        subject.isInGroup("giochi") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

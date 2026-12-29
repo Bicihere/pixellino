@@ -64,9 +64,15 @@ install -m 644 aggiornamenti-automatici.conf /etc/apt/apt.conf.d/52giochi-aggior
 # nome vero e il genere li mette la procedura guidata. Tutti gli account dei giochi stanno nel gruppo
 # "giochi" (progetto-multi-account.md): lo usano il blocco della rete, le regole polkit e
 # account_giochi.py. Il resto della preparazione di ogni account è più sotto (prepara-account).
-id bambina >/dev/null 2>&1 || adduser --disabled-password --comment "" bambina
+# "bambina" si crea solo se non c'è nessun account dei giochi: il genitore può averla cancellata (finestra
+# "Bambini") lasciando gli altri, e un aggiornamento non deve rimetterla.
 getent group giochi >/dev/null || addgroup --quiet giochi
-id -nG bambina | tr ' ' '\n' | grep -qx giochi || adduser --quiet bambina giochi
+if ! id bambina >/dev/null 2>&1 && [ -z "$(getent group giochi | cut -d: -f4)" ]; then
+	adduser --disabled-password --comment "" bambina
+fi
+if id bambina >/dev/null 2>&1; then
+	id -nG bambina | tr ' ' '\n' | grep -qx giochi || adduser --quiet bambina giochi
+fi
 install -D -m 644 account_giochi.py /usr/local/lib/pixellino/account_giochi.py
 
 # --- Sessione "Giochi", schermata, protezioni --------------------------------------------------------
@@ -124,6 +130,16 @@ install -D -m 644 pixellino-bitlocker.service /etc/systemd/system/pixellino-bitl
 systemctl daemon-reload
 systemctl enable pixellino-bitlocker.service
 install -D -m 644 lightdm-bambina.conf /etc/lightdm/lightdm.conf.d/50-bambina.conf
+# Più bambini: l'account che parte lo scrivono "Chi gioca?" e la finestra "Bambini" in 60-chi-gioca.conf (vale
+# al posto di "bambina"). Se quell'account non c'è più, il file si toglie; se manca "bambina", parte il primo.
+CHI_GIOCA=/etc/lightdm/lightdm.conf.d/60-chi-gioca.conf
+membri=$(getent group giochi | cut -d: -f4 | tr ',' '\n')
+if [ -f "$CHI_GIOCA" ] && ! echo "$membri" | grep -qx "$(sed -n 's/^autologin-user=//p' "$CHI_GIOCA")"; then
+	rm -f "$CHI_GIOCA"
+fi
+if [ ! -f "$CHI_GIOCA" ] && ! id bambina >/dev/null 2>&1 && [ -n "$membri" ]; then
+	printf '[Seat:*]\nautologin-user=%s\n' "$(echo "$membri" | head -n 1)" >"$CHI_GIOCA"
+fi
 install -D -m 644 xorg-niente-console.conf /etc/X11/xorg.conf.d/50-niente-console.conf
 install -D -m 644 sysrq-bambini.conf /etc/sysctl.d/50-sysrq-bambini.conf
 sysctl -q -p /etc/sysctl.d/50-sysrq-bambini.conf
@@ -267,6 +283,8 @@ install -D -m 644 codice-recupero.rules /etc/polkit-1/rules.d/50-codice-recupero
 install -D -m 755 account-giochi /usr/local/sbin/account-giochi
 install -D -m 644 account-giochi.rules /etc/polkit-1/rules.d/50-account-giochi.rules
 install -D -m 755 bambini-genitore /usr/local/bin/bambini-genitore
+install -D -m 755 cambia-giocatore /usr/local/sbin/cambia-giocatore
+install -D -m 644 cambia-giocatore.rules /etc/polkit-1/rules.d/50-cambia-giocatore.rules
 install -D -m 755 progressi-giochi /usr/local/sbin/progressi-giochi
 install -D -m 755 progressi-bambina /usr/local/bin/progressi-bambina
 install -D -m 755 tempo-bambina /usr/local/bin/tempo-bambina

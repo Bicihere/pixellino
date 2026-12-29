@@ -1,0 +1,38 @@
+#!/usr/bin/python3 -I
+"""Fa ripartire i giochi nell'account di un altro bambino: è "Chi gioca?" della schermata dei giochi
+(progetto-multi-account.md). Come root, con pkexec: la regola polkit 50-cambia-giocatore lo permette agli
+account dei giochi (gruppo giochi) davanti allo schermo, senza password.
+
+    cambia-giocatore ACCOUNT
+
+Solo verso un altro account dei giochi: scrive quale account parte (60-chi-gioca.conf, vale anche alle
+prossime accensioni), annota che è appena stato scelto (così non gli si chiede di nuovo "Chi gioca?") e fa
+ripartire LightDM: la sessione di adesso si chiude e parte quella dell'account scelto. Esito 0 fatto,
+2 errore.
+"""
+
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+sys.path[:0] = ["/usr/local/lib/pixellino", str(Path(__file__).resolve().parent)]
+import account_giochi as ag  # noqa: E402
+
+
+def main(argomenti: list[str]) -> int:
+    if len(argomenti) != 1 or argomenti[0] not in ag.elenco():
+        print("Serve il nome di un account dei giochi.", file=sys.stderr)
+        return 2
+    account = argomenti[0]
+    ag.SCELTO.parent.mkdir(mode=0o755, parents=True, exist_ok=True)
+    ag.SCELTO.write_text(f"{account} {time.time()}\n", encoding="utf-8")
+    ag.SCELTO.chmod(0o644)
+    ag.scrivi_accesso_automatico(account)
+    # --no-block: la sessione che ha chiesto il cambio (e questo programma) si chiude durante il riavvio
+    subprocess.run(["systemctl", "--no-block", "restart", "lightdm.service"], check=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

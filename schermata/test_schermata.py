@@ -409,6 +409,64 @@ INTERFACCIA = """<node><interface name="com.timekpr.server.user.limits">
 </interface></node>"""
 
 
+@mock.patch.object(s, "parla")
+class ChiGioca(unittest.TestCase):
+    """Più bambini sullo stesso computer: "Chi gioca?" prima della schermata dei giochi."""
+    BAMBINI = [("bambina", "Sofia", "bambina"), ("gioca2", "Luca", "bambino")]
+
+    def crea(self, bambini, account="bambina"):
+        schermata = s.Schermata([], True, 1280, bambini=bambini, account=account)
+        schermata.show_all()
+        attendi(lambda: False, 0.1)                       # la pagina "chi" arriva appena si vede la finestra
+        return schermata
+
+    def test_con_un_solo_bambino_non_si_chiede(self, parla):
+        schermata = self.crea(self.BAMBINI[:1])
+        self.assertIsNone(schermata.get_child_by_name("chi"))
+        self.assertEqual(schermata.get_visible_child_name(), "giochi")
+        self.assertIn("Sono Pixellino", parla.call_args_list[0].args[0])      # il saluto di sempre
+
+    def test_con_due_bambini_prima_chi_gioca(self, parla):
+        schermata = self.crea(self.BAMBINI)
+        self.assertEqual(schermata.get_visible_child_name(), "chi")
+        self.assertIn("Chi gioca con me", parla.call_args_list[0].args[0])
+        parla.reset_mock()
+        schermata.scegli("bambina")                       # è questo account: si gioca qui, con il saluto
+        self.assertEqual(schermata.get_visible_child_name(), "giochi")
+        self.assertIn("Sono Pixellino", parla.call_args_list[-1].args[0])
+        schermata.mostra_chi()                            # il pulsante "Chi gioca?" nella testata
+        self.assertEqual(schermata.get_visible_child_name(), "chi")
+
+    def test_un_altro_bambino_riparte_nel_suo_account(self, _parla):
+        schermata = s.Schermata([], False, 1280, bambini=self.BAMBINI, account="bambina")
+        schermata.show_all()
+        with mock.patch.object(s.Gio.Subprocess, "new", side_effect=s.GLib.Error("pkexec non c'è")) as nuovo:
+            schermata.scegli("gioca2")
+        self.assertEqual(nuovo.call_args.args[0], s.CAMBIA_GIOCATORE + ["gioca2"])
+        self.assertEqual(schermata.get_visible_child_name(), "chi")            # non è riuscito: si riprova
+        self.assertTrue(schermata._chi_errore.get_visible())
+
+    def test_tempo_finito_mentre_si_sceglie(self, parla):
+        """Finito il tempo di questo account: la buonanotte si dice solo se si sceglie lui."""
+        schermata = self.crea(self.BAMBINI)
+        parla.reset_mock()
+        schermata.aggiorna_tempo(0)
+        self.assertEqual(schermata.get_visible_child_name(), "chi")
+        self.assertEqual(parla.call_args_list, [])
+        schermata.scegli("bambina")
+        self.assertEqual(schermata.get_visible_child_name(), "finito")
+        self.assertIn("finito", parla.call_args_list[-1].args[0])
+
+    def test_i_bambini_del_computer(self, _parla):
+        with mock.patch.object(s, "account_giochi", None):
+            self.assertEqual(s.bambini_del_computer(), [])
+        finto = mock.Mock(elenco=lambda: ["bambina", "gioca2"], nome_da_mostrare=lambda a: a.upper(),
+                          genere=lambda a: "bambino" if a == "gioca2" else "bambina")
+        with mock.patch.object(s, "account_giochi", finto):
+            self.assertEqual(s.bambini_del_computer(),
+                             [("bambina", "BAMBINA", "bambina"), ("gioca2", "GIOCA2", "bambino")])
+
+
 class FuoriOrario(unittest.TestCase):
     """Fuori dall'orario permesso la pagina dice perché non si gioca (richiesta del genitore, 28 dicembre)."""
 
