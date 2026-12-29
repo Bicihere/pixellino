@@ -171,6 +171,31 @@ class ProgrammaAccount(unittest.TestCase):
         self.assertNotIn("giochi\")", regola.replace('account-giochi"', ""))
 
 
+class CambiaGiocatore(unittest.TestCase):
+    """cambia-giocatore ("Chi gioca?"): solo verso un account dei giochi; poi LightDM riparte."""
+
+    def test_cambia_e_riparte(self):
+        cg = carica("cambia-giocatore")
+        lanciati = []
+        with tempfile.TemporaryDirectory() as c, \
+                mock.patch.object(cg.ag, "elenco", lambda: ["bambina", "gioca2"]), \
+                mock.patch.object(cg.ag, "SCELTO", Path(c) / "run" / "scelto"), \
+                mock.patch.object(cg.ag, "ACCESSO_AUTOMATICO", Path(c) / "60-chi-gioca.conf"), \
+                mock.patch.object(cg.subprocess, "run", lambda comando, **o: lanciati.append(comando)):
+            self.assertEqual(cg.main(["genitore"]), 2)                 # non è un account dei giochi
+            self.assertEqual(cg.main([]), 2)
+            self.assertEqual(lanciati, [])
+            self.assertEqual(cg.main(["gioca2"]), 0)
+            self.assertEqual(cg.ag.accesso_automatico(), "gioca2")
+            self.assertTrue(cg.ag.appena_scelto("gioca2", __import__("time").time()))
+        self.assertEqual(lanciati, [["systemctl", "--no-block", "restart", "lightdm.service"]])
+
+    def test_la_regola_polkit_e_per_i_bambini(self):
+        regola = (QUI / "cambia-giocatore.rules").read_text()
+        self.assertIn('"/usr/local/sbin/cambia-giocatore"', regola)
+        self.assertIn('subject.isInGroup("giochi")', regola)
+
+
 class AccessoAutomatico(unittest.TestCase):
     def test_scrivi_e_rileggi(self):
         with tempfile.TemporaryDirectory() as c, \

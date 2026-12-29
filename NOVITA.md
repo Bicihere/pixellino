@@ -6,6 +6,16 @@ in alto. Per pubblicare una versione: aggiungere qui la sezione, fare il commit,
 Un'etichetta non si sposta più dopo che una chiavetta con quella versione è stata usata per installare, o dopo
 averla caricata su GitHub: per una correzione si fa una versione nuova.
 
+## versione-41
+
+- **Più bambini sullo stesso computer:** sulla scrivania c'è l'icona nuova **Bambini**: aggiungi un bambino
+  (nome, e se è un bambino o una bambina), cambia nome, cancella un account. Ognuno ha il suo tempo di gioco e
+  i suoi progressi. Con più bambini, all'accensione Pixellino chiede **"Chi gioca?"** e ognuno tocca il suo
+  nome; il pulsante **👥 Chi gioca?** in alto, e nella buonanotte, fa giocare un altro.
+- **Tempo di gioco e Progressi dei giochi:** con più bambini, in alto **Per chi:**. Nel tempo c'è anche
+  **Applica a tutti i bambini**, per dare a tutti le stesse regole.
+- Con un solo bambino tutto resta come prima.
+
 ## versione-40
 
 - **Per bambini e per bambine:** la procedura guidata chiede chi giocherà, un bambino o una bambina, e

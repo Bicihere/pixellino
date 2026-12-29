@@ -137,12 +137,19 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
     domani tornano le regole. Il tempo aggiunto si usa solo dentro l'orario: se l'orario lo taglia (per
     esempio 15 minuti aggiunti alle 19:55 con l'orario fino alle 20) compare un avviso con il pulsante per
     allungare l'orario di oggi. A destra le **Regole di tutti i giorni**: minuti, dalle e alle per ogni giorno,
-    anche a mezze ore, da confermare con **Salva le regole**. **Impostazioni avanzate** apre il pannello
-    completo di timekpr, per i casi rari;
+    anche a mezze ore, da confermare con **Salva le regole**. Con più bambini, in alto **Per chi:** sceglie il
+    bambino, e **Applica a tutti i bambini** salva le stesse regole per tutti. **Impostazioni avanzate** apre il
+    pannello completo di timekpr, per i casi rari;
   - **Torna ai giochi:** chiude la tua sessione e fa ripartire i giochi da capo;
   - **Progressi dei giochi:** a che punto è chi gioca in ogni gioco di "Gioca con Pixellino"
     (livello, stelline, sfida), con il tasto **Cancella** per far ripartire un gioco dal livello 1 (per
-    esempio dopo averlo provato voi);
+    esempio dopo averlo provato voi); con più bambini, in alto **Per chi:**;
+  - **Bambini:** un account per ogni bambino, ognuno con il suo nome, il suo tempo di gioco e i suoi
+    progressi. **Aggiungi un bambino** chiede il nome e se è un bambino o una bambina (tempo e orari partono
+    da quelli del primo); **Cambia** corregge nome e bambino/bambina; **Cancella** toglie l'account con i suoi
+    progressi (non si può annullare; l'ultimo account resta). Con più bambini, all'accensione la schermata
+    dei giochi chiede **"Chi gioca?"**: ognuno tocca il suo nome. Il pulsante **👥 Chi gioca?** in alto (e
+    nella buonanotte, quando un bambino ha finito il suo tempo) fa giocare un altro;
   - **Aggiorna il sistema:** scarica e installa la nuova versione di Pixellino, se c'è (mostra prima le
     novità e chiede conferma);
   - **Terminale:** per dare comandi, per esempio se un aggiornamento non riesce;
@@ -180,7 +187,7 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
 | La procedura guidata si ferma con un errore | Riaccendi il computer: la procedura riparte da capo |
 | Ho dimenticato la password del genitore | Dalla schermata dei giochi premi **Ctrl+Alt+G** → **Ho dimenticato la password** e usa il codice di recupero (vedi "Uso di tutti i giorni"). Se sei già nella schermata di accesso: in alto a destra il simbolo di spegnimento → **Riavvia**, e ripartono i giochi |
 | Ho dimenticato la password e ho perso anche il codice di recupero | Serve un altro sistema Linux: quello che c'è accanto a Pixellino (Mint, Ubuntu...) o una chiavetta "live" di Linux Mint (scegli "Prova Linux Mint"). Apri il Terminale e scrivi `lsblk -f`: la partizione di Pixellino è quella `ext4` di circa 20 GB creata con l'installazione (per esempio `/dev/sda5`). Poi `sudo mount /dev/sda5 /mnt`, `sudo chroot /mnt passwd genitore` (scrivi due volte la password nuova), `sudo umount /mnt` e riavvia. Da Pixellino crea poi un codice di recupero nuovo |
-| Voglio cambiare il nome o scegliere bambino/bambina | Entra come genitore, apri il Terminale e scrivi `sudo usermod -c "Luca" bambina` (al posto di Luca il nome nuovo) oppure `echo bambino \| sudo tee /etc/giochi/genere-bambina` (o `bambina`). Poi **Torna ai giochi**: Pixellino usa subito il nome e le parole nuove |
+| Voglio cambiare il nome o scegliere bambino/bambina | Entra come genitore e apri **Bambini**: **Cambia** accanto al nome. Pixellino usa il nome e le parole nuove dalla prossima volta che si apre la schermata dei giochi (**Torna ai giochi**) |
 | L'audio non si sente, anche con le casse accese e collegate al jack verde dietro | Alcune schede audio non si accorgono di cosa è collegato e mandano l'audio all'uscita digitale. Entra come genitore, apri il Terminale e scrivi `sudo sh /opt/sistema-bambini/sistema/audio-senza-rilevamento-jack`, poi riavvia. Per tornare come prima: lo stesso comando con `--togli` alla fine |
 
 

@@ -166,9 +166,10 @@ destro:
 
 | Icona | A che cosa serve |
 |---|---|
-| ⏰ **Tempo di gioco** | a sinistra **Oggi**: aggiungere o togliere minuti, cambiare l'orario solo per oggi, "Senza limiti per oggi", "Basta per oggi". A destra le **regole di tutti i giorni**: minuti e orario per ogni giorno della settimana, da confermare con **Salva le regole** |
+| ⏰ **Tempo di gioco** | a sinistra **Oggi**: aggiungere o togliere minuti, cambiare l'orario solo per oggi, "Senza limiti per oggi", "Basta per oggi". A destra le **regole di tutti i giorni**: minuti e orario per ogni giorno della settimana, da confermare con **Salva le regole**. Con più bambini, in alto si sceglie per chi, e **Applica a tutti i bambini** dà a tutti le stesse regole |
 | 🎮 **Torna ai giochi** | chiude la sessione del genitore e fa ripartire la schermata dei giochi |
 | ⭐ **Progressi dei giochi** | fin dove è arrivato il bambino in ogni gioco e nell'avventura (livelli, stelline, sfide), con il tasto **Cancella** per ricominciare un gioco da capo, per esempio dopo averlo provato tu |
+| 🧒 **Bambini** | un account per ogni bambino: **Aggiungi un bambino**, cambiare nome e bambino/bambina, **Cancella** (con i suoi progressi; l'ultimo account resta). Con più bambini, all'accensione Pixellino chiede "Chi gioca?" |
 | 🔄 **Aggiorna il sistema** | controlla se c'è una versione nuova di Pixellino, mostra le novità e la installa dopo la tua conferma |
 | 💻 **Terminale** | per dare comandi, se serve |
 | 🔑 **Codice di recupero** | crea il codice che serve se dimentichi la password (lo mostra già la procedura guidata, alla fine dell'installazione) |
@@ -240,8 +241,9 @@ le parole giuste: "Bentornato!" o "Bentornata!", "Bravissimo!" o "Bravissima!".
 <details>
 <summary><b>Si può usare con più bambini?</b></summary>
 
-Per ora Pixellino prepara un solo profilo: un nome, un tempo di gioco e un registro dei progressi. Due fratelli
-possono giocare, ma con lo stesso nome e gli stessi progressi.
+Sì. L'installazione prepara un bambino; gli altri si aggiungono dalla scrivania del genitore, con l'icona
+**Bambini**. Ognuno ha il suo nome, il suo tempo di gioco e i suoi progressi. All'accensione Pixellino chiede
+"Chi gioca?" e ognuno tocca il suo nome.
 
 </details>
 <details>
