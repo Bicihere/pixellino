@@ -1,6 +1,8 @@
 #!/usr/bin/python3 -I
-"""I progressi della bambina nei giochi di Pixellino, per la finestra "Progressi dei giochi" del genitore.
-Come root (il file è nella casa della bambina).
+"""I progressi di un bambino nei giochi di Pixellino, per la finestra "Progressi dei giochi" del genitore.
+Come root (il file è nella casa dell'account dei giochi).
+
+    progressi-giochi [--account ACCOUNT] COMANDO     (senza --account: bambina, il primo account)
 
     progressi-giochi elenco          una riga per gioco, campi separati da tab: nome del gioco in progressi.py,
                                      nome da mostrare, ultimo livello finito, stelline prese, stelline in tutto,
@@ -34,6 +36,9 @@ FILE_FRASI = next((f for f in (Path("/opt/schermata/frasi.toml"),
 
 sys.path.insert(0, str(CARTELLA_GIOCHI))
 import progressi  # noqa: E402
+
+sys.path[:0] = ["/usr/local/lib/pixellino", str(Path(__file__).resolve().parent)]
+import account_giochi  # noqa: E402
 
 FILE_MONDI = CARTELLA_GIOCHI / "avventura.toml"
 
@@ -115,27 +120,33 @@ def main(argomenti: list[str]) -> int:
     if os.geteuid() != 0:
         print("Serve root", file=sys.stderr)
         return 2
+    utente = UTENTE
+    if argomenti[:1] == ["--account"]:
+        if len(argomenti) < 2 or argomenti[1] not in account_giochi.elenco():
+            print("Account dei giochi sconosciuto", file=sys.stderr)
+            return 2
+        utente, argomenti = argomenti[1], argomenti[2:]
     if argomenti == ["elenco"]:
-        print("\n".join(elenco(file_della_bambina(), nomi_dei_giochi())))
+        print("\n".join(elenco(file_della_bambina(utente), nomi_dei_giochi())))
         return 0
     if argomenti == ["avventura"]:
-        print(avventura(file_della_bambina()))
+        print(avventura(file_della_bambina(utente)))
         return 0
     if argomenti == ["cancella-avventura"]:
-        if giochi_aperti():
+        if giochi_aperti(utente):
             print("Gioca con Pixellino è aperto nella sessione dei giochi: chiudilo e riprova.", file=sys.stderr)
             return 3
-        cancella_avventura(file_della_bambina())
+        cancella_avventura(file_della_bambina(utente), utente)
         return 0
     if len(argomenti) == 2 and argomenti[0] == "cancella":
         gioco = argomenti[1]
         if gioco not in progressi.GIOCHI:
             print(f"Gioco sconosciuto: {gioco}", file=sys.stderr)
             return 2
-        if giochi_aperti():
+        if giochi_aperti(utente):
             print("Gioca con Pixellino è aperto nella sessione dei giochi: chiudilo e riprova.", file=sys.stderr)
             return 3
-        cancella(file_della_bambina(), gioco)
+        cancella(file_della_bambina(utente), gioco, utente)
         return 0
     print(__doc__, file=sys.stderr)
     return 2

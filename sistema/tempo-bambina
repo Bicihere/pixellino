@@ -29,8 +29,32 @@ from dataclasses import dataclass
 from pathlib import Path
 
 UTENTE = "bambina"
-STATO = Path("/var/lib/tempo-bambina/oggi.json")
-"""L'orario normale del giorno cambiato solo per oggi. Cartella del gruppo timekpr (installa.sh)."""
+CARTELLA_STATI = Path("/var/lib/tempo-bambina")
+"""Per ogni account dei giochi, oggi-ACCOUNT.json: l'orario normale del giorno cambiato solo per oggi. Cartella
+del gruppo timekpr (installa.sh). Fino alla versione-40 c'era un solo file, oggi.json (dell'account bambina)."""
+
+# Gli account dei giochi (più bambini: progetto-multi-account.md)
+sys.path[:0] = ["/usr/local/lib/pixellino", str(Path(__file__).resolve().parent)]
+import account_giochi  # noqa: E402
+
+
+def file_stato(account: str, cartella: Path | None = None) -> Path:
+    return (cartella or CARTELLA_STATI) / f"oggi-{account}.json"
+
+
+def sposta_stato_vecchio(cartella: Path | None = None) -> None:
+    """oggi.json (fino alla versione-40, dell'account bambina) diventa oggi-bambina.json."""
+    vecchio = (cartella or CARTELLA_STATI) / "oggi.json"
+    nuovo = file_stato(account_giochi.PRIMO, cartella)
+    if vecchio.exists() and not nuovo.exists():
+        try:
+            vecchio.replace(nuovo)
+        except OSError:
+            pass
+
+
+STATO = file_stato(account_giochi.PRIMO)
+"""Il file di oggi dell'account bambina: quello delle funzioni chiamate senza percorso."""
 TIMEKPRA_ROOT = "/usr/bin/timekpra"
 GIORNI = ("lunedì", "martedì", "mercoledì", "giovedì", "venerdì", "sabato", "domenica")
 MESI = ("gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre",
@@ -186,15 +210,15 @@ def avviso(oggi: Oggi) -> tuple[str | None, int | None]:
     adesso_min = oggi.adesso / 60
     if adesso_min < inizio:
         if oggi.rimasti > (fine - inizio) * 60 + 59:
-            return (f"Potrà giocare dalle {ora(inizio)} alle {ora(fine)}: meno dei minuti che le restano "
+            return (f"Potrà giocare dalle {ora(inizio)} alle {ora(fine)}: meno dei minuti che restano "
                     f"({durata(oggi.rimasti)})."), None
         return f"Potrà giocare dalle {ora(inizio)}.", None
     fino = arrotonda_su(adesso_min + oggi.rimasti / 60)
     if adesso_min >= fine:
-        frase = f"L'orario di oggi è finito alle {ora(fine)}: le restano {durata(oggi.rimasti)}, ma non può usarli."
+        frase = f"L'orario di oggi è finito alle {ora(fine)}: restano {durata(oggi.rimasti)}, ma non si possono usare."
         return frase, fino if fino > fine else None
     if oggi.rimasti > (fine - adesso_min) * 60 + 59:
-        frase = (f"Le restano {durata(oggi.rimasti)}, ma l'orario di oggi finisce alle {ora(fine)}: "
+        frase = (f"Restano {durata(oggi.rimasti)}, ma l'orario di oggi finisce alle {ora(fine)}: "
                  f"potrà giocare solo fino ad allora ({durata(oggi.disponibili)}).")
         return frase, fino if fino > fine else None
     return None, None
@@ -330,13 +354,38 @@ def torna_normale(timekpr: Timekpr, info: dict[str, str], oggi: datetime.date, p
         timekpr.tempo("=", max(0, attuale.limite - attuale.giocato))
 
 
+def applica_regole(timekpr: Timekpr, info: dict[str, str], regole: list[tuple[int, int | None, int | None]],
+                   lette: list[tuple[int, int | None, int | None]] | None, oggi: datetime.date,
+                   percorso: Path) -> None:
+    """Le regole di tutti i giorni (minuti, dalle, alle) per un account. Con 'lette' (le regole com'erano) cambia
+    solo gli orari toccati, così un orario con più fasce resta com'è; senza (per "Applica a tutti i bambini")
+    li scrive tutti, tranne i giorni senza orario. Il giorno cambiato solo per oggi resta com'è fino a domani:
+    la regola nuova va nel file di oggi."""
+    minuti = [regola[0] for regola in regole]
+    if lette is None or minuti != [letta[0] for letta in lette] or info.get("ALLOWED_WEEKDAYS") != "1;2;3;4;5;6;7":
+        timekpr.limiti([m * 60 for m in minuti])
+    for giorno, regola in enumerate(regole, start=1):
+        if lette is not None and regola[1:] == lette[giorno - 1][1:]:
+            continue  # orario non toccato: resta com'è (anche con più fasce)
+        if regola[1] is None or regola[2] is None:
+            continue
+        ore = orario_per_timekpr(regola[1], regola[2])
+        stato = stato_di_oggi(percorso, oggi)
+        if stato and stato["giorno"] == giorno:
+            stato["ore_normali"] = ore  # oggi resta l'orario cambiato; la regola torna da domani
+            scrivi_stato(stato, percorso)
+        else:
+            timekpr.ore(giorno, ore)
+
+
 def secondi_di_oggi(adesso: datetime.datetime) -> int:
     return adesso.hour * 3600 + adesso.minute * 60 + adesso.second
 
 
 # --- La finestra -------------------------------------------------------------------------------------
 
-def finestra_principale(timekpr: Timekpr, percorso: Path):
+def finestra_principale(comando: str, elenco: list[tuple[str, str]], cartella: Path):
+    """La finestra; 'elenco': (account, nome) dei bambini. Con più di un bambino, in alto "Per chi:"."""
     import gi
     gi.require_version("Gtk", "3.0")
     from gi.repository import Gio, GLib, Gtk
@@ -360,6 +409,9 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
     class Pannello(Gtk.Window):
         def __init__(self) -> None:
             super().__init__(title="Tempo di gioco")
+            self.account = elenco[0][0]
+            self.timekpr = Timekpr(comando, self.account)
+            self.percorso = file_stato(self.account, cartella)
             self.set_position(Gtk.WindowPosition.CENTER)
             self.set_resizable(False)
             self.connect("destroy", Gtk.main_quit)
@@ -373,6 +425,17 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
 
             scatola = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=16)
             self.add(scatola)
+            if len(elenco) > 1:  # più bambini: per chi sono le modifiche
+                chi = Gtk.Box(spacing=10)
+                chi.pack_start(etichetta("<b>Per chi:</b>", markup=True), False, False, 0)
+                self.chi = Gtk.ComboBoxText()
+                for account, nome in elenco:
+                    self.chi.append(account, nome)
+                self.chi.set_active(0)
+                self.chi.connect("changed", self._cambia_account)
+                chi.pack_start(self.chi, False, False, 0)
+                scatola.pack_start(chi, False, False, 0)
+                scatola.pack_start(Gtk.Separator(), False, False, 2)
             parti = Gtk.Box(spacing=20)  # affiancate: la finestra sta anche in uno schermo basso (768 punti)
             parti.pack_start(self._parte_oggi(), False, False, 0)
             parti.pack_start(Gtk.Separator(orientation=Gtk.Orientation.VERTICAL), False, False, 0)
@@ -383,7 +446,7 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
             scatola.pack_start(self.messaggio, False, False, 0)
             fondo = Gtk.Box(spacing=8)
             self.avanzate = Gtk.Button(label="Impostazioni avanzate")
-            self.avanzate.set_tooltip_text("Il pannello completo di timekpr, per i casi rari")
+            self.avanzate.set_tooltip_text("Il pannello completo di self.timekpr, per i casi rari")
             self.avanzate.connect("clicked", self._apri_avanzate)
             fondo.pack_start(self.avanzate, False, False, 0)
             chiudi = Gtk.Button(label="Chiudi")
@@ -393,6 +456,14 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
 
             self.ricarica()
             GLib.timeout_add_seconds(AGGIORNA_S, self._aggiorna_dopo)
+
+        def _cambia_account(self, combo) -> None:
+            self.account = combo.get_active_id()
+            self.timekpr = Timekpr(comando, self.account)
+            self.percorso = file_stato(self.account, cartella)
+            self.messaggio.set_text("")
+            self.orario_scelte = None
+            self.ricarica()
 
         # --- costruzione ---
 
@@ -424,7 +495,7 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
                                              ("−15 min", "-", 15)):
                 pulsante = Gtk.Button(label=testo)
                 pulsante.connect("clicked", lambda _b, o=operazione, m=minuti: self._azione(
-                    lambda: timekpr.tempo(o, m * 60),
+                    lambda: self.timekpr.tempo(o, m * 60),
                     f"{'Aggiunti' if o == '+' else 'Tolti'} {m} minuti per oggi."))
                 pulsanti.pack_start(pulsante, False, False, 0)
             parte.pack_start(pulsanti, False, False, 0)
@@ -492,8 +563,14 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
             parte.pack_start(self.nota_regole, False, False, 0)
             salva = Gtk.Button(label="Salva le regole")
             salva.connect("clicked", self._salva_regole)
-            riga = Gtk.Box()
+            riga = Gtk.Box(spacing=8)
             riga.pack_end(salva, False, False, 0)
+            self.a_tutti = Gtk.Button(label="Applica a tutti i bambini")
+            self.a_tutti.set_tooltip_text("Salva queste regole per tutti i bambini, non solo per quello scelto in alto")
+            self.a_tutti.connect("clicked", self._applica_a_tutti)
+            self.a_tutti.set_no_show_all(True)
+            self.a_tutti.set_visible(len(elenco) > 1)
+            riga.pack_end(self.a_tutti, False, False, 0)
             parte.pack_start(riga, False, False, 0)
             return parte
 
@@ -503,13 +580,13 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
             """Tutto da capo: anche le regole (dopo averle salvate o dopo le impostazioni avanzate)."""
             oggi = datetime.date.today()
             try:
-                fatto = ripristina(timekpr, percorso, oggi)  # se il servizio non l'ha ancora fatto
+                fatto = ripristina(self.timekpr, self.percorso, oggi)  # se il servizio non l'ha ancora fatto
                 if fatto:
                     print(fatto, file=sys.stderr)
             except (ErroreTimekpr, OSError) as errore:
                 print(f"Orario di ieri non rimesso: {errore}", file=sys.stderr)
             try:
-                self.info = timekpr.info()
+                self.info = self.timekpr.info()
             except (ErroreTimekpr, OSError) as errore:
                 self.errore(str(errore))
                 return
@@ -520,7 +597,7 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
             """Ogni AGGIORNA_S secondi, senza bloccare la finestra."""
             if self.lettura is None and self.avanzate_pid is None:
                 try:
-                    self.lettura = Gio.Subprocess.new([timekpr.comando, "--userinfo", timekpr.utente],
+                    self.lettura = Gio.Subprocess.new([self.timekpr.comando, "--userinfo", self.timekpr.utente],
                                                       Gio.SubprocessFlags.STDOUT_PIPE)
                     self.lettura.communicate_utf8_async(None, None, self._letto)
                 except GLib.Error:
@@ -549,7 +626,7 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
             self.oggi_data = adesso.date()
             giorno = self.oggi_data.isoweekday()
             oggi = situazione(self.info, giorno, secondi_di_oggi(adesso))
-            stato = stato_di_oggi(percorso, self.oggi_data)
+            stato = stato_di_oggi(self.percorso, self.oggi_data)
             self.titolo_oggi.set_markup(f"<b>OGGI</b> · {data_in_parole(self.oggi_data)}")
             self.valori["ancora"].set_markup(f"<b>{durata(oggi.disponibili)}</b>")
             self.valori["giocato"].set_text(durata(oggi.giocato))
@@ -593,7 +670,7 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
 
         def mostra_regole(self) -> None:
             limiti = limiti_settimana(self.info)
-            stato = stato_di_oggi(percorso, datetime.date.today())
+            stato = stato_di_oggi(self.percorso, datetime.date.today())
             self.regole_lette = []
             for giorno, (minuti, dalle, alle, nota) in enumerate(self.righe, start=1):
                 ore = self.info.get(f"ALLOWED_HOURS_{giorno}", "")
@@ -636,14 +713,14 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
         def _azione(self, fai, riuscito: str, regole: bool = False) -> None:
             """Esegue fai(), poi rilegge timekpr e mostra com'è andata."""
             try:
-                self.info = timekpr.info()  # dati freschi (e conteggi azzerati se è cambiato il giorno)
+                self.info = self.timekpr.info()  # dati freschi (e conteggi azzerati se è cambiato il giorno)
                 fai()
             except (ErroreTimekpr, OSError) as errore:
                 self.errore(str(errore))
             else:
                 self.bene(riuscito)
             try:
-                self.info = timekpr.info()
+                self.info = self.timekpr.info()
             except ErroreTimekpr as errore:
                 self.errore(str(errore))
                 return
@@ -653,18 +730,18 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
 
         def _porta_a(self, _pulsante) -> None:
             minuti = self.porta_minuti.get_value_as_int()
-            self._azione(lambda: timekpr.tempo("=", minuti * 60), f"Per oggi le restano {durata(minuti * 60)}.")
+            self._azione(lambda: self.timekpr.tempo("=", minuti * 60), f"Per oggi restano {durata(minuti * 60)}.")
 
         def _orario_oggi(self, fine: int, riuscito: str) -> None:
             def fai() -> None:
                 oggi = datetime.date.today()
                 # dalla solita ora di inizio (anche dopo "Senza limiti", che parte da mezzanotte)
-                stato = stato_di_oggi(percorso, oggi)
+                stato = stato_di_oggi(self.percorso, oggi)
                 normale = orario_da_timekpr(stato["ore_normali"]) if stato else None
                 attuale = normale[:2] if normale else situazione(self.info, oggi.isoweekday(), 0).orario
                 adesso_min = secondi_di_oggi(datetime.datetime.now()) // 60
                 inizio = attuale[0] if attuale else min(adesso_min // PASSO_MIN * PASSO_MIN, fine - PASSO_MIN)
-                cambia_orario_oggi(timekpr, self.info, oggi, min(inizio, fine - PASSO_MIN), fine, percorso)
+                cambia_orario_oggi(self.timekpr, self.info, oggi, min(inizio, fine - PASSO_MIN), fine, self.percorso)
             self._azione(fai, riuscito)
 
         def _fino_alle(self, _pulsante) -> None:
@@ -679,9 +756,9 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
         def _senza_limiti(self, _pulsante) -> None:
             def fai() -> None:
                 oggi = datetime.date.today()
-                cambia_orario_oggi(timekpr, self.info, oggi, 0, GIORNO_MIN, percorso, senza_limiti=True)
+                cambia_orario_oggi(self.timekpr, self.info, oggi, 0, GIORNO_MIN, self.percorso, senza_limiti=True)
                 # fino a mezzanotte: da domani timekpr riparte dalla regola
-                timekpr.tempo("=", max(60, 24 * 3600 - secondi_di_oggi(datetime.datetime.now())))
+                self.timekpr.tempo("=", max(60, 24 * 3600 - secondi_di_oggi(datetime.datetime.now())))
             self._azione(fai, "Oggi senza limiti fino a mezzanotte.")
 
         def _basta(self, _pulsante) -> None:
@@ -692,47 +769,65 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
             risposta = domanda.run()
             domanda.destroy()
             if risposta == Gtk.ResponseType.YES:
-                self._azione(lambda: timekpr.tempo("=", 0), "Per oggi il tempo è finito.")
+                self._azione(lambda: self.timekpr.tempo("=", 0), "Per oggi il tempo è finito.")
 
         def _torna_normale(self, _pulsante) -> None:
-            self._azione(lambda: torna_normale(timekpr, self.info, datetime.date.today(), percorso),
+            self._azione(lambda: torna_normale(self.timekpr, self.info, datetime.date.today(), self.percorso),
                          "Oggi valgono di nuovo le regole normali.", regole=True)
 
-        def _salva_regole(self, _pulsante) -> None:
+        def _regole_valide(self, tutte: bool = False) -> list | None:
+            """Le regole scelte, o None (con il messaggio) se manca qualcosa. Con 'tutte' ogni giorno deve
+            avere l'orario (per "Applica a tutti i bambini")."""
             if not self.regole_lette:
                 self.errore("timekpr non risponde: le regole non sono state lette.")
-                return
+                return None
             regole = [self._regola(g) for g in range(1, 8)]
             for giorno, (_minuti, dalle, alle) in enumerate(regole, start=1):
-                if regole[giorno - 1][1:] != self.regole_lette[giorno - 1][1:] and (dalle is None or alle is None):
+                cambiato = regole[giorno - 1][1:] != self.regole_lette[giorno - 1][1:]
+                if (cambiato or tutte) and (dalle is None or alle is None):
                     self.errore(f"{GIORNI[giorno - 1].capitalize()}: scegli da che ora a che ora.")
-                    return
+                    return None
                 if dalle is not None and alle is not None and alle <= dalle:
                     self.errore(f"{GIORNI[giorno - 1].capitalize()}: l'ora di fine deve venire dopo quella "
                                 "di inizio.")
-                    return
+                    return None
+            return regole
+
+        def _salva_regole(self, _pulsante) -> None:
+            regole = self._regole_valide()
+            if regole is None:
+                return
+
+            def fai() -> None:
+                applica_regole(self.timekpr, self.info, regole, self.regole_lette, datetime.date.today(), self.percorso)
+            self._azione(fai, "Regole salvate.", regole=True)
+
+        def _applica_a_tutti(self, _pulsante) -> None:
+            regole = self._regole_valide(tutte=True)
+            if regole is None:
+                return
+            altri = [(a, n) for a, n in elenco if a != self.account]
+            domanda = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                        buttons=Gtk.ButtonsType.YES_NO, text="Applicare a tutti i bambini?")
+            domanda.format_secondary_text(
+                f"Minuti e orari di tutti i giorni diventano questi per {', '.join(n for _a, n in elenco)}. "
+                "Il tempo di oggi (minuti aggiunti o tolti, orario solo per oggi) non cambia.")
+            risposta = domanda.run()
+            domanda.destroy()
+            if risposta != Gtk.ResponseType.YES:
+                return
 
             def fai() -> None:
                 oggi = datetime.date.today()
-                minuti = [regola[0] for regola in regole]
-                if (minuti != [letta[0] for letta in self.regole_lette]
-                        or self.info.get("ALLOWED_WEEKDAYS") != "1;2;3;4;5;6;7"):
-                    timekpr.limiti([m * 60 for m in minuti])
-                for giorno, (regola, letta) in enumerate(zip(regole, self.regole_lette), start=1):
-                    if regola[1:] == letta[1:]:
-                        continue  # orario non toccato: resta com'è (anche con più fasce)
-                    ore = orario_per_timekpr(regola[1], regola[2])
-                    stato = stato_di_oggi(percorso, oggi)
-                    if stato and stato["giorno"] == giorno:
-                        stato["ore_normali"] = ore  # oggi resta l'orario cambiato; la regola torna da domani
-                        scrivi_stato(stato, percorso)
-                    else:
-                        timekpr.ore(giorno, ore)
-            self._azione(fai, "Regole salvate.", regole=True)
+                applica_regole(self.timekpr, self.info, regole, self.regole_lette, oggi, self.percorso)
+                for account, _nome in altri:
+                    altro = Timekpr(self.timekpr.comando, account)
+                    applica_regole(altro, altro.info(), regole, None, oggi, file_stato(account, cartella))
+            self._azione(fai, "Regole salvate per tutti i bambini.", regole=True)
 
         def _apri_avanzate(self, _pulsante) -> None:
             try:
-                pid, *_ = GLib.spawn_async([timekpr.comando], flags=GLib.SpawnFlags.SEARCH_PATH
+                pid, *_ = GLib.spawn_async([self.timekpr.comando], flags=GLib.SpawnFlags.SEARCH_PATH
                                            | GLib.SpawnFlags.DO_NOT_REAP_CHILD)
             except GLib.Error as errore:
                 self.errore(f"Il pannello di timekpr non si apre: {errore.message}")
@@ -753,25 +848,31 @@ def finestra_principale(timekpr: Timekpr, percorso: Path):
 
 
 def main(argomenti: list[str]) -> int:
-    if argomenti[1:] == ["--ripristina"]:  # servizio tempo-bambina-ripristina, come root
-        timekpr = Timekpr(TIMEKPRA_ROOT)
-        if not STATO.exists():
-            return 0
-        for _ in range(60):  # all'accensione timekpr può non essere ancora pronto
+    sposta_stato_vecchio()
+    if argomenti[1:] == ["--ripristina"]:  # servizio tempo-bambina-ripristina, come root: tutti i bambini
+        esito = 0
+        for account in account_giochi.elenco():
+            percorso = file_stato(account)
+            if not percorso.exists():
+                continue
+            timekpr = Timekpr(TIMEKPRA_ROOT, account)
+            for _ in range(60):  # all'accensione timekpr può non essere ancora pronto
+                try:
+                    timekpr.info()
+                    break
+                except ErroreTimekpr:
+                    time.sleep(2)
             try:
-                timekpr.info()
-                break
-            except ErroreTimekpr:
-                time.sleep(2)
-        try:
-            fatto = ripristina(timekpr, STATO, datetime.date.today())
-        except ErroreTimekpr as errore:
-            print(f"Orario non rimesso: {errore}", file=sys.stderr)
-            return 1
-        if fatto:
-            print(fatto)
-        return 0
-    Pannello, Gtk = finestra_principale(Timekpr(), STATO)
+                fatto = ripristina(timekpr, percorso, datetime.date.today())
+            except ErroreTimekpr as errore:
+                print(f"{account}: orario non rimesso: {errore}", file=sys.stderr)
+                esito = 1
+                continue
+            if fatto:
+                print(f"{account}: {fatto}")
+        return esito
+    elenco = [(a, account_giochi.nome_da_mostrare(a)) for a in account_giochi.elenco()] or [(UTENTE, "")]
+    Pannello, Gtk = finestra_principale("timekpra", elenco, CARTELLA_STATI)
     Pannello().show_all()
     Gtk.main()
     return 0

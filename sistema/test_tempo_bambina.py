@@ -123,7 +123,7 @@ class ConTimekprFinto(unittest.TestCase):
         os.environ["FINTO_TIMEKPRA_STATO"] = str(self.cartella / "timekpr.json")
         os.environ.pop("FINTO_TIMEKPRA_ERRORE", None)
         self.tk = tb.Timekpr(str(QUI / "finto-timekpra"))
-        self.stato = self.cartella / "oggi.json"
+        self.stato = tb.file_stato("bambina", self.cartella)
 
     def finto(self) -> dict:
         return json.loads((self.cartella / "timekpr.json").read_text())
@@ -200,15 +200,53 @@ class TestOrarioDiOggi(ConTimekprFinto):
         ieri = OGGI - datetime.timedelta(days=1)
         self.stato.write_text(json.dumps({"data": ieri.isoformat(), "giorno": G, "ore_normali": normale}))
         self.tk.ore(G, "0;1;2")
-        vecchi = tb.STATO, tb.TIMEKPRA_ROOT
-        tb.STATO, tb.TIMEKPRA_ROOT = self.stato, self.tk.comando
+        # anche un secondo bambino con l'orario cambiato ieri
+        luca = tb.Timekpr(self.tk.comando, "gioca2")
+        normale_luca = luca.info()[f"ALLOWED_HOURS_{G}"]
+        stato_luca = tb.file_stato("gioca2", self.cartella)
+        stato_luca.write_text(json.dumps({"data": ieri.isoformat(), "giorno": G, "ore_normali": normale_luca}))
+        luca.ore(G, "5;6")
+        vecchi = tb.CARTELLA_STATI, tb.TIMEKPRA_ROOT, tb.account_giochi.elenco
+        tb.CARTELLA_STATI, tb.TIMEKPRA_ROOT = self.cartella, self.tk.comando
+        tb.account_giochi.elenco = lambda: ["bambina", "gioca2"]
         try:
             self.assertEqual(tb.main(["tempo-bambina", "--ripristina"]), 0)
             self.assertEqual(tb.main(["tempo-bambina", "--ripristina"]), 0)  # niente da fare
         finally:
-            tb.STATO, tb.TIMEKPRA_ROOT = vecchi
+            tb.CARTELLA_STATI, tb.TIMEKPRA_ROOT, tb.account_giochi.elenco = vecchi
         self.assertEqual(self.tk.info()[f"ALLOWED_HOURS_{G}"], normale)
+        self.assertEqual(luca.info()[f"ALLOWED_HOURS_{G}"], normale_luca)
         self.assertFalse(self.stato.exists())
+        self.assertFalse(stato_luca.exists())
+
+    def test_il_file_di_prima_diventa_quello_di_bambina(self):
+        vecchio = self.cartella / "oggi.json"
+        vecchio.write_text("{}")
+        tb.sposta_stato_vecchio(self.cartella)
+        self.assertFalse(vecchio.exists())
+        self.assertEqual(self.stato.read_text(), "{}")
+
+    def test_applica_le_regole_a_un_altro_bambino(self):
+        """"Applica a tutti i bambini": tutti i minuti e gli orari, anche senza le regole lette prima."""
+        luca = tb.Timekpr(self.tk.comando, "gioca2")
+        regole = [(45, 9 * 60, 18 * 60)] * 5 + [(90, 10 * 60, 20 * 60 + 30)] * 2
+        tb.applica_regole(luca, luca.info(), regole, None, OGGI, tb.file_stato("gioca2", self.cartella))
+        info = luca.info()
+        self.assertEqual(info["LIMITS_PER_WEEKDAYS"], ";".join(["2700"] * 5 + ["5400"] * 2))
+        self.assertEqual(info["ALLOWED_HOURS_1"], tb.orario_per_timekpr(9 * 60, 18 * 60))
+        self.assertEqual(info["ALLOWED_HOURS_7"], tb.orario_per_timekpr(10 * 60, 20 * 60 + 30))
+        self.assertNotEqual(self.tk.info()["LIMITS_PER_WEEKDAYS"], info["LIMITS_PER_WEEKDAYS"])  # bambina no
+
+    def test_applica_le_regole_e_l_orario_solo_per_oggi(self):
+        """Se oggi l'altro bambino ha l'orario cambiato solo per oggi, la regola nuova va nel file di oggi."""
+        luca = tb.Timekpr(self.tk.comando, "gioca2")
+        percorso = tb.file_stato("gioca2", self.cartella)
+        tb.cambia_orario_oggi(luca, luca.info(), OGGI, 8 * 60, 22 * 60, percorso)
+        oggi_ore = luca.info()[f"ALLOWED_HOURS_{G}"]
+        regole = [(30, 9 * 60, 17 * 60)] * 7
+        tb.applica_regole(luca, luca.info(), regole, None, OGGI, percorso)
+        self.assertEqual(luca.info()[f"ALLOWED_HOURS_{G}"], oggi_ore)              # oggi resta com'è
+        self.assertEqual(tb.leggi_stato(percorso)["ore_normali"], tb.orario_per_timekpr(9 * 60, 17 * 60))
 
     def test_stato_non_valido(self):
         self.stato.write_text(json.dumps({"data": "ieri", "giorno": 9, "ore_normali": "x"}))

@@ -2941,6 +2941,21 @@ class ProgressiDelGenitore(unittest.TestCase):
         self.assertTrue(comando.cancella_avventura(progressi.FILE, utente=None))   # con le stelle: c'è
         self.assertEqual(progressi.Progressi(progressi.FILE).stelle(), 0)                    # cancellate anche loro
 
+    def test_i_progressi_di_un_altro_bambino(self):
+        """--account: i progressi dell'account scelto; solo gli account dei giochi."""
+        comando = self.carica("progressi-giochi")
+        letti = []
+        with tempfile.TemporaryDirectory() as cartella, \
+                unittest.mock.patch.object(comando.os, "geteuid", lambda: 0), \
+                unittest.mock.patch.object(comando.account_giochi, "elenco", lambda: ["bambina", "gioca2"]), \
+                unittest.mock.patch.object(comando, "file_della_bambina",
+                                           lambda utente="bambina": letti.append(utente) or Path(cartella) / utente):
+            self.assertEqual(comando.main(["--account", "gioca2", "elenco"]), 0)
+            self.assertEqual(comando.main(["elenco"]), 0)
+            self.assertEqual(letti, ["gioca2", "bambina"])
+            self.assertEqual(comando.main(["--account", "genitore", "elenco"]), 2)
+            self.assertEqual(comando.main(["--account"]), 2)
+
     def test_la_riga_della_finestra(self):
         try:
             finestra = self.carica("progressi-bambina")

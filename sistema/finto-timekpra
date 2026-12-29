@@ -6,6 +6,7 @@ Tiene lo stato in FINTO_TIMEKPRA_STATO (JSON) e imita timekpr-next 0.5.4: le for
 di checkAndSetTimeLeft, il formato delle ore quello di printUserConfig. Come il vero, finisce sempre con 0 e, se
 non riesce, scrive il motivo. FINTO_TIMEKPRA_ERRORE: un messaggio da dare a ogni comando che cambia qualcosa.
 Senza argomenti (il pannello completo) non fa nulla.
+Per l'account "bambina" lo stato è FINTO_TIMEKPRA_STATO; per gli altri account un file accanto (timekpr-gioca2.json).
 """
 
 import datetime
@@ -47,6 +48,9 @@ def main(argomenti: list[str]) -> int:
     if not argomenti:
         return 0
     percorso = Path(os.environ["FINTO_TIMEKPRA_STATO"])
+    utente = argomenti[1] if len(argomenti) > 1 else "bambina"
+    if utente != "bambina":  # più account dei giochi: uno stato per account, accanto
+        percorso = percorso.with_name(f"{percorso.stem}-{utente}{percorso.suffix}")
     stato = leggi(percorso)
     comando = argomenti[0]
     if comando != "--userinfo" and os.environ.get("FINTO_TIMEKPRA_ERRORE"):

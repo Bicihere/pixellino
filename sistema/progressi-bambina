@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 """Finestra "Progressi dei giochi" del genitore (menu del tasto destro).
 
-Per ogni gioco di "Gioca con Pixellino": fin dove è arrivata la bambina (livello, stelline, sfida) e il tasto
+Per ogni gioco di "Gioca con Pixellino" (con più bambini, di quello scelto in alto): fin dove è arrivato (livello, stelline, sfida) e il tasto
 per cancellarne i progressi, così il gioco riparte dal livello 1. Serve per esempio dopo aver provato un gioco
 che poi cambia (richiesta del genitore, 26 dicembre). Sotto, la modalità avventura: fin dove è arrivata e il
 tasto per farla ricominciare dalla prima casella (richiesta del genitore, con il guardiano). Legge e cancella /usr/local/sbin/progressi-giochi, come
@@ -10,18 +10,24 @@ davanti allo schermo.
 """
 
 import subprocess
+import sys
+from pathlib import Path
 
 import gi
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import GLib, Gtk  # noqa: E402
 
+sys.path[:0] = ["/usr/local/lib/pixellino", str(Path(__file__).resolve().parent)]
+import account_giochi  # noqa: E402
+
 COMANDO = ["pkexec", "/usr/local/sbin/progressi-giochi"]
 
 
-def esegui(*argomenti: str) -> tuple[bool, str]:
+def esegui(account: str, *argomenti: str) -> tuple[bool, str]:
     try:
-        uscita = subprocess.run(COMANDO + list(argomenti), capture_output=True, text=True, timeout=60)
+        uscita = subprocess.run(COMANDO + ["--account", account] + list(argomenti), capture_output=True,
+                                text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired) as errore:
         return False, str(errore)
     return uscita.returncode == 0, uscita.stdout if uscita.returncode == 0 else uscita.stderr.strip()
@@ -64,6 +70,20 @@ class Finestra(Gtk.Window):
 
         scatola = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=16)
         self.add(scatola)
+        bambini = [(a, account_giochi.nome_da_mostrare(a)) for a in account_giochi.elenco()] or [("bambina", "")]
+        self.account = bambini[0][0]
+        if len(bambini) > 1:  # più bambini: di chi sono i progressi
+            chi = Gtk.Box(spacing=10)
+            titolo_chi = Gtk.Label()
+            titolo_chi.set_markup("<b>Per chi:</b>")
+            chi.pack_start(titolo_chi, False, False, 0)
+            scelta = Gtk.ComboBoxText()
+            for account, nome in bambini:
+                scelta.append(account, nome)
+            scelta.set_active(0)
+            scelta.connect("changed", self._cambia_account)
+            chi.pack_start(scelta, False, False, 0)
+            scatola.pack_start(chi, False, False, 0)
         spiegazione = Gtk.Label(xalign=0, wrap=True)
         spiegazione.set_markup(
             "<b>I progressi in «Gioca con Pixellino».</b>\n"
@@ -84,10 +104,15 @@ class Finestra(Gtk.Window):
         self.show_all()
         self._riempi()
 
+    def _cambia_account(self, scelta) -> None:
+        self.account = scelta.get_active_id()
+        self.stato.set_text("")
+        self._riempi()
+
     def _riempi(self) -> None:
         for figlio in self.griglia.get_children():
             self.griglia.remove(figlio)
-        riuscito, uscita = esegui("elenco")
+        riuscito, uscita = esegui(self.account, "elenco")
         if not riuscito:
             self.stato.set_markup("<b>Non riesco a leggere i progressi.</b>\n" + GLib.markup_escape_text(uscita))
             return
@@ -117,7 +142,7 @@ class Finestra(Gtk.Window):
         self.tasto_avventura.connect("clicked", self._cancella_avventura)
         self.griglia.attach(self.tasto_avventura, 4, fondo + 1, 1, 1)
         self.griglia.show_all()
-        riuscito, uscita = esegui("avventura")
+        riuscito, uscita = esegui(self.account, "avventura")
         try:
             nome, _numero, caselle, quante, torri, tutte, aiutato, *stelle = uscita.strip().split("\t")
             stelle, stella = (int(stelle[0]), int(stelle[1])) if len(stelle) >= 2 else (0, 1)
@@ -140,7 +165,7 @@ class Finestra(Gtk.Window):
         domanda.destroy()
         if risposta != Gtk.ResponseType.OK:
             return
-        riuscito, uscita = esegui("cancella", gioco)
+        riuscito, uscita = esegui(self.account, "cancella", gioco)
         if riuscito:
             self.stato.set_markup(f"I progressi di «{GLib.markup_escape_text(nome)}» sono cancellati.")
         else:
@@ -161,7 +186,7 @@ class Finestra(Gtk.Window):
         domanda.destroy()
         if risposta != Gtk.ResponseType.OK:
             return
-        riuscito, uscita = esegui("cancella-avventura")
+        riuscito, uscita = esegui(self.account, "cancella-avventura")
         if riuscito:
             self.stato.set_markup("I progressi dell'avventura sono cancellati: si ricomincia dalla prima casella.")
         else:
