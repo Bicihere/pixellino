@@ -7,7 +7,9 @@ Description=Procedura guidata di Pixellino
 # dopo un errore, quando installa.sh l'ha già attivata)
 After=network-online.target systemd-user-sessions.service plymouth-quit-wait.service
 Wants=network-online.target
-Before=getty@tty1.service
+# display-manager: dopo l'installazione dalla chiavetta live la schermata di accesso c'è già e partirebbe
+# subito con i giochi, davanti alla procedura; così aspetta (e la procedura finisce con un riavvio)
+Before=getty@tty1.service display-manager.service
 ConditionPathExists=!/etc/giochi/scelte.conf
 
 [Service]
