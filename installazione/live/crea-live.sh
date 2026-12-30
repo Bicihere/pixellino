@@ -101,6 +101,14 @@ cd /var/cache/pixellino/grub && apt-get download -q grub-efi-amd64 grub-pc && cd
 rm -f /etc/ssh/ssh_host_*
 : >/etc/machine-id
 rm -f /var/lib/dbus/machine-id
+# Il segno "già aggiornato" di systemd (ConditionNeedsUpdate): senza, a ogni avvio della chiavetta (e al primo
+# dopo l'installazione) si rifanno la cache delle librerie, l'elenco dei dispositivi e il catalogo del
+# registro, leggendo tutto dalla chiavetta compressa: più di due minuti con la schermata ferma (prove in QEMU
+# con KVM, 30 dicembre). Qui sono già aggiornati.
+ldconfig
+systemd-hwdb update
+journalctl --update-catalog
+touch /etc/.updated /var/.updated
 # Per la ISO, fuori dall'immagine (crea-live.sh li prende da /tmp/fuori): kernel, initrd e i file di avvio
 mkdir -p /tmp/fuori
 cp /boot/vmlinuz-* /tmp/fuori/vmlinuz
