@@ -130,7 +130,7 @@ class TestProveSulPortatile(unittest.TestCase):
         servizio = (PROGETTO / "installazione" / "giochi-primo-avvio.service").read_text()
         dopo = next(r for r in servizio.splitlines() if r.startswith("After="))
         self.assertNotIn("plymouth-quit-wait", dopo)
-        self.assertIn("ExecStartPre=-/usr/bin/plymouth quit", servizio)
+        self.assertIn("timeout 10 plymouth quit || pkill -KILL -x plymouthd", servizio)
         self.assertIn("display-manager.service", servizio)
 
     def test_grub_pc_sa_su_quale_disco(self):

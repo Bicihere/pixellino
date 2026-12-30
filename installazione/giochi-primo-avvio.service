@@ -15,8 +15,11 @@ ConditionPathExists=!/etc/giochi/scelte.conf
 
 [Service]
 Type=oneshot
-# la schermata di accensione di Pixellino non deve coprire la procedura ("-": va bene anche senza plymouth)
-ExecStartPre=-/usr/bin/plymouth quit
+# La schermata di accensione di Pixellino non deve coprire la procedura ("-": va bene anche senza plymouth).
+# A volte (al primo avvio dopo l'installazione, quando l'avvio è lento) "plymouth quit" non torna più e la
+# procedura resta ferma dietro uno schermo nero (prove in QEMU con KVM, 30 dicembre): dopo 10 secondi
+# plymouth si ferma d'autorità; TTYReset qui sotto rimette la console in modo testo.
+ExecStartPre=-/bin/sh -c 'timeout 10 plymouth quit || pkill -KILL -x plymouthd'
 ExecStart=/usr/local/sbin/procedura-guidata
 StandardInput=tty
 StandardOutput=tty

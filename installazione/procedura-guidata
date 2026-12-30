@@ -92,7 +92,7 @@ domande() {
 	ORA_FINE=$(chiedi --inputbox "Fino a che ora può giocare?\n\n(un'ora intera, da $((ORA_INIZIO + 1)) a 24: alle 20 vuol dire fino alle 20:00)" 0 60 "${ORA_FINE:-20}") || return 1
 	numero_tra "$ORA_FINE" $((ORA_INIZIO + 1)) 24 || { avvisa "Scrivi un'ora da $((ORA_INIZIO + 1)) a 24."; return 2; }
 
-	PASSWORD=$(chiedi --passwordbox "Scegli una password per le impostazioni di \"Esercizi\" (quali attività mostrare e a che livello).\n\nÈ a parte, ma puoi usare la stessa del genitore. Non va detta a chi gioca." 13 64) || return 1
+	PASSWORD=$(chiedi --passwordbox "Scegli una password per le impostazioni di \"Esercizi\" (quali attività mostrare e a che livello).\n\nPuoi usare la stessa password del genitore. Non va detta a chi gioca." 13 64) || return 1
 	[ -n "$PASSWORD" ] || { avvisa "La password non può essere vuota."; return 2; }
 	# Le finestre della password hanno l'altezza fissa: con quella automatica whiptail ne mostra solo la
 	# prima riga di testo, o nessuna se è una sola (provato il 24 dicembre: compariva solo il campo)

@@ -44,13 +44,25 @@ accanto() {   # accanto MENU NOMI PRIMO (PRIMO: il sistema che parte se non si t
 	rm -f "$STATO/menu-mint"            # il segno delle versioni precedenti
 }
 
-[ -d /sys/firmware/efi ] || { echo "avvio-accanto: avvio non UEFI, nulla da fare"; accanto nessuno ""; exit 0; }
+# Solo Pixellino sul computer: il menu di GRUB (blu, in inglese, "Advanced options") non serve ai bambini.
+# Nascosto, come accanto agli altri sistemi; tenendo premuto Esc all'accensione compare ancora.
+solo_pixellino() {
+	cat >/etc/default/grub.d/50-pixellino.cfg <<-FINE
+	# Solo Pixellino sul computer (installazione/avvio-accanto): menu nascosto, Esc per vederlo
+	GRUB_TIMEOUT_STYLE=hidden
+	GRUB_TIMEOUT=2
+	FINE
+	update-grub
+	accanto nessuno ""
+}
+
+[ -d /sys/firmware/efi ] || { echo "avvio-accanto: avvio non UEFI, solo Pixellino"; solo_pixellino; exit 0; }
 esp=$(findmnt -n -o UUID /boot/efi)
 noi=$(findmnt -n -o SOURCE /)
 sistemi=$(altri_sistemi /boot/efi "$esp" "$noi")
 if [ -z "$sistemi" ]; then
-	echo "avvio-accanto: nessun altro sistema, nulla da fare"
-	accanto nessuno ""
+	echo "avvio-accanto: nessun altro sistema"
+	solo_pixellino
 	exit 0
 fi
 nomi=$(echo "$sistemi" | elenco_nomi)
