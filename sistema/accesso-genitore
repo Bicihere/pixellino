@@ -18,6 +18,9 @@ la finestra mostra quello nuovo, da scrivere al posto del vecchio.
   accesso-genitore           la domanda vera
   accesso-genitore --prova   la domanda, ma "Sì" scrive solo cosa farebbe; il codice di recupero giusto è
                              PROVA, e non cambia niente
+  accesso-genitore --prova --live   come dalla chiavetta live
+
+Dalla chiavetta live (progetto-live.md) il genitore non c'è ancora: la finestra lo dice e basta.
 """
 
 from __future__ import annotations
@@ -39,6 +42,8 @@ DOMANDA = "Vuoi entrare come genitore?"
 SPIEGAZIONE = "I giochi aperti si chiudono."
 SI = "Sì, entra"
 NO = "No, continua a giocare"
+SEGNO_LIVE = Path("/run/pixellino/live")
+"""Pixellino parte dalla chiavetta live (sistema/pixellino-live): non c'è ancora un genitore."""
 DIMENTICATA = "Ho dimenticato la password"
 RECUPERO = ["pkexec", "/usr/local/sbin/codice-recupero", "reimposta"]
 CODICE_DI_PROVA = "K7QM-3XRA-PZ9D"
@@ -151,7 +156,7 @@ def pulsante(testo: str, azione, forte: bool = False, classe: str = "comando") -
 
 
 class Domanda(Gtk.Window):
-    def __init__(self, prova: bool):
+    def __init__(self, prova: bool, live: bool = False):
         super().__init__(title="Accesso del genitore")
         self.prova = prova
         # Un "dialog" e non una finestra normale: openbox.xml ingrandisce a tutto schermo le finestre normali.
@@ -169,12 +174,13 @@ class Domanda(Gtk.Window):
         self.pagine.add_named(self._pagina_domanda(), "domanda")
         self.pagine.add_named(self._pagina_recupero(), "recupero")
         self.pagine.add_named(self._pagina_fatto(), "fatto")
+        self.pagine.add_named(self._pagina_live(), "live")
         self.add(self.pagine)
 
         self.connect("key-press-event", self._tasto)
         self.connect("destroy", Gtk.main_quit)
         self.show_all()
-        self.mostra("domanda")
+        self.mostra("live" if live else "domanda")
         self.present()
 
     def _colonna(self, *elementi) -> Gtk.Box:
@@ -196,6 +202,14 @@ class Domanda(Gtk.Window):
         return self._colonna(etichetta("🔑", "disegno"), etichetta(DOMANDA, "messaggio"),
                              etichetta(SPIEGAZIONE, "spiegazione"),
                              self._riga(pulsante(SI, self.entra), self.no), dimenticata)
+
+    def _pagina_live(self) -> Gtk.Widget:
+        self.va_bene = pulsante("Va bene", self.close, forte=True)
+        return self._colonna(etichetta("🔑", "disegno"),
+                             etichetta("Stai provando Pixellino dalla chiavetta", "messaggio"),
+                             etichetta("La parte del genitore c'è dopo l'installazione: chiudi e tocca «Installa "
+                                       "Pixellino».", "spiegazione"),
+                             self._riga(self.va_bene))
 
     def _pagina_recupero(self) -> Gtk.Widget:
         self.codice = Gtk.Entry(placeholder_text="ABCD-EFGH-JKMN", max_length=20)
@@ -239,6 +253,8 @@ class Domanda(Gtk.Window):
         self.pagine.set_visible_child_name(pagina)
         if pagina == "domanda":
             self.no.grab_focus()
+        elif pagina == "live":
+            self.va_bene.grab_focus()
         elif pagina == "recupero":
             for campo in (self.codice, self.password, self.ripetuta):
                 campo.set_text("")
@@ -309,7 +325,7 @@ def main() -> int:
     if lucchetto is None:
         return 0
     carica_stile()
-    Domanda(prova)
+    Domanda(prova, live=SEGNO_LIVE.exists() or (prova and "--live" in sys.argv[1:]))
     Gtk.main()
     return 0
 
