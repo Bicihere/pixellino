@@ -6,6 +6,14 @@ in alto. Per pubblicare una versione: aggiungere qui la sezione, fare il commit,
 Un'etichetta non si sposta più dopo che una chiavetta con quella versione è stata usata per installare, o dopo
 averla caricata su GitHub: per una correzione si fa una versione nuova.
 
+## versione-42
+
+- **Wi-Fi:** sulla scrivania c'è l'icona nuova **Wi-Fi**: mostra le reti qui vicino, si sceglie quella di casa
+  e si scrive la password; il computer la ricorda e si ricollega da solo. I bambini restano comunque senza
+  internet. La rete che c'era (cavo o Wi-Fi scelto nell'installazione) passa al nuovo sistema da sola: **dopo
+  l'aggiornamento riavvia il computer**.
+- **La chiavetta di installazione** funziona anche senza cavo: mostra le reti Wi-Fi e chiede la password.
+
 ## versione-41
 
 - **Più bambini sullo stesso computer:** sulla scrivania c'è l'icona nuova **Bambini**: aggiungi un bambino

@@ -13,7 +13,8 @@ senza cambiare nulla.
 Servono:
 
 - il computer, acceso almeno una volta con il suo sistema di sempre;
-- il cavo di rete collegato (l'installazione scarica i giochi da internet);
+- internet, con il cavo di rete o con il Wi-Fi (l'installazione scarica i giochi): il cavo, se c'è, è più
+  semplice e veloce;
 - una chiavetta USB da almeno 1 GB (verrà cancellata) e il file `pixellino-versione-N.iso`, che si scarica
   dalla pagina [Releases](https://github.com/Bicihere/pixellino/releases/latest) di Pixellino, nella sezione
   "Assets" (non "Source code", che è il codice);
@@ -70,7 +71,9 @@ partono. La chiavetta scritta così parte anche con il Secure Boot acceso: non s
    nel nome** se compare due volte. Se scegli l'altra, l'installazione se ne accorge, lo dice e riavvia.
 2. Compare il menu di Pixellino: scegli **Installa Pixellino** (la voce "solo testo" serve solo se la
    grafica non si vede bene).
-3. Lingua, tastiera, rete e programmi sono già impostati. Prima delle partizioni compare un breve
+3. Lingua, tastiera e programmi sono già impostati. Con il cavo la rete si imposta da sola; senza cavo
+   l'installatore mostra le reti Wi-Fi: scegli la tua e scrivi la sua password (di solito è sotto il
+   router). Prima delle partizioni compare un breve
    promemoria: premi **Continua**. Poi l'installatore chiede
    solo due cose:
    - **Metodo di partizionamento:** la prima voce è **"Installa Pixellino accanto a ..."**, con il nome del
@@ -150,6 +153,9 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
     progressi (non si può annullare; l'ultimo account resta). Con più bambini, all'accensione la schermata
     dei giochi chiede **"Chi gioca?"**: ognuno tocca il suo nome. Il pulsante **👥 Chi gioca?** in alto (e
     nella buonanotte, quando un bambino ha finito il suo tempo) fa giocare un altro;
+  - **Wi-Fi:** le reti qui vicino; **Collega** e la password per sceglierne una, **Dimentica** per non
+    ricollegarsi più. Il computer ricorda la rete e si ricollega da solo; i bambini restano comunque senza
+    internet;
   - **Aggiorna il sistema:** scarica e installa la nuova versione di Pixellino, se c'è (mostra prima le
     novità e chiede conferma);
   - **Terminale:** per dare comandi, per esempio se un aggiornamento non riesce;
@@ -183,7 +189,7 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
 | L'installazione dice "La chiavetta è partita nel modo sbagliato" | Al riavvio, nel menu di avvio del PC scegli la voce della chiavetta con "UEFI" nel nome |
 | L'installazione dice "C'è già un sistema della famiglia Debian" | Pixellino non può stare accanto a Debian o ai derivati che si avviano dalla sua stessa cartella (LMDE, MX Linux...): non è cambiato nulla |
 | Dopo l'installazione riparte l'installatore | La chiavetta è ancora inserita: spegni, togli la chiavetta, riaccendi |
-| La procedura guidata dice che non c'è internet | Controlla il cavo di rete e scegli "Riprova" |
+| La procedura guidata dice che non c'è internet | Controlla il cavo di rete, o che il router del Wi-Fi scelto nell'installazione sia acceso, e scegli "Riprova" |
 | La procedura guidata si ferma con un errore | Riaccendi il computer: la procedura riparte da capo |
 | Ho dimenticato la password del genitore | Dalla schermata dei giochi premi **Ctrl+Alt+G** → **Ho dimenticato la password** e usa il codice di recupero (vedi "Uso di tutti i giorni"). Se sei già nella schermata di accesso: in alto a destra il simbolo di spegnimento → **Riavvia**, e ripartono i giochi |
 | Ho dimenticato la password e ho perso anche il codice di recupero | Serve un altro sistema Linux: quello che c'è accanto a Pixellino (Mint, Ubuntu...) o una chiavetta "live" di Linux Mint (scegli "Prova Linux Mint"). Apri il Terminale e scrivi `lsblk -f`: la partizione di Pixellino è quella `ext4` di circa 20 GB creata con l'installazione (per esempio `/dev/sda5`). Poi `sudo mount /dev/sda5 /mnt`, `sudo chroot /mnt passwd genitore` (scrivi due volte la password nuova), `sudo umount /mnt` e riavvia. Da Pixellino crea poi un codice di recupero nuovo |

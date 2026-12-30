@@ -59,7 +59,7 @@ aspetta_internet() {
 	for _ in 1 2 3 4 5 6; do internet_ok && return 0; sleep 5; done
 	while ! internet_ok; do
 		chiedi --yes-button "Riprova" --no-button "Spegni" --yesno \
-			"Non riesco a collegarmi a internet.\n\nControlla che il cavo di rete sia collegato al computer e al router, poi scegli \"Riprova\"." 0 0 ||
+			"Non riesco a collegarmi a internet.\n\nControlla che il cavo di rete sia collegato al computer e al router (oppure, con il Wi-Fi, che il router sia acceso e vicino), poi scegli \"Riprova\"." 0 0 ||
 			{ poweroff; exit 1; }
 	done
 }

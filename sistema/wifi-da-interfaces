@@ -1,0 +1,163 @@
+#!/usr/bin/python3 -I
+"""Passa a NetworkManager la rete Wi-Fi scelta nell'installatore di Debian (progetto-live.md).
+
+L'installatore, se si collega con il Wi-Fi, scrive la rete in /etc/network/interfaces (wpa-ssid, wpa-psk) e
+la fa gestire a ifupdown. Così però la finestra "Wi-Fi" del genitore non la vede e non potrebbe cambiarla:
+NetworkManager lascia stare le schede scritte lì. Questo programma, lanciato da installa.sh, scrive la stessa
+rete come connessione di NetworkManager (che si ricollega da sola a ogni accensione) e toglie il blocco da
+/etc/network/interfaces, lasciandolo commentato con una nota. Vale dal riavvio dopo; fino ad allora la rete
+resta quella di ifupdown, quindi un aggiornamento in corso non perde la connessione.
+
+Passa anche il cavo, se è in dhcp senza altre opzioni: NetworkManager lo collega da solo (connessione
+automatica), e la finestra sa dire "Collegato con il cavo". Solo i blocchi semplici (dhcp, WPA con password):
+un indirizzo fisso o altre opzioni si lasciano come sono, e con loro tutta la scheda.
+
+    wifi-da-interfaces [INTERFACES [CARTELLA]]   (predefiniti: /etc/network/interfaces,
+                                                  /etc/NetworkManager/system-connections)
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+import uuid
+from pathlib import Path
+
+NOTA = "# Passato a NetworkManager da wifi-da-interfaces (finestra Wi-Fi del genitore):"
+INIZI = {"iface", "auto", "mapping", "source", "source-directory"}
+
+
+def inizia_blocco(riga: str) -> bool:
+    parola = riga.split()[:1]
+    return bool(parola) and (parola[0] in INIZI or parola[0].startswith("allow-"))
+
+
+def blocchi(righe: list[str]) -> list[tuple[int, int]]:
+    """(inizio, fine) di ogni blocco 'iface': dalla riga iface fino alla prossima riga che apre un'altra cosa
+    (iface, auto, allow-..., mapping, source)."""
+    uscita = []
+    for i, r in enumerate(righe):
+        if r.split()[:1] == ["iface"]:
+            fine = next((j for j in range(i + 1, len(righe)) if inizia_blocco(righe[j])), len(righe))
+            uscita.append((i, fine))
+    return uscita
+
+
+def leggi_blocco(righe: list[str], inizio: int, fine: int) -> dict | None:
+    """Il blocco, se è semplice: {'scheda', 'ssid', 'psk'} (ssid None per il cavo o per inet6). None se va
+    lasciato com'è (loopback, indirizzo fisso, altre opzioni)."""
+    parole = righe[inizio].split()
+    if len(parole) < 4 or parole[1] == "lo":
+        return None
+    famiglia, metodo = parole[2], parole[3]
+    if not ((famiglia == "inet" and metodo == "dhcp") or (famiglia == "inet6" and metodo in ("auto", "dhcp"))):
+        return None
+    opzioni = {}
+    for r in righe[inizio + 1:fine]:
+        r = r.strip()
+        if not r or r.startswith("#"):
+            continue
+        chiave, _, valore = r.partition(" ")
+        opzioni[chiave] = valore.strip()
+    if set(opzioni) - {"wpa-ssid", "wpa-psk"} or ("wpa-psk" in opzioni and "wpa-ssid" not in opzioni):
+        return None
+    ssid = opzioni.get("wpa-ssid")
+    if ssid and len(ssid) >= 2 and ssid[0] == ssid[-1] == '"':
+        ssid = ssid[1:-1]
+    return {"scheda": parole[1], "ssid": ssid, "psk": opzioni.get("wpa-psk")}
+
+
+def valore(testo: str) -> str:
+    """Un testo per il keyfile (formato GKeyFile): '\\' raddoppiata, spazi all'inizio e a capo con il loro codice."""
+    v = testo.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
+    return "\\s" + v[1:] if v.startswith(" ") else v
+
+
+def ssid_keyfile(ssid: str) -> str:
+    """Il nome della rete per il keyfile: com'è, oppure byte per byte ("67;97;115;97;") se ha un ';', che
+    NetworkManager leggerebbe come separatore."""
+    if ";" in ssid or ssid != ssid.strip():
+        return "".join(f"{b};" for b in ssid.encode("utf-8"))
+    return valore(ssid)
+
+
+def connessione(rete: dict) -> str:
+    """Il file della connessione Wi-Fi per NetworkManager (formato keyfile)."""
+    righe = ["[connection]", f"id={valore(rete['ssid'])}", f"uuid={uuid.uuid4()}", "type=wifi", "autoconnect=true",
+             "", "[wifi]", "mode=infrastructure", f"ssid={ssid_keyfile(rete['ssid'])}", ""]
+    if rete["psk"]:
+        righe += ["[wifi-security]", "key-mgmt=wpa-psk", f"psk={valore(rete['psk'])}", ""]
+    righe += ["[ipv4]", "method=auto", "", "[ipv6]", "method=auto", ""]
+    return "\n".join(righe)
+
+
+def nome_file(ssid: str) -> str:
+    sicuro = "".join(c if c.isalnum() or c in "-_ " else "_" for c in ssid).strip() or "wifi"
+    return f"{sicuro}.nmconnection"
+
+
+def passa(interfaces: Path, cartella: Path) -> list[str]:
+    """Fa il passaggio; restituisce cosa è passato: i nomi delle reti Wi-Fi e "cavo"."""
+    if not interfaces.exists():
+        return []
+    righe = interfaces.read_text(encoding="utf-8").splitlines()
+    semplici: dict[str, list[tuple[int, int, dict]]] = {}
+    altre = set()                                     # schede con almeno un blocco da lasciare com'è
+    for inizio, fine in blocchi(righe):
+        blocco = leggi_blocco(righe, inizio, fine)
+        scheda = righe[inizio].split()[1] if len(righe[inizio].split()) > 1 else ""
+        if blocco is None:
+            altre.add(scheda)
+        else:
+            semplici.setdefault(scheda, []).append((inizio, fine, blocco))
+    passate, da_commentare = [], set()
+    for scheda, elenco in semplici.items():
+        if scheda in altre:
+            continue
+        reti = [b for _i, _f, b in elenco if b["ssid"]]
+        for rete in reti:
+            cartella.mkdir(parents=True, exist_ok=True)
+            file = cartella / nome_file(rete["ssid"])
+            if not file.exists():
+                descrittore = os.open(file, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                with os.fdopen(descrittore, "w", encoding="utf-8") as f:
+                    f.write(connessione(rete))
+            passate.append(rete["ssid"])
+        if not reti:
+            passate.append("cavo")
+        for inizio, fine, _b in elenco:
+            da_commentare.update(range(inizio, fine))
+        for j, r in enumerate(righe):                 # allow-hotplug / auto della scheda
+            parole = r.split()
+            if parole[:1] and (parole[0] == "auto" or parole[0].startswith("allow-")) and parole[1:] == [scheda]:
+                da_commentare.add(j)
+    if not da_commentare:
+        return []
+    nuove, nota_messa = [], False
+    for i, r in enumerate(righe):
+        if i in da_commentare:
+            if not nota_messa:
+                nuove.append(NOTA)
+                nota_messa = True
+            # la password non resta in chiaro nel file (che tutti possono leggere)
+            nuove.append("#" + ("\twpa-psk ..." if r.strip().startswith("wpa-psk") else r))
+        else:
+            nuove.append(r)
+    nuovo = interfaces.with_name(interfaces.name + ".nuovo")
+    nuovo.write_text("\n".join(nuove) + "\n", encoding="utf-8")
+    os.chmod(nuovo, 0o644)
+    os.replace(nuovo, interfaces)
+    return passate
+
+
+def main(argomenti: list[str]) -> int:
+    interfaces = Path(argomenti[1]) if len(argomenti) > 1 else Path("/etc/network/interfaces")
+    cartella = Path(argomenti[2]) if len(argomenti) > 2 else Path("/etc/NetworkManager/system-connections")
+    for cosa in passa(interfaces, cartella):
+        print("Cavo di rete passato a NetworkManager" if cosa == "cavo" else
+              f"Rete Wi-Fi «{cosa}» passata a NetworkManager", "(vale dal prossimo riavvio)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

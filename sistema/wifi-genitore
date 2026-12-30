@@ -1,0 +1,452 @@
+#!/usr/bin/python3 -I
+"""Finestra "Wi-Fi" del genitore (scrivania e menu del tasto destro): le reti senza fili vicine, per collegare
+il computer (progetto-live.md). La rete serve solo al genitore e agli aggiornamenti: gli account dei giochi
+restano senza internet comunque (blocco-rete), qualunque sia la rete.
+
+Parla con NetworkManager attraverso nmcli; la regola polkit 50-wifi-genitore lo permette, senza password,
+agli amministratori davanti allo schermo e lo nega agli account dei giochi. La rete scelta vale per tutto il
+computer e si ricollega da sola a ogni accensione.
+
+    wifi-genitore           la finestra vera
+    wifi-genitore --prova   non cambia niente: reti finte, in memoria
+"""
+
+from __future__ import annotations
+
+import sys
+from dataclasses import dataclass
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402
+
+NMCLI = ["nmcli", "--terse", "--escape", "yes"]
+
+STILE = b"""
+.titolo { font-size: 24px; font-weight: bold; color: #2b2d42; }
+.testo { font-size: 15px; color: #2b2d42; }
+.stato { font-size: 16px; font-weight: bold; color: #2b2d42; }
+.rete { font-size: 17px; font-weight: bold; color: #2b2d42; }
+.dettaglio { font-size: 14px; color: #5c5f77; }
+.errore { font-size: 15px; font-weight: bold; color: #c0392b; }
+.lavoro { font-size: 15px; font-weight: bold; color: #2b2d42; }
+"""
+
+
+@dataclass
+class Rete:
+    nome: str            # SSID
+    segnale: int         # 0-100
+    protetta: bool       # serve una password
+    in_uso: bool         # il computer è collegato a questa
+    salvata: bool        # NetworkManager la conosce già (si collega senza chiedere la password)
+
+
+@dataclass
+class Stato:
+    wifi: str | None     # la scheda Wi-Fi (per esempio wlp2s0), None se il computer non ce l'ha
+    acceso: bool         # il Wi-Fi è acceso
+    cavo: bool           # c'è internet con il cavo
+    reti: list[Rete]
+
+
+# --- nmcli ------------------------------------------------------------------------------------------------
+
+def campi(riga: str) -> list[str]:
+    """Una riga di nmcli --terse --escape yes: i campi sono separati da ':', e ':' e '\\' dentro un campo
+    arrivano come '\\:' e '\\\\'."""
+    uscita, campo, i = [], [], 0
+    while i < len(riga):
+        c = riga[i]
+        if c == "\\" and i + 1 < len(riga):
+            campo.append(riga[i + 1])
+            i += 2
+            continue
+        if c == ":":
+            uscita.append("".join(campo))
+            campo = []
+        else:
+            campo.append(c)
+        i += 1
+    uscita.append("".join(campo))
+    return uscita
+
+
+def leggi_dispositivi(testo: str) -> tuple[str | None, bool]:
+    """Da 'nmcli -t -e yes -f DEVICE,TYPE,STATE device': la scheda Wi-Fi (la prima) e se il cavo è collegato."""
+    wifi, cavo = None, False
+    for riga in testo.splitlines():
+        if not riga:
+            continue
+        dispositivo, tipo, stato = (campi(riga) + ["", "", ""])[:3]
+        if tipo == "wifi" and wifi is None:
+            wifi = dispositivo
+        elif tipo == "ethernet" and stato.startswith("connected"):
+            cavo = True
+    return wifi, cavo
+
+
+def leggi_reti(testo: str, salvate: set[str]) -> list[Rete]:
+    """Da 'nmcli -t -e yes -f IN-USE,SSID,SIGNAL,SECURITY device wifi list': una riga per rete (la stessa rete
+    trasmessa da più antenne compare una volta, con il segnale più forte), quella in uso in cima, poi le salvate,
+    poi le altre dal segnale più forte. Le reti nascoste (senza nome) non compaiono."""
+    reti: dict[str, Rete] = {}
+    for riga in testo.splitlines():
+        if not riga:
+            continue
+        in_uso, nome, segnale, sicurezza = (campi(riga) + ["", "", "", ""])[:4]
+        if not nome:
+            continue
+        try:
+            forza = max(0, min(100, int(segnale)))
+        except ValueError:
+            forza = 0
+        protetta = sicurezza.strip() not in ("", "--")
+        rete = Rete(nome, forza, protetta, in_uso.strip() == "*", nome in salvate)
+        prima = reti.get(nome)
+        if prima is None:
+            reti[nome] = rete
+        else:
+            prima.segnale = max(prima.segnale, forza)
+            prima.in_uso = prima.in_uso or rete.in_uso
+            prima.protetta = prima.protetta or rete.protetta
+    return sorted(reti.values(), key=lambda r: (not r.in_uso, not r.salvata, -r.segnale, r.nome.lower()))
+
+
+def leggi_salvate(testo: str) -> set[str]:
+    """Da 'nmcli -t -e yes -f NAME,TYPE connection show': i nomi delle connessioni Wi-Fi salvate. Le crea
+    questa finestra (nmcli device wifi connect) o wifi-da-interfaces, e tutte e due le chiamano come la rete."""
+    salvate = set()
+    for riga in testo.splitlines():
+        nome, tipo = (campi(riga) + ["", ""])[:2]
+        if tipo == "802-11-wireless":
+            salvate.add(nome)
+    return salvate
+
+
+def tacche(segnale: int) -> str:
+    """Il segnale come le tacche del telefono."""
+    piene = 1 + (segnale >= 30) + (segnale >= 55) + (segnale >= 80)
+    return "▂▄▆█"[:piene] + "·" * (4 - piene)
+
+
+def spiega_errore(testo: str) -> str:
+    """Il messaggio di nmcli in parole semplici (in inglese o tradotto: si guardano le parti che non cambiano)."""
+    t = testo.lower()
+    if "secrets were required" in t or "802-1x" in t or "psk" in t or "password" in t:
+        return "La password non è giusta. Controlla maiuscole e minuscole e riprova."
+    if "no network with ssid" in t or "nessuna rete" in t:
+        return "La rete non si trova più: avvicinati o premi «Cerca di nuovo»."
+    if "not authorized" in t or "non autorizzat" in t:
+        return "Non ho il permesso di cambiare la rete."
+    if "timeout" in t or "timed out" in t:
+        return "La rete non risponde. Riprova, magari più vicino al router."
+    return "Non è andato: " + (testo.strip().splitlines()[-1] if testo.strip() else "errore sconosciuto")
+
+
+# --- i dati: NetworkManager vero o finto ------------------------------------------------------------------
+
+def esegui(comando: list[str], finito) -> None:
+    """Il comando senza bloccare la finestra; poi finito(uscita, errore), errore vuoto se è andato."""
+    try:
+        processo = Gio.Subprocess.new(comando, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE)
+    except GLib.Error as e:
+        finito("", e.message)
+        return
+
+    def fatto(processo, risultato) -> None:
+        try:
+            _ok, uscita, errori = processo.communicate_utf8_finish(risultato)
+        except GLib.Error as e:
+            finito("", e.message)
+            return
+        if processo.get_exit_status() == 0:
+            finito(uscita or "", "")
+        else:
+            finito(uscita or "", (errori or uscita or "").strip() or f"errore {processo.get_exit_status()}")
+    processo.communicate_utf8_async(None, None, fatto)
+
+
+class Dati:
+    """NetworkManager con nmcli. Ogni operazione chiama finito(...) quando ha finito, senza bloccare."""
+
+    def stato(self, cerca: bool, finito) -> None:
+        """finito(Stato | None, errore). cerca: chiede alla scheda una ricerca nuova delle reti (qualche secondo)."""
+        def dispositivi(uscita: str, errore: str) -> None:
+            if errore:
+                finito(None, "Non riesco a parlare con NetworkManager: " + errore)
+                return
+            wifi, cavo = leggi_dispositivi(uscita)
+            if wifi is None:
+                finito(Stato(None, False, cavo, []), "")
+                return
+            esegui(NMCLI + ["radio", "wifi"], lambda u, e: radio(wifi, cavo, u, e))
+
+        def radio(wifi: str, cavo: bool, uscita: str, _errore: str) -> None:
+            if uscita.strip() != "enabled":
+                finito(Stato(wifi, False, cavo, []), "")
+                return
+            esegui(NMCLI + ["-f", "NAME,TYPE", "connection", "show"], lambda u, e: salvate(wifi, cavo, u))
+
+        def salvate(wifi: str, cavo: bool, uscita: str) -> None:
+            conosciute = set(leggi_salvate(uscita))
+            esegui(NMCLI + ["-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list", "ifname", wifi,
+                            "--rescan", "yes" if cerca else "auto"],
+                   lambda u, e: finito(Stato(wifi, True, cavo, leggi_reti(u, conosciute)), ""))
+
+        esegui(NMCLI + ["-f", "DEVICE,TYPE,STATE", "device"], dispositivi)
+
+    def accendi(self, finito) -> None:
+        esegui(NMCLI + ["radio", "wifi", "on"],
+               lambda _u, e: GLib.timeout_add(1500, lambda: finito(spiega_errore(e) if e else "") and False))
+
+    def collega(self, wifi: str, rete: Rete, password: str | None, finito) -> None:
+        """finito(errore). Una rete salvata si ricollega con la sua password; una nuova si salva."""
+        if rete.salvata and password is None:
+            comando = NMCLI + ["--wait", "40", "connection", "up", "id", rete.nome, "ifname", wifi]
+        else:
+            comando = NMCLI + ["--wait", "40", "device", "wifi", "connect", rete.nome, "ifname", wifi]
+            if password is not None:
+                comando += ["password", password]
+        esegui(comando, lambda _u, e: finito(spiega_errore(e) if e else ""))
+
+    def dimentica(self, rete: Rete, finito) -> None:
+        esegui(NMCLI + ["connection", "delete", "id", rete.nome], lambda _u, e: finito(spiega_errore(e) if e else ""))
+
+
+class DatiDiProva(Dati):
+    def __init__(self) -> None:
+        self.acceso = True
+        self.reti = [Rete("Casa Rossi", 82, True, True, True), Rete("Casa Rossi 5G", 60, True, False, False),
+                     Rete("Vicino_TIM_2.4", 35, True, False, False), Rete("Biblioteca libera", 22, False, False, False)]
+
+    def stato(self, cerca: bool, finito) -> None:
+        reti = sorted(self.reti, key=lambda r: (not r.in_uso, not r.salvata, -r.segnale)) if self.acceso else []
+        stato = Stato("wlp2s0", self.acceso, False, reti)
+        GLib.timeout_add(1200 if cerca else 300, lambda: finito(stato, "") and False)
+
+    def accendi(self, finito) -> None:
+        self.acceso = True
+        GLib.timeout_add(500, lambda: finito("") and False)
+
+    def collega(self, wifi: str, rete: Rete, password: str | None, finito) -> None:
+        if rete.protetta and not rete.salvata and password != "segreta":
+            GLib.timeout_add(1500, lambda: finito(spiega_errore("Secrets were required, but not provided")) and False)
+            return
+        for r in self.reti:
+            r.in_uso = r.nome == rete.nome
+            r.salvata = r.salvata or r.in_uso
+        GLib.timeout_add(1500, lambda: finito("") and False)
+
+    def dimentica(self, rete: Rete, finito) -> None:
+        for r in self.reti:
+            if r.nome == rete.nome:
+                r.salvata = r.in_uso = False
+        GLib.timeout_add(400, lambda: finito("") and False)
+
+
+# --- la finestra ------------------------------------------------------------------------------------------
+
+def etichetta(testo: str, classe: str, **opzioni) -> Gtk.Label:
+    e = Gtk.Label(label=testo, wrap=True, max_width_chars=56, **opzioni)
+    e.get_style_context().add_class(classe)
+    return e
+
+
+class FinestraWifi(Gtk.Window):
+    def __init__(self, dati: Dati) -> None:
+        super().__init__(title="Wi-Fi")
+        self.dati = dati
+        self.ultimo: Stato | None = None
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.connect("destroy", Gtk.main_quit)
+        self.connect("key-press-event", self._tasto)
+
+        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=24)
+        colonna.set_size_request(600, -1)
+        colonna.pack_start(etichetta("📶 Wi-Fi", "titolo"), False, False, 0)
+        colonna.pack_start(etichetta(
+            "Scegli la rete di casa: il computer la ricorda e si ricollega da solo. Internet serve al genitore e "
+            "agli aggiornamenti; nei giochi i bambini restano sempre senza internet.", "testo",
+            justify=Gtk.Justification.CENTER), False, False, 0)
+        self.stato = etichetta("", "stato", justify=Gtk.Justification.CENTER)
+        colonna.pack_start(self.stato, False, False, 0)
+
+        self.griglia = Gtk.Grid(column_spacing=14, row_spacing=8, margin=6)
+        scorre = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        scorre.set_size_request(-1, 300)
+        scorre.add(self.griglia)
+        colonna.pack_start(scorre, True, True, 0)
+
+        self.lavoro = Gtk.Box(spacing=10, halign=Gtk.Align.CENTER)
+        self.rotella = Gtk.Spinner()
+        self.testo_lavoro = etichetta("", "lavoro")
+        self.lavoro.pack_start(self.rotella, False, False, 0)
+        self.lavoro.pack_start(self.testo_lavoro, False, False, 0)
+        self.lavoro.set_no_show_all(True)
+        colonna.pack_start(self.lavoro, False, False, 0)
+        self.errore = etichetta("", "errore", justify=Gtk.Justification.CENTER)
+        self.errore.set_no_show_all(True)
+        colonna.pack_start(self.errore, False, False, 0)
+
+        pulsanti = Gtk.Box(spacing=12, halign=Gtk.Align.CENTER, margin_top=6)
+        self.cerca = Gtk.Button(label="🔍 Cerca di nuovo")
+        self.cerca.connect("clicked", lambda _p: self.aggiorna(cerca=True))
+        self.chiudi = Gtk.Button(label="Chiudi")
+        self.chiudi.connect("clicked", lambda _p: self.destroy())
+        for p in (self.cerca, self.chiudi):
+            p.set_size_request(200, -1)
+            pulsanti.pack_start(p, False, False, 0)
+        colonna.pack_start(pulsanti, False, False, 0)
+        self.add(colonna)
+        GLib.idle_add(lambda: self.aggiorna(cerca=False) and False)
+
+    # --- lo stato e l'elenco ---
+
+    def aggiorna(self, cerca: bool, errore_prima: str = "") -> None:
+        self._occupato("Cerco le reti…")
+        self.dati.stato(cerca, lambda stato, errore: self._mostra(stato, errore or errore_prima))
+
+    def _mostra(self, stato: Stato | None, errore: str) -> None:
+        self._libero(errore)
+        self.ultimo = stato
+        for figlio in self.griglia.get_children():
+            self.griglia.remove(figlio)
+        if stato is None:
+            self.stato.set_text("Non riesco a leggere le reti.")
+            return
+        if stato.wifi is None:
+            self.stato.set_text("Questo computer non ha il Wi-Fi, oppure manca il programma (firmware) per la sua "
+                                "scheda." + (" Internet c'è, con il cavo." if stato.cavo else ""))
+            self.cerca.set_sensitive(False)
+            return
+        if not stato.acceso:
+            self.stato.set_text("Il Wi-Fi è spento.")
+            accendi = Gtk.Button(label="Accendi il Wi-Fi", halign=Gtk.Align.CENTER, hexpand=True)
+            accendi.connect("clicked", lambda _p: self._accendi())
+            self.griglia.attach(accendi, 0, 0, 1, 1)
+            self.griglia.show_all()
+            return
+        in_uso = next((r for r in stato.reti if r.in_uso), None)
+        if in_uso:
+            self.stato.set_text(f"✅ Collegato a «{in_uso.nome}»")
+        elif stato.cavo:
+            self.stato.set_text("✅ Collegato con il cavo")
+        else:
+            self.stato.set_text("Non collegato: scegli una rete.")
+        if not stato.reti:
+            self.griglia.attach(etichetta("Nessuna rete qui vicino. Premi «Cerca di nuovo».", "dettaglio",
+                                          hexpand=True), 0, 0, 1, 1)
+        for riga, rete in enumerate(stato.reti):
+            self.griglia.attach(etichetta(tacche(rete.segnale), "rete", xalign=0), 0, riga, 1, 1)
+            nome = etichetta(rete.nome + (" 🔒" if rete.protetta else ""), "rete", xalign=0, hexpand=True)
+            self.griglia.attach(nome, 1, riga, 1, 1)
+            self.griglia.attach(etichetta("salvata" if rete.salvata and not rete.in_uso else "", "dettaglio",
+                                          xalign=0), 2, riga, 1, 1)
+            if rete.in_uso:
+                self.griglia.attach(etichetta("collegato", "dettaglio"), 3, riga, 1, 1)
+            else:
+                collega = Gtk.Button(label="Collega")
+                collega.connect("clicked", lambda _p, r=rete: self._collega(r))
+                self.griglia.attach(collega, 3, riga, 1, 1)
+            if rete.salvata:
+                dimentica = Gtk.Button(label="Dimentica")
+                dimentica.set_tooltip_text("Il computer non si collegherà più da solo a questa rete")
+                dimentica.connect("clicked", lambda _p, r=rete: self._dimentica(r))
+                self.griglia.attach(dimentica, 4, riga, 1, 1)
+        self.griglia.show_all()
+
+    # --- le azioni ---
+
+    def _accendi(self) -> None:
+        self._occupato("Accendo il Wi-Fi…")
+        self.dati.accendi(lambda errore: self.aggiorna(cerca=True, errore_prima=errore))
+
+    def _collega(self, rete: Rete) -> None:
+        password = None
+        if rete.protetta and not rete.salvata:
+            password = self._chiedi_password(rete.nome)
+            if password is None:
+                return
+        self._occupato(f"Mi collego a «{rete.nome}»…")
+        self.dati.collega(self.ultimo.wifi, rete, password, lambda errore: self.aggiorna(cerca=False,
+                                                                                        errore_prima=errore))
+
+    def _chiedi_password(self, nome: str) -> str | None:
+        finestra = Gtk.Dialog(title="Password del Wi-Fi", transient_for=self, modal=True)
+        finestra.add_buttons("Annulla", Gtk.ResponseType.CANCEL, "Collega", Gtk.ResponseType.OK)
+        finestra.set_default_response(Gtk.ResponseType.OK)
+        area = finestra.get_content_area()
+        area.set_spacing(10)
+        area.set_border_width(16)
+        area.pack_start(etichetta(f"La password della rete «{nome}»:", "testo", xalign=0), False, False, 0)
+        campo = Gtk.Entry(activates_default=True, visibility=False)
+        area.pack_start(campo, False, False, 0)
+        mostra = Gtk.CheckButton(label="Mostra la password")
+        mostra.connect("toggled", lambda c: campo.set_visibility(c.get_active()))
+        area.pack_start(mostra, False, False, 0)
+        area.pack_start(etichetta("Di solito è scritta sotto il router (la scatola di internet), alla voce "
+                                  "«Password» o «Chiave WPA».", "dettaglio", xalign=0), False, False, 0)
+        ok = finestra.get_widget_for_response(Gtk.ResponseType.OK)
+        ok.set_sensitive(False)
+        campo.connect("changed", lambda c: ok.set_sensitive(len(c.get_text()) >= 8))   # WPA: almeno 8 caratteri
+        finestra.show_all()
+        risposta = finestra.run()
+        password = campo.get_text()
+        finestra.destroy()
+        return password if risposta == Gtk.ResponseType.OK else None
+
+    def _dimentica(self, rete: Rete) -> None:
+        finestra = Gtk.MessageDialog(transient_for=self, modal=True, message_type=Gtk.MessageType.QUESTION,
+                                     buttons=Gtk.ButtonsType.NONE, text=f"Dimenticare la rete «{rete.nome}»?")
+        finestra.format_secondary_text("Il computer non si collegherà più da solo: per tornarci servirà di nuovo "
+                                       "la password.")
+        finestra.add_buttons("No", Gtk.ResponseType.NO, "Sì, dimentica", Gtk.ResponseType.YES)
+        finestra.set_default_response(Gtk.ResponseType.NO)
+        risposta = finestra.run()
+        finestra.destroy()
+        if risposta == Gtk.ResponseType.YES:
+            self._occupato(f"Dimentico «{rete.nome}»…")
+            self.dati.dimentica(rete, lambda errore: self.aggiorna(cerca=False, errore_prima=errore))
+
+    # --- in attesa ---
+
+    def _occupato(self, testo: str) -> None:
+        self.errore.hide()
+        self.testo_lavoro.set_text(testo)
+        self.lavoro.show_all()
+        self.rotella.start()
+        for p in (self.cerca, self.griglia):
+            p.set_sensitive(False)
+
+    def _libero(self, errore: str) -> None:
+        self.rotella.stop()
+        self.lavoro.hide()
+        for p in (self.cerca, self.griglia):
+            p.set_sensitive(True)
+        if errore:
+            self.errore.set_text(errore)
+            self.errore.show()
+
+    def _tasto(self, _finestra, evento) -> bool:
+        if evento.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+
+def main(argomenti: list[str]) -> int:
+    stile = Gtk.CssProvider()
+    stile.load_from_data(STILE)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), stile,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    FinestraWifi(DatiDiProva() if "--prova" in argomenti else Dati()).show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

@@ -1,0 +1,18 @@
+// La rete (NetworkManager): la sceglie solo il genitore, dalla finestra "Wi-Fi" (wifi-genitore, con nmcli).
+// - Gli amministratori (gruppo sudo) davanti allo schermo: tutto, senza password (nelle loro sessioni non c'è
+//   un agente polkit che la chieda).
+// - Gli account dei giochi (gruppo giochi): niente, nemmeno spegnere o accendere il Wi-Fi. Internet per loro
+//   è comunque chiuso (blocco-rete): questa regola evita solo che un bambino cambi la rete del computer.
+// La installa sistema/installa.sh in /etc/polkit-1/rules.d/50-wifi-genitore.rules.
+polkit.addRule(function(action, subject) {
+    if (action.id.indexOf("org.freedesktop.NetworkManager.") != 0) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    if (subject.isInGroup("giochi")) {
+        return polkit.Result.NO;
+    }
+    if (subject.isInGroup("sudo") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});

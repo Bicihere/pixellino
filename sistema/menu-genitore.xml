@@ -32,6 +32,10 @@
   <item label="Bambini">
     <action name="Execute"><execute>bambini-genitore</execute></action>
   </item>
+  <!-- La rete di casa, anche Wi-Fi (finestra "wifi-genitore", da sistema/). -->
+  <item label="Wi-Fi">
+    <action name="Execute"><execute>wifi-genitore</execute></action>
+  </item>
   <!-- Versione nuova del sistema dei giochi da GitHub (finestra "aggiornamenti", da sistema/). -->
   <item label="Aggiorna il sistema">
     <action name="Execute"><execute>aggiornamenti</execute></action>

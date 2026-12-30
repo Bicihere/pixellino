@@ -16,6 +16,7 @@ gcompris-qt tuxpaint tuxpaint-stamps-default tuxmath pysiogame kgeography blinke
 pipewire-audio alsa-utils
 timekpr-next espeak-ng
 nftables gettext curl git
+network-manager wpasupplicant
 python3-venv
 lxterminal openssh-server
 unattended-upgrades
@@ -289,6 +290,14 @@ install -D -m 755 progressi-giochi /usr/local/sbin/progressi-giochi
 install -D -m 755 progressi-bambina /usr/local/bin/progressi-bambina
 install -D -m 755 tempo-bambina /usr/local/bin/tempo-bambina
 install -D -m 755 scrivania-genitore /usr/local/bin/scrivania-genitore
+# La rete, anche Wi-Fi (progetto-live.md): la gestisce NetworkManager e la sceglie il genitore dalla finestra
+# "Wi-Fi"; la regola polkit lo permette agli amministratori e lo nega agli account dei giochi. La rete scelta
+# nell'installatore di Debian (in /etc/network/interfaces, con ifupdown) passa a NetworkManager: vale dal
+# prossimo riavvio, così un aggiornamento in corso non perde la connessione.
+install -D -m 755 wifi-genitore /usr/local/bin/wifi-genitore
+install -D -m 644 wifi-genitore.rules /etc/polkit-1/rules.d/50-wifi-genitore.rules
+install -D -m 755 wifi-da-interfaces /usr/local/sbin/wifi-da-interfaces
+/usr/local/sbin/wifi-da-interfaces
 install -D -m 755 sostieni-pixellino /usr/local/bin/sostieni-pixellino
 # Il pannello annota qui l'orario normale del giorno cambiato "solo per oggi" (gruppo timekpr: tutti gli
 # amministratori); tempo-bambina-ripristina lo rimette dopo la mezzanotte e all'accensione.

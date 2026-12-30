@@ -94,7 +94,8 @@ class Finestra(Gtk.Window):
             installata, self.ultima = valori.get("INSTALLATA", "?"), valori.get("ULTIMA", "")
             if not riuscito:
                 self.stato.set_markup("<b>Non sono riuscito a controllare gli aggiornamenti.</b>\n"
-                                      "Controlla che il computer sia collegato a internet e riprova più tardi.")
+                                      "Controlla che il computer sia collegato a internet (icona «Wi-Fi») "
+                                      "e riprova più tardi.")
                 if messaggio:
                     self._scrivi(messaggio)
             elif not self.ultima or self.ultima == installata:

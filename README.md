@@ -111,7 +111,7 @@ registrazioni di Cori Samuel per [LibriVox](https://librivox.org).
 ## Che cosa serve
 
 - un PC a 64 bit con **20 GB liberi** sul disco (bastano 15) e almeno 3 GB di memoria;
-- il **cavo di rete** collegato durante l'installazione, che scarica i giochi;
+- **internet** durante l'installazione, che scarica i giochi: con il cavo di rete o con il Wi-Fi;
 - una **chiavetta USB** da almeno 1 GB, che verrà cancellata;
 - circa un'ora.
 
@@ -170,6 +170,7 @@ destro:
 | 🎮 **Torna ai giochi** | chiude la sessione del genitore e fa ripartire la schermata dei giochi |
 | ⭐ **Progressi dei giochi** | fin dove è arrivato il bambino in ogni gioco e nell'avventura (livelli, stelline, sfide), con il tasto **Cancella** per ricominciare un gioco da capo, per esempio dopo averlo provato tu |
 | 🧒 **Bambini** | un account per ogni bambino: **Aggiungi un bambino**, cambiare nome e bambino/bambina, **Cancella** (con i suoi progressi; l'ultimo account resta). Con più bambini, all'accensione Pixellino chiede "Chi gioca?" |
+| 📶 **Wi-Fi** | le reti qui vicino: scegli quella di casa e scrivi la password; il computer la ricorda. I bambini restano comunque senza internet |
 | 🔄 **Aggiorna il sistema** | controlla se c'è una versione nuova di Pixellino, mostra le novità e la installa dopo la tua conferma |
 | 💻 **Terminale** | per dare comandi, se serve |
 | 🔑 **Codice di recupero** | crea il codice che serve se dimentichi la password (lo mostra già la procedura guidata, alla fine dell'installazione) |
@@ -213,7 +214,8 @@ potente: Pixellino è un buon modo per dare nuova vita a un computer vecchio. Su
 <details>
 <summary><b>Serve internet?</b></summary>
 
-Solo al genitore: durante l'installazione, per scaricare i giochi, e poi per gli aggiornamenti. I programmi del
+Solo al genitore: durante l'installazione, per scaricare i giochi, e poi per gli aggiornamenti; va bene il
+cavo di rete o il Wi-Fi. I programmi del
 bambino, invece, non possono collegarsi a internet in nessun caso.
 
 </details>
