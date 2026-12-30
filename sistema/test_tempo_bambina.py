@@ -257,3 +257,29 @@ class TestOrarioDiOggi(ConTimekprFinto):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(os.environ.get("DISPLAY"), "serve uno schermo (GTK)")
+class TestFinestraConDueBambini(ConTimekprFinto):
+    def test_la_lettura_in_ritardo_del_bambino_di_prima_si_scarta(self):
+        """Prove sul portatile (30 dicembre): scelto Luca, "Oggi" mostrava ancora i numeri di Sofia."""
+        stato = self.cartella / "timekpr.json"
+        stato.write_text(json.dumps({"giorni": "1;2;3;4;5;6;7", "limiti": [1800] * 7, "saldo": 0,
+                                     "giocato": 1200, "ore": {str(g): "8;9;10;11;12;13;14;15;16;17;18;19"
+                                                              for g in range(1, 8)}}))
+        Pannello, Gtk = tb.finestra_principale(str(QUI / "finto-timekpra"),
+                                               [("bambina", "Sofia"), ("gioca2", "Luca")], self.cartella)
+        pannello = Pannello()
+        self.addCleanup(pannello.destroy)
+        di_sofia = pannello.valori["giocato"].get_text()
+        pannello._aggiorna_dopo()  # la lettura periodica parte per Sofia...
+        self.assertIsNotNone(pannello.lettura)
+        pannello.chi.set_active_id("gioca2")  # ...e intanto il genitore sceglie Luca
+        di_luca = pannello.valori["giocato"].get_text()
+        self.assertNotEqual(di_sofia, di_luca)
+        fine = datetime.datetime.now() + datetime.timedelta(seconds=10)
+        while pannello.lettura is not None and datetime.datetime.now() < fine:
+            Gtk.main_iteration_do(False)
+        self.assertIsNone(pannello.lettura)
+        self.assertEqual(pannello.valori["giocato"].get_text(), di_luca)
+        self.assertEqual(pannello.info.get("TIME_SPENT_DAY", "0"), "0")

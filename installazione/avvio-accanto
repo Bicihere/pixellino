@@ -172,19 +172,28 @@ update-grub
 
 # --- Windows: l'orologio con l'ora italiana ----------------------------------------------------------------
 if echo "$sistemi" | grep -q '^windows|'; then
-	timedatectl set-local-rtc 1 || echo "avvio-accanto: orologio non cambiato" >&2
+	# --adjust-system-clock: rilegge l'orologio del PC come ora locale e corregge l'ora di Pixellino. Senza,
+	# timedatectl scrive nel PC l'ora di Pixellino (letta come UTC, quindi sbagliata) e anche Windows resta
+	# un'ora avanti (prove sul portatile, 30 dicembre). Dalla chiavetta live c'è già /etc/adjtime con LOCAL.
+	timedatectl set-local-rtc 1 --adjust-system-clock || echo "avvio-accanto: orologio non cambiato" >&2
 fi
 
 # --- La voce "Pixellino" nel menu di avvio del PC: prima o in fondo ----------------------------------------
 voce() { efibootmgr | sed -n "s/^Boot\\([0-9A-Fa-f]\\{4\\}\\)\\*\\{0,1\\} $1\\b.*/\\1/p" | head -n 1; }
 debian=$(voce debian)
-pixellino=$(voce Pixellino)
-if [ -z "$pixellino" ] && [ -n "$debian" ]; then
+if [ -n "$debian" ]; then
+	# La voce "debian" l'ha appena creata l'installazione: diventa "Pixellino". Una voce "Pixellino" di
+	# un'installazione precedente (sopra un Pixellino vecchio) può puntare a un'altra partizione EFI: si
+	# tolgono tutte e si rifà (prove sul portatile, 30 dicembre: restava "debian" in testa e il menu
+	# dell'altro sistema non compariva).
+	for vecchia in $(efibootmgr | sed -n 's/^Boot\([0-9A-Fa-f]\{4\}\)\*\{0,1\} Pixellino\b.*/\1/p'); do
+		efibootmgr -q -b "$vecchia" -B
+	done
 	sorgente=$(findmnt -n -o SOURCE /boot/efi)
 	efibootmgr -q -c -d "$(disco_di "$sorgente")" -p "$(numero_partizione "$sorgente")" -L Pixellino -l '\EFI\debian\shimx64.efi'
 	efibootmgr -q -b "$debian" -B
-	pixellino=$(voce Pixellino)
 fi
+pixellino=$(voce Pixellino)
 ordine=$(efibootmgr | sed -n 's/^BootOrder: //p')
 if [ -n "$pixellino" ] && [ -n "$ordine" ]; then
 	resto=$(echo "$ordine" | tr , '\n' | grep -v -i "^$pixellino\$" | paste -s -d , -)

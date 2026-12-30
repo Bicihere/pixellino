@@ -3,9 +3,10 @@
 # disattiva quando ha finito. Finché non c'è /etc/giochi/scelte.conf riparte a ogni avvio.
 [Unit]
 Description=Procedura guidata di Pixellino
-# plymouth-quit-wait: la schermata di accensione di Pixellino non deve coprire la procedura (se riparte
-# dopo un errore, quando installa.sh l'ha già attivata)
-After=network-online.target systemd-user-sessions.service plymouth-quit-wait.service
+# Niente After=plymouth-quit-wait.service: con LightDM attivo (installazione dalla chiavetta live) è uno
+# stallo. LightDM ha Conflicts=plymouth-quit.service e chiude da sé la schermata di accensione, ma parte dopo
+# di noi: plymouth-quit-wait aspetterebbe per sempre. La schermata la chiude ExecStartPre qui sotto.
+After=network-online.target systemd-user-sessions.service
 Wants=network-online.target
 # display-manager: dopo l'installazione dalla chiavetta live la schermata di accesso c'è già e partirebbe
 # subito con i giochi, davanti alla procedura; così aspetta (e la procedura finisce con un riavvio)
@@ -14,6 +15,8 @@ ConditionPathExists=!/etc/giochi/scelte.conf
 
 [Service]
 Type=oneshot
+# la schermata di accensione di Pixellino non deve coprire la procedura ("-": va bene anche senza plymouth)
+ExecStartPre=-/usr/bin/plymouth quit
 ExecStart=/usr/local/sbin/procedura-guidata
 StandardInput=tty
 StandardOutput=tty

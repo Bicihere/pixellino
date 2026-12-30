@@ -421,6 +421,7 @@ def finestra_principale(comando: str, elenco: list[tuple[str, str]], cartella: P
             self.regole_lette: list[tuple[int, int | None, int | None]] = []
             self.avanzate_pid = None
             self.lettura = None  # timekpra --userinfo in corso
+            self.lettura_di = ""  # per quale bambino (se nel frattempo il genitore ne ha scelto un altro, si scarta)
             self.allunga_a: int | None = None
 
             scatola = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10, margin=16)
@@ -588,6 +589,12 @@ def finestra_principale(comando: str, elenco: list[tuple[str, str]], cartella: P
             try:
                 self.info = self.timekpr.info()
             except (ErroreTimekpr, OSError) as errore:
+                # niente numeri di un altro bambino: "Oggi" resta vuoto finché la lettura non riesce (un
+                # account appena creato timekpr lo conosce dopo qualche secondo: ci riprova _aggiorna_dopo)
+                self.info = {}
+                self.regole_lette = []
+                for valore in self.valori.values():
+                    valore.set_text("—")
                 self.errore(str(errore))
                 return
             self.mostra_oggi()
@@ -599,6 +606,7 @@ def finestra_principale(comando: str, elenco: list[tuple[str, str]], cartella: P
                 try:
                     self.lettura = Gio.Subprocess.new([self.timekpr.comando, "--userinfo", self.timekpr.utente],
                                                       Gio.SubprocessFlags.STDOUT_PIPE)
+                    self.lettura_di = self.account
                     self.lettura.communicate_utf8_async(None, None, self._letto)
                 except GLib.Error:
                     self.lettura = None
@@ -610,6 +618,8 @@ def finestra_principale(comando: str, elenco: list[tuple[str, str]], cartella: P
                 _ok, testo, _err = processo.communicate_utf8_finish(risultato)
             except GLib.Error:
                 return
+            if self.lettura_di != self.account:
+                return  # era del bambino di prima (prove sul portatile, 30 dicembre)
             info = leggi_info(testo or "")
             if "ALLOWED_WEEKDAYS" in info:
                 self.info = info

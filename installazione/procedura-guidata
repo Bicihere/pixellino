@@ -92,7 +92,7 @@ domande() {
 	ORA_FINE=$(chiedi --inputbox "Fino a che ora può giocare?\n\n(un'ora intera, da $((ORA_INIZIO + 1)) a 24: alle 20 vuol dire fino alle 20:00)" 0 60 "${ORA_FINE:-20}") || return 1
 	numero_tra "$ORA_FINE" $((ORA_INIZIO + 1)) 24 || { avvisa "Scrivi un'ora da $((ORA_INIZIO + 1)) a 24."; return 2; }
 
-	PASSWORD=$(chiedi --passwordbox "Scegli una password per le impostazioni di \"Esercizi\".\n\nServe a te per cambiarle: non va detta a chi gioca." 12 64) || return 1
+	PASSWORD=$(chiedi --passwordbox "Scegli una password per le impostazioni di \"Esercizi\" (quali attività mostrare e a che livello).\n\nÈ a parte, ma puoi usare la stessa del genitore. Non va detta a chi gioca." 13 64) || return 1
 	[ -n "$PASSWORD" ] || { avvisa "La password non può essere vuota."; return 2; }
 	# Le finestre della password hanno l'altezza fissa: con quella automatica whiptail ne mostra solo la
 	# prima riga di testo, o nessuna se è una sola (provato il 24 dicembre: compariva solo il campo)
@@ -214,13 +214,13 @@ CODICE=$(/usr/local/sbin/codice-recupero crea 2>>"$REGISTRO" | sed -n 's/^CODICE
 if [ -n "$CODICE" ]; then
 	while :; do
 		avvisa "Il tuo codice di recupero:\n\n                    $CODICE\n\nServe se un giorno dimentichi la password del genitore: dalla schermata dei giochi premi Ctrl+Alt+G, poi \"Ho dimenticato la password\", scrivi il codice e scegli una password nuova.\n\nScrivilo su un foglio o fotografalo, e conservalo con i documenti, lontano dai bambini. Se lo perdi, potrai crearne uno nuovo dalla tua scrivania (\"Codice di recupero\")."
-		chiedi --yes-button "Sì, l'ho scritto" --no-button "Mostralo di nuovo" --yesno "Hai scritto il codice di recupero?\n\n                    $CODICE" 0 0 && break
+		chiedi --yes-button "Sì, l'ho scritto" --no-button "Mostralo di nuovo" --yesno "Hai scritto il codice di recupero?\n\n                    $CODICE" 11 64 && break
 	done
 else
 	avvisa "Non sono riuscito a creare il codice di recupero della password. Crealo dalla tua scrivania, alla voce \"Codice di recupero\": serve se un giorno dimentichi la password."
 fi
 
-DOPO="Quando la sessione dei giochi si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi i tuoi comandi nel menu del tasto destro sul desktop. Durante i giochi, per entrare premi Ctrl+Alt+G."
+DOPO="Quando la sessione dei giochi si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi le tue icone sulla scrivania (tempo di gioco, bambini, Wi-Fi, aggiornamenti...). Durante i giochi, per entrare premi Ctrl+Alt+G."
 MENU=nessuno
 NOMI=""
 PRIMO=""
