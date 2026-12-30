@@ -1251,6 +1251,14 @@ class Schermata(Gtk.Stack):
             self._tasto_casa.mostra()
         self.mostra_orologio()
         parla(app.nome)
+        # Dalla chiavetta (o su un computer lento) un gioco può metterci mezzo minuto: dopo qualche secondo
+        # la pagina dice di aspettare, così non sembra bloccato (prove sul portatile, 30 dicembre)
+        GLib.timeout_add_seconds(6, self._apre_ancora, app, pid)
+
+    def _apre_ancora(self, app: App, pid: int) -> bool:
+        if self.avviata is app and self._pid == pid and self.get_visible_child_name() == "attesa":
+            self._attesa.set_text(f"Apro: {app.nome}\nCi vuole un momento, aspetta…")
+        return False
 
     def _scaduto(self) -> bool:
         self._scadenza = None

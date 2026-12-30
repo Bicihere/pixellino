@@ -127,6 +127,29 @@ Presentation {
         }
     }
 
+    Slide {
+        Image {
+            id: pixellino5
+            source: "pixellino.png"
+            height: parent.height * 0.6
+            fillMode: Image.PreserveAspectFit
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.top: parent.top
+            anchors.topMargin: 20
+        }
+        Text {
+            anchors.top: pixellino5.bottom
+            anchors.topMargin: 20
+            width: parent.width * 0.8
+            anchors.horizontalCenter: parent.horizontalCenter
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            font.pointSize: 18
+            color: "#2b2d42"
+            text: "Alla fine tocca «Fatto»: il computer si riavvia subito. Togli la chiavetta quando lo schermo diventa nero."
+        }
+    }
+
     function onActivate() { presentation.currentSlide = 0; }
     function onLeave() { }
 }

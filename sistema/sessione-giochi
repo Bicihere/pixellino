@@ -4,6 +4,14 @@
 
 openbox --config-file /etc/giochi/openbox.xml &
 
+# Dalla chiavetta live (sistema/pixellino-live): niente salvaschermo né schermo spento, e un ridisegno di
+# tutto poco dopo l'avvio. In UEFI lo schermo restava nero finché non si premeva un tasto (prove sul
+# portatile, 30 dicembre): un genitore penserebbe che il computer è bloccato.
+if [ -e /run/pixellino/live ]; then
+    xset s off s noblank -dpms 2>/dev/null
+    (for attesa in 3 5 10 20; do sleep $attesa; xset dpms force on 2>/dev/null; xrefresh 2>/dev/null; done) &
+fi
+
 while :; do
     python3 /opt/schermata/schermata.py
     echo "sessione-giochi: schermata terminata con codice $?, riparto tra 2 secondi" >&2

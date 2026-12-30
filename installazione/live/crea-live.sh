@@ -90,7 +90,8 @@ PIXELLINO_IMMAGINE=1 LANG=it_IT.UTF-8 sh /opt/sistema-bambini/sistema/installa.s
 # Calamares: le impostazioni e la grafica di Pixellino
 mkdir -p /etc/calamares
 cp -r /opt/sistema-bambini/installazione/live/calamares/. /etc/calamares/
-cp /opt/sistema-bambini/grafica/pixellino-logo.png /etc/calamares/branding/pixellino/logo.png
+# con i margini: allargato da Calamares, il logo senza margini toccava il bordo (prove sul portatile)
+cp /opt/sistema-bambini/grafica/pixellino-logo-margini.png /etc/calamares/branding/pixellino/logo.png
 cp /opt/sistema-bambini/grafica/pixellino-testa.png /etc/calamares/branding/pixellino/testa.png
 cp /opt/sistema-bambini/grafica/pixellino.png /etc/calamares/branding/pixellino/pixellino.png
 # Il pacchetto di GRUB giusto per il computer (UEFI o BIOS) lo installa dopo-calamares.sh, senza internet:

@@ -15,6 +15,22 @@ from gi.repository import Gio, GLib, Gtk  # noqa: E402
 COMANDO = ["pkexec", "/usr/local/sbin/aggiorna-sistema"]
 
 
+def pezzi_novita(riga: str) -> list[tuple[str, bool]]:
+    """Una riga di NOVITA.md come testo semplice, a pezzi (testo, in grassetto): senza i segni di markdown
+    (#, **, `), che il genitore vedeva così com'erano (prove sul portatile, 30 dicembre)."""
+    if riga.lstrip().startswith("#"):
+        return [(riga.lstrip().lstrip("#").strip().replace("**", "").replace("`", ""), True)]
+    rientro = riga[:len(riga) - len(riga.lstrip())]
+    resto = riga.lstrip()
+    if resto.startswith(("- ", "* ")):
+        resto = "• " + resto[2:]
+    pezzi = []
+    for numero, pezzo in enumerate((rientro + resto).replace("`", "").split("**")):
+        if pezzo:
+            pezzi.append((pezzo, numero % 2 == 1))
+    return pezzi
+
+
 class Finestra(Gtk.Window):
     def __init__(self) -> None:
         super().__init__(title="Aggiorna il sistema")
@@ -29,6 +45,7 @@ class Finestra(Gtk.Window):
 
         self.testo = Gtk.TextView(editable=False, cursor_visible=False, monospace=True,
                                   wrap_mode=Gtk.WrapMode.WORD_CHAR)
+        self.testo.get_buffer().create_tag("grassetto", weight=700)
         scorrimento = Gtk.ScrolledWindow()
         scorrimento.add(self.testo)
         scatola.pack_start(scorrimento, True, True, 0)
@@ -69,6 +86,15 @@ class Finestra(Gtk.Window):
 
         lettore.read_line_async(GLib.PRIORITY_DEFAULT, None, riga_letta)
 
+    def _scrivi_novita(self, riga: str) -> None:
+        buffer = self.testo.get_buffer()
+        for pezzo, grassetto in pezzi_novita(riga):
+            if grassetto:
+                buffer.insert_with_tags_by_name(buffer.get_end_iter(), pezzo, "grassetto")
+            else:
+                buffer.insert(buffer.get_end_iter(), pezzo)
+        buffer.insert(buffer.get_end_iter(), "\n")
+
     def _scrivi(self, riga: str) -> None:
         buffer = self.testo.get_buffer()
         buffer.insert(buffer.get_end_iter(), riga + "\n")
@@ -105,8 +131,9 @@ class Finestra(Gtk.Window):
                     f"<b>È disponibile {GLib.markup_escape_text(self.ultima)}</b> "
                     f"(ora c'è {GLib.markup_escape_text(installata)}). Qui sotto le novità.\n"
                     "L'aggiornamento può durare qualche minuto: nel frattempo non si gioca.")
+                self.testo.set_monospace(False)
                 for testo in novita[1:]:
-                    self._scrivi(testo)
+                    self._scrivi_novita(testo)
                 self.aggiorna.show()
 
         self._esegui(["controlla"], riga, fine)

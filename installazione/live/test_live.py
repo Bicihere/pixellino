@@ -123,5 +123,37 @@ class TestScript(unittest.TestCase):
         self.assertIn("ssh-keygen -A", (QUI / "dopo-calamares.sh").read_text())
 
 
+class TestProveSulPortatile(unittest.TestCase):
+    """Gli errori trovati nelle prove sul portatile (30 dicembre): che non tornino."""
+
+    def test_primo_avvio_senza_stallo_con_plymouth(self):
+        servizio = (PROGETTO / "installazione" / "giochi-primo-avvio.service").read_text()
+        dopo = next(r for r in servizio.splitlines() if r.startswith("After="))
+        self.assertNotIn("plymouth-quit-wait", dopo)
+        self.assertIn("ExecStartPre=-/usr/bin/plymouth quit", servizio)
+        self.assertIn("display-manager.service", servizio)
+
+    def test_grub_pc_sa_su_quale_disco(self):
+        script = (QUI / "dopo-calamares.sh").read_text()
+        self.assertLess(script.index("grub-pc/install_devices"), script.index("grub-pc_*.deb"))
+        # i passi di Pixellino prima di quelli di GRUB
+        self.assertLess(script.index("giochi-primo-avvio.service"), script.index("dpkg -i"))
+
+    def test_orologio_di_windows(self):
+        self.assertIn("LOCAL", (QUI / "dopo-calamares.sh").read_text())
+        self.assertIn("set-local-rtc 1 --adjust-system-clock",
+                      (PROGETTO / "installazione" / "avvio-accanto").read_text())
+
+    def test_menu_uefi_con_il_carattere_del_grub_firmato(self):
+        self.assertIn("loadfont unicode", (QUI / "grub.cfg").read_text())
+
+    def test_menu_bios_in_italiano(self):
+        self.assertIn("menu autoboot", (QUI / "isolinux.cfg").read_text())
+
+    @unittest.skipIf(yaml is None, "manca PyYAML")
+    def test_riavvio_subito_alla_fine(self):
+        self.assertIn("--force --force", leggi("modules/finished.conf")["restartNowCommand"])
+
+
 if __name__ == "__main__":
     unittest.main()

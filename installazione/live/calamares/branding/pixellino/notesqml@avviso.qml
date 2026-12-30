@@ -14,23 +14,26 @@ Item {
 
         Image {
             source: "testa.png"
-            height: 120
+            height: 90
             fillMode: Image.PreserveAspectFit
             anchors.horizontalCenter: parent.horizontalCenter
         }
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
-            font.pointSize: 15
+            font.pointSize: 14
             textFormat: Text.RichText
             color: "#2b2d42"
             text: "<h3>Un promemoria prima di continuare</h3>" +
-                  "<p>Pixellino si installa accanto al sistema operativo che c'è già e modifica l'avvio del " +
-                  "computer: l'installazione è a tuo rischio (punto 6 della licenza). Se non l'hai già fatto, " +
-                  "è una buona idea fare prima una copia dei documenti importanti.</p>" +
-                  "<p>Nella pagina dopo scegli <b>Installare a fianco</b>, tocca la partizione del sistema " +
-                  "che c'è già e trascina la barra per decidere quanto spazio dare a Pixellino: almeno " +
-                  "15 GB, meglio 20.</p>"
+                  "<p>Pixellino modifica l'avvio del computer: l'installazione è a tuo rischio (punto 6 della " +
+                  "licenza). Se non l'hai già fatto, fai prima una copia dei documenti importanti.</p>" +
+                  "<p>Per tenere il sistema che c'è già scegli <b>Installare a fianco</b>: tocca la sua " +
+                  "partizione (Windows di solito è la partizione <b>NTFS</b> più grande) e trascina la barra " +
+                  "per dare a Pixellino almeno 15 GB, meglio 20.</p>" +
+                  "<p>Solo se il disco è vuoto, o se il computer sarà soltanto per Pixellino, scegli " +
+                  "<b>Cancellare disco</b>: quello che c'è sul disco si perde.</p>" +
+                  "<p>Alla fine tocca <b>Fatto</b>: il computer si riavvia subito. Togli la chiavetta quando " +
+                  "lo schermo diventa nero.</p>"
         }
     }
 }

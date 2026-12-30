@@ -13,6 +13,9 @@ averla caricata su GitHub: per una correzione si fa una versione nuova.
   internet. La rete che c'era (cavo o Wi-Fi scelto nell'installazione) passa al nuovo sistema da sola: **dopo
   l'aggiornamento riavvia il computer**.
 - **La chiavetta di installazione** funziona anche senza cavo: mostra le reti Wi-Fi e chiede la password.
+- **Correzioni:** in **Tempo di gioco**, scegliendo un altro bambino, "Oggi" poteva mostrare per un momento i
+  numeri del bambino di prima; qui le novità si leggono senza i segni di formattazione; un gioco che si apre
+  piano dice di aspettare.
 
 ## versione-41
 
