@@ -417,7 +417,9 @@ class FinestraWifi(Gtk.Window):
     def _occupato(self, testo: str) -> None:
         self.errore.hide()
         self.testo_lavoro.set_text(testo)
-        self.lavoro.show_all()
+        # show() uno per uno: con set_no_show_all, show_all() di GTK 3 non mostra niente
+        for parte in (self.rotella, self.testo_lavoro, self.lavoro):
+            parte.show()
         self.rotella.start()
         for p in (self.cerca, self.griglia):
             p.set_sensitive(False)

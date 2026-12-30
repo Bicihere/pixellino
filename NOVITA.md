@@ -29,7 +29,7 @@ averla caricata su GitHub: per una correzione si fa una versione nuova.
 - **Per bambini e per bambine:** la procedura guidata chiede chi giocherà, un bambino o una bambina, e
   Pixellino usa le parole giuste ("Bravissimo!" o "Bravissima!", "Bentornato!" o "Bentornata!"). Su
   questo computer non cambia niente: Pixellino continua a parlare al femminile. Per un bambino: entra come
-  genitore, apri il Terminale e scrivi `echo bambino | sudo tee /etc/giochi/genere-bambina`, poi **Torna ai giochi**.
+  genitore, apri **Bambini** e scegli **Cambia** accanto al nome (dalla versione-41).
 - **I nomi dei menu del genitore** sono uguali per tutti: **Tempo di gioco** (prima "Tempo della bambina"),
   **Torna ai giochi**, e nei progressi la colonna **A che punto è**.
 - **La chiavetta di installazione:** l'avviso prima delle partizioni è più breve, un promemoria.
