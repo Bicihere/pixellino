@@ -58,6 +58,14 @@ class TestCalamares(unittest.TestCase):
         self.assertFalse(dischi["allowManualPartitioning"])
         self.assertEqual(dischi["initialPartitioningChoice"], "alongside")
         self.assertFalse(dischi["enableLuksAutomatedPartitioning"])
+        self.assertEqual([(p["name"], p["mountPoint"], p["size"]) for p in dischi["partitionLayout"]],
+                         [("Pixellino", "/", "100%")])
+
+    def test_passo_finale_con_tempo(self):
+        # rifare l'initrd senza KVM ha richiesto 11 minuti: il limite deve lasciare margine
+        self.assertGreaterEqual(leggi("modules/shellprocess_dopo.conf")["timeout"], 1800)
+        comandi = [r.strip() for r in (QUI / "dopo-calamares.sh").read_text(encoding="utf-8").splitlines()]
+        self.assertFalse([r for r in comandi if r.startswith("update-initramfs")])  # lo fa già apt
 
     def test_caricatore_nella_cartella_debian(self):
         caricatore = leggi("modules/bootloader.conf")
@@ -81,9 +89,10 @@ class TestCalamares(unittest.TestCase):
 
 class TestScript(unittest.TestCase):
     def test_sintassi(self):
+        sistema = PROGETTO / "sistema"
         for script in [QUI / "crea-live.sh", QUI / "dopo-calamares.sh", QUI / "prima-di-calamares.sh",
-                       PROGETTO / "sistema" / "pixellino-live", PROGETTO / "sistema" / "installa-pixellino",
-                       PROGETTO / "sistema" / "installa.sh", PROGETTO / "installazione" / "procedura-guidata"]:
+                       sistema / "pixellino-live", sistema / "installa-pixellino", sistema / "installa.sh",
+                       PROGETTO / "installazione" / "procedura-guidata"]:
             with self.subTest(script=script.name):
                 subprocess.run(["sh", "-n", str(script)], check=True)
 
@@ -99,7 +108,8 @@ class TestScript(unittest.TestCase):
         chiavetta: non deve stare fra i file che installa.sh mette nell'immagine (e quindi sul disco)."""
         installa = (PROGETTO / "sistema" / "installa.sh").read_text()
         self.assertNotIn("49-pixellino-live", installa)
-        self.assertIn("/etc/polkit-1/rules.d/49-pixellino-live.rules", (PROGETTO / "sistema" / "pixellino-live").read_text())
+        live = (PROGETTO / "sistema" / "pixellino-live").read_text()
+        self.assertIn("/etc/polkit-1/rules.d/49-pixellino-live.rules", live)
 
     def test_procedura_dalla_live_senza_internet(self):
         procedura = (PROGETTO / "installazione" / "procedura-guidata").read_text()

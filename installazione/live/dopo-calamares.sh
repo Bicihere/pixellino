@@ -10,8 +10,8 @@ REPO=/opt/sistema-bambini
 export DEBIAN_FRONTEND=noninteractive
 # (niente autoremove: toglierebbe anche i pacchetti che nell'immagine risultano installati solo come
 # dipendenza; le librerie rimaste di Calamares occupano poco)
+# Togliere live-boot-initramfs-tools rifà già l'initrd senza live-boot (una volta sola: è il passo lento).
 apt-get purge -y -q calamares live-boot live-boot-initramfs-tools isolinux syslinux-common >/dev/null
-update-initramfs -u
 
 # Il pacchetto di GRUB di questo computer (crea-live.sh ne mette nell'immagine i due file): così gli
 # aggiornamenti di GRUB lo reinstallano da soli. Calamares ha già installato il caricatore.
