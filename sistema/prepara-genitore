@@ -1,0 +1,21 @@
+#!/bin/sh
+# Prepara un amministratore (il genitore): il gruppo timekpr gli apre "Tempo di gioco" e il pannello di timekpr
+# senza password (vale dal prossimo accesso); il suo menu di Openbox e la sua scrivania (scrivania-genitore,
+# avviata da ~/.config/openbox/autostart) hanno le voci del genitore. Come root, dalla cartella sistema/:
+#
+#     sh prepara-genitore UTENTE
+#
+# Lo esegue installa.sh per ogni amministratore (gruppo sudo), a ogni aggiornamento, e l'installazione dalla
+# chiavetta live per il genitore appena creato da Calamares. Si può rieseguire.
+set -eu
+cd "$(dirname "$0")"
+
+UTENTE=${1:?manca il nome dell utente}
+CASA=$(getent passwd "$UTENTE" | cut -d: -f6)
+[ -n "$CASA" ] || { echo "Utente $UTENTE inesistente" >&2; exit 1; }
+
+id -nG "$UTENTE" | tr ' ' '\n' | grep -qx timekpr || adduser --quiet "$UTENTE" timekpr
+[ -d "$CASA/.config" ] || install -d -o "$UTENTE" -g "$UTENTE" -m 700 "$CASA/.config"
+install -d -o "$UTENTE" -g "$UTENTE" -m 755 "$CASA/.config/openbox"
+install -o "$UTENTE" -g "$UTENTE" -m 644 menu-genitore.xml "$CASA/.config/openbox/menu.xml"
+install -o "$UTENTE" -g "$UTENTE" -m 644 autostart-genitore "$CASA/.config/openbox/autostart"

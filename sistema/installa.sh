@@ -4,9 +4,18 @@
 # Non tocca le scelte del genitore (nome della bambina, limiti di tempo, password di Esercizi):
 # quelle le imposta una volta sola la procedura guidata (../installazione/procedura-guidata).
 # Serve la rete (pacchetti di Debian e risorse di GCompris).
+#
+# Con PIXELLINO_IMMAGINE=1 prepara invece l'immagine della chiavetta live (installazione/live/crea-live.sh),
+# dentro la sua cartella (chroot): tutto come in un'installazione, tranne quello che vuole un computer acceso
+# (avviare servizi, caricare le regole della rete, il menu di accensione). Quelle cose le fanno l'avvio della
+# chiavetta e, dopo l'installazione con Calamares, il primo avvio.
 set -eu
 cd "$(dirname "$0")"
 export DEBIAN_FRONTEND=noninteractive
+IMMAGINE=${PIXELLINO_IMMAGINE:-}
+# systemctl: nell'immagine i servizi si abilitano soltanto (partono all'avvio della chiavetta)
+ricarica() { [ -n "$IMMAGINE" ] || systemctl daemon-reload; }
+abilita() { if [ -n "$IMMAGINE" ]; then systemctl enable "$1"; else systemctl enable --now "$1"; fi; }
 
 # --- Pacchetti di Debian ----------------------------------------------------------------------------
 PACCHETTI="
@@ -36,7 +45,7 @@ IN_AVVIO=
 case "$(systemctl is-system-running 2>/dev/null || true)" in
 initializing | starting) IN_AVVIO=1 ;;
 esac
-if [ -n "$IN_AVVIO" ] && [ ! -e "$POLICY" ]; then
+if [ -n "$IN_AVVIO$IMMAGINE" ] && [ ! -e "$POLICY" ]; then
 	printf '#!/bin/sh\n# %s, durante il primo avvio: nessun servizio parte con apt\nexit 101\n' "$MARCA" >"$POLICY"
 	chmod 755 "$POLICY"
 	trap togli_policy EXIT
@@ -114,7 +123,7 @@ rm -f /etc/giochi/chiave-github /etc/giochi/github-known-hosts
 # timekpr si annota la console della schermata di accesso la prima volta che la vede e, a tempo finito,
 # porta lì lo schermo. Le versioni fino alla 4 le facevano annotare la console 8 (Ctrl+Alt+G) invece della 7:
 # negli aggiornamenti lo si riavvia perché la dimentichi (al primo avvio è appena partito).
-if [ -z "$IN_AVVIO" ]; then systemctl try-restart timekpr.service; fi
+if [ -z "$IN_AVVIO$IMMAGINE" ]; then systemctl try-restart timekpr.service; fi
 # Menu di accensione (installazione/avvio-accanto): se è cambiato dall'installazione (VERSIONE_MENU), lo si rifà
 # una volta. Solo dove la procedura guidata l'aveva già configurato. I computer installati con la versione 1
 # hanno il segno in menu-mint.
@@ -128,7 +137,7 @@ fi
 # Se su Windows compare BitLocker, Windows torna a partire da solo (installazione/controlla-bitlocker): il
 # controllo gira a ogni accensione, dalla prossima.
 install -D -m 644 pixellino-bitlocker.service /etc/systemd/system/pixellino-bitlocker.service
-systemctl daemon-reload
+ricarica
 systemctl enable pixellino-bitlocker.service
 install -D -m 644 lightdm-bambina.conf /etc/lightdm/lightdm.conf.d/50-bambina.conf
 # Più bambini: l'account che parte lo scrivono "Chi gioca?" e la finestra "Bambini" in 60-chi-gioca.conf (vale
@@ -143,16 +152,16 @@ if [ ! -f "$CHI_GIOCA" ] && ! id bambina >/dev/null 2>&1 && [ -n "$membri" ]; th
 fi
 install -D -m 644 xorg-niente-console.conf /etc/X11/xorg.conf.d/50-niente-console.conf
 install -D -m 644 sysrq-bambini.conf /etc/sysctl.d/50-sysrq-bambini.conf
-sysctl -q -p /etc/sysctl.d/50-sysrq-bambini.conf
+[ -n "$IMMAGINE" ] || sysctl -q -p /etc/sysctl.d/50-sysrq-bambini.conf
 # Nessuna rete per gli account dei giochi: le regole le scrive blocco-rete con gli account del gruppo
 # "giochi" (fino alla versione-40 erano in un file fisso, /etc/giochi/blocco-rete-bambina.nft)
 install -D -m 755 blocco-rete /usr/local/sbin/blocco-rete
 rm -f /etc/giochi/blocco-rete-bambina.nft
 install -D -m 644 blocco-rete-bambina.service /etc/systemd/system/blocco-rete-bambina.service
-systemctl daemon-reload
-systemctl enable --now blocco-rete-bambina.service
+ricarica
+abilita blocco-rete-bambina.service
 # Le regole nuove subito, in una transazione (un restart del servizio toglierebbe la tabella per un attimo)
-/usr/local/sbin/blocco-rete
+[ -n "$IMMAGINE" ] || /usr/local/sbin/blocco-rete
 
 # --- Pixellino: schermata di accensione e sfondo dell'accesso del genitore -----------------------------
 install -d -m 755 /usr/share/pixellino
@@ -169,7 +178,8 @@ if [ "$(plymouth-set-default-theme)" != pixellino ]; then
 	plymouth-set-default-theme pixellino
 	update-initramfs -u
 fi
-update-grub
+# Nell'immagine il menu di accensione non c'è ancora: lo scrive Calamares quando installa
+[ -n "$IMMAGINE" ] || update-grub
 
 # --- La voce di Pixellino: Piper con la voce Serena -------------------------------------------------
 # Piper non è nei pacchetti di Debian: si installa con pip in un ambiente a parte, a una versione fissata.
@@ -233,6 +243,8 @@ fi
 # --- Impostazioni dei giochi in ogni account dei giochi ---------------------------------------------
 # GCompris, KGeography, le risorse di GCompris e timekpr ("lock"): prepara-account, per ogni account del
 # gruppo "giochi". Al primo avvio timekpr lo imposta la procedura guidata (IN_AVVIO).
+# Nell'immagine timekpr non è acceso: anche lì lo imposta la procedura guidata, al primo avvio.
+[ -z "$IMMAGINE" ] || IN_AVVIO=1
 export IN_AVVIO
 for account in $(getent group giochi | cut -d: -f4 | tr ',' ' '); do
 	id "$account" >/dev/null 2>&1 && sh ./prepara-account "$account"
@@ -261,7 +273,7 @@ install -D -m 644 ssh-giochi.conf /etc/ssh/sshd_config.d/50-giochi.conf
 # sshd -t vuole /run/sshd, che esiste solo mentre il servizio è attivo (o appena installato il pacchetto)
 install -d -m 755 /run/sshd
 sshd -t
-if systemctl is-active --quiet ssh; then systemctl reload ssh; fi
+if [ -z "$IMMAGINE" ] && systemctl is-active --quiet ssh; then systemctl reload ssh; fi
 
 # --- Amministratori ----------------------------------------------------------------------------------
 # Amministratori (gruppo sudo): il gruppo timekpr apre loro "Tempo di gioco" e il pannello di timekpr senza password
@@ -304,15 +316,12 @@ install -D -m 755 sostieni-pixellino /usr/local/bin/sostieni-pixellino
 install -d -m 2775 -g timekpr /var/lib/tempo-bambina
 install -D -m 644 tempo-bambina-ripristina.service /etc/systemd/system/tempo-bambina-ripristina.service
 install -D -m 644 tempo-bambina-ripristina.timer /etc/systemd/system/tempo-bambina-ripristina.timer
-systemctl daemon-reload
-systemctl enable --now tempo-bambina-ripristina.timer
+ricarica
+abilita tempo-bambina-ripristina.timer
+# Ogni amministratore: prepara-genitore (lo usa anche Calamares per il genitore appena creato). Nell'immagine
+# della chiavetta non ce n'è nessuno.
 for utente in $(getent group sudo | cut -d: -f4 | tr , ' '); do
-	id -nG "$utente" | grep -qw timekpr || adduser --quiet "$utente" timekpr
-	casa=$(getent passwd "$utente" | cut -d: -f6)
-	[ -d "$casa/.config" ] || install -d -o "$utente" -g "$utente" -m 700 "$casa/.config"
-	install -d -o "$utente" -g "$utente" -m 755 "$casa/.config/openbox"
-	install -o "$utente" -g "$utente" -m 644 menu-genitore.xml "$casa/.config/openbox/menu.xml"
-	install -o "$utente" -g "$utente" -m 644 autostart-genitore "$casa/.config/openbox/autostart"
+	sh ./prepara-genitore "$utente"
 done
 
 # Versione installata, per "Aggiorna il sistema": l'etichetta git "versione-N" della cartella da cui si
