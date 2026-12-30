@@ -21,4 +21,6 @@ d.set_keep_above(True)
 d.run()' "${perche:-Un controllo non è andato.}"
 	exit 1
 fi
+# Durante la copia (anche più di 10 minuti) lo schermo non deve spegnersi: sembrerebbe bloccato
+xset s off -dpms 2>/dev/null || true
 exec calamares
