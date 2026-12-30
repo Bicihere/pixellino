@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- L'installatore di Pixellino dalla chiavetta live (installa-pixellino, con pkexec). Di norma solo con la
+     password di un amministratore; sulla chiavetta lo permette all'account dei giochi la regola scritta da
+     pixellino-live. allow_gui: pkexec lascia all'installatore lo schermo (DISPLAY, XAUTHORITY). -->
+<policyconfig>
+  <action id="net.pixellino.installa">
+    <description>Installare Pixellino sul computer</description>
+    <message>Per installare Pixellino serve la password di un amministratore</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/local/sbin/installa-pixellino</annotate>
+    <annotate key="org.freedesktop.policykit.exec.allow_gui">true</annotate>
+  </action>
+</policyconfig>

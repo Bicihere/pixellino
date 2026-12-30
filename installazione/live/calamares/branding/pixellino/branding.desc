@@ -1,0 +1,38 @@
+# L'aspetto di Calamares per Pixellino: colori della scrivania del genitore, logo e testa di Pixellino. Le
+# immagini le copia crea-live.sh da grafica/ (logo.png, testa.png, pixellino.png).
+---
+componentName:  pixellino
+welcomeStyleCalamares:   false
+welcomeExpandingLogo:   true
+windowExpanding:    fullscreen
+windowSize: 1024px,640px
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    productName:         "Pixellino"
+    shortProductName:    "Pixellino"
+    version:             "live"
+    shortVersion:        "live"
+    versionedName:       "Pixellino"
+    shortVersionedName:  "Pixellino"
+    bootloaderEntryName: "Debian"
+    productUrl:          "https://github.com/Bicihere/pixellino"
+    supportUrl:          "https://github.com/Bicihere/pixellino"
+    knownIssuesUrl:      "https://github.com/Bicihere/pixellino"
+    releaseNotesUrl:     "https://github.com/Bicihere/pixellino"
+
+images:
+    productIcon:         "testa.png"
+    productLogo:         "testa.png"
+    productWelcome:      "logo.png"
+
+style:
+   SidebarBackground:        "#2b2d42"
+   SidebarText:              "#FFFFFF"
+   SidebarTextCurrent:       "#2b2d42"
+   SidebarBackgroundCurrent: "#FFD166"
+
+slideshow:               "show.qml"
+slideshowAPI: 2

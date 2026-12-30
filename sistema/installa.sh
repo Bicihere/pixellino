@@ -163,6 +163,16 @@ abilita blocco-rete-bambina.service
 # Le regole nuove subito, in una transazione (un restart del servizio toglierebbe la tabella per un attimo)
 [ -n "$IMMAGINE" ] || /usr/local/sbin/blocco-rete
 
+# --- La chiavetta live (progetto-live.md) ---------------------------------------------------------------
+# Il servizio parte solo dalla chiavetta ("boot=live"): pulsante "Installa Pixellino" nella schermata e
+# permesso di aprire l'installatore. Sui computer installati c'è ma non fa niente.
+install -D -m 755 pixellino-live /usr/local/sbin/pixellino-live
+install -D -m 644 pixellino-live.service /etc/systemd/system/pixellino-live.service
+install -D -m 755 installa-pixellino /usr/local/sbin/installa-pixellino
+install -D -m 644 net.pixellino.installa.policy /usr/share/polkit-1/actions/net.pixellino.installa.policy
+ricarica
+systemctl enable pixellino-live.service
+
 # --- Pixellino: schermata di accensione e sfondo dell'accesso del genitore -----------------------------
 install -d -m 755 /usr/share/pixellino
 install -m 644 ../grafica/sfondo.png ../grafica/qr-donazioni.png /usr/share/pixellino/

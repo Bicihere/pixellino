@@ -1,0 +1,24 @@
+#!/bin/sh
+# Apre l'installatore di Pixellino (Calamares) dalla chiavetta live. Lo lancia la schermata dei giochi con
+# pkexec (azione net.pixellino.installa, che tiene lo schermo: allow_gui), come root. Prima i controlli che
+# Calamares non fa (installazione/live/prima-di-calamares.sh): se uno non passa, una finestra dice perché.
+set -u
+REPO=/opt/sistema-bambini
+[ -e /run/pixellino/live ] || { echo "Si installa solo dalla chiavetta live di Pixellino" >&2; exit 1; }
+command -v calamares >/dev/null || { echo "Manca Calamares" >&2; exit 1; }
+# Un solo installatore alla volta (due tocchi sul pulsante)
+if pgrep -x calamares >/dev/null; then exit 0; fi
+
+if ! perche=$(sh "$REPO/installazione/live/prima-di-calamares.sh"); then
+	python3 -I -c '
+import sys, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+d = Gtk.MessageDialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType.OK,
+                      text="Pixellino non si può installare su questo computer")
+d.format_secondary_text(sys.argv[1])
+d.set_keep_above(True)
+d.run()' "${perche:-Un controllo non è andato.}"
+	exit 1
+fi
+exec calamares

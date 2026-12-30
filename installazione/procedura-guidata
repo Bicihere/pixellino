@@ -3,6 +3,8 @@
 # sistema/installa.sh, applica le scelte e riavvia. La lancia giochi-primo-avvio.service sulla prima
 # console, come root. Se qualcosa va storto riparte al prossimo avvio: finisce davvero solo quando ha
 # scritto /etc/giochi/scelte.conf.
+# Dopo l'installazione dalla chiavetta live (installazione/live/dopo-calamares.sh) è già tutto installato:
+# niente internet e niente installa.sh, solo le domande e le scelte.
 set -u
 
 REPO=/opt/sistema-bambini
@@ -11,6 +13,8 @@ REMOTO=https://github.com/Bicihere/pixellino.git
 SCELTE=/etc/giochi/scelte.conf
 REGISTRO=/var/log/giochi-installazione.log
 TITOLO="Pixellino"
+DALLA_LIVE=""
+[ -e /etc/giochi/installato-dalla-live ] && DALLA_LIVE=1
 
 # Tasti premuti mentre nessuna finestra li aspetta (controllo di internet, installazione): la console non
 # li ripete a schermo (prima ogni Invio faceva salire di una riga la finestra rimasta disegnata) e prima di
@@ -98,6 +102,11 @@ domande() {
 }
 
 riepilogo() {
+	if [ -n "$DALLA_LIVE" ]; then
+		INSTALLO="Ora preparo Pixellino con queste scelte: basta un minuto."
+	else
+		INSTALLO="Ora installo i giochi e tutto il resto: servono internet e circa mezz'ora."
+	fi
 	if [ "$GENERE" = bambino ]; then chi="un bambino"; else chi="una bambina"; fi
 	chiedi --yes-button "Installa" --no-button "Cambia" --yesno "Riepilogo\n
 Chi gioca:              $chi${NOME:+, $NOME}
@@ -106,15 +115,17 @@ Sabato e domenica:      $MINUTI_FESTIVI minuti al giorno
 Orario permesso:        dalle $ORA_INIZIO alle $ORA_FINE
 Password di Esercizi:   scelta
 
-Ora installo i giochi e tutto il resto: servono internet e circa mezz'ora.
+$INSTALLO
 Alla fine il computer si riavvia da solo." 0 0
 }
 
 # --- Esecuzione --------------------------------------------------------------------------------------
 aspetta_schermo
 avvisa "Benvenuto in Pixellino!\n\nQuesta procedura prepara Pixellino: i giochi, il limite di tempo e le protezioni.\n\nTi farò poche domande. Si usano le frecce, il tasto Tab e Invio."
-informa "Controllo la connessione a internet...\n\nPuò volerci fino a un minuto."
-aspetta_internet
+if [ -z "$DALLA_LIVE" ]; then
+	informa "Controllo la connessione a internet...\n\nPuò volerci fino a un minuto."
+	aspetta_internet
+fi
 
 while :; do
 	domande
@@ -124,22 +135,24 @@ while :; do
 done
 
 clear
-echo "Installazione in corso: può durare a lungo. Non spegnere il computer."
-echo
 mkdir -p /etc/giochi /var/log
-{
-	echo "=== $(date) procedura guidata"
-	if [ ! -d "$REPO/.git" ]; then
-		git clone "$PACCHETTO" "$REPO" &&
-			git -C "$REPO" remote set-url origin "$REMOTO" &&
-			git -C "$REPO" checkout -q "$(git -C "$REPO" tag -l 'versione-*' --sort=-v:refname | head -1)"
-	fi
-} >>"$REGISTRO" 2>&1 || fallito "non sono riuscito a preparare i file del sistema."
+if [ -z "$DALLA_LIVE" ]; then
+	echo "Installazione in corso: può durare a lungo. Non spegnere il computer."
+	echo
+	{
+		echo "=== $(date) procedura guidata"
+		if [ ! -d "$REPO/.git" ]; then
+			git clone "$PACCHETTO" "$REPO" &&
+				git -C "$REPO" remote set-url origin "$REMOTO" &&
+				git -C "$REPO" checkout -q "$(git -C "$REPO" tag -l 'versione-*' --sort=-v:refname | head -1)"
+		fi
+	} >>"$REGISTRO" 2>&1 || fallito "non sono riuscito a preparare i file del sistema."
 
-# set -o pipefail non c'è in sh: l'esito di installa.sh passa da un file
-ESITO=$(mktemp)
-{ sh "$REPO/sistema/installa.sh"; echo $? >"$ESITO"; } 2>&1 | tee -a "$REGISTRO"
-[ "$(cat "$ESITO")" = 0 ] || fallito "l'installazione dei programmi si è fermata."
+	# set -o pipefail non c'è in sh: l'esito di installa.sh passa da un file
+	ESITO=$(mktemp)
+	{ sh "$REPO/sistema/installa.sh"; echo $? >"$ESITO"; } 2>&1 | tee -a "$REGISTRO"
+	[ "$(cat "$ESITO")" = 0 ] || fallito "l'installazione dei programmi si è fermata."
+fi
 
 applica_scelte() {
 	usermod -c "$NOME" bambina || return 1

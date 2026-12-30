@@ -1,0 +1,12 @@
+# Solo dalla chiavetta live: prepara la prova di Pixellino (sistema/pixellino-live), prima della schermata.
+[Unit]
+Description=Pixellino dalla chiavetta live
+ConditionKernelCommandLine=boot=live
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pixellino-live
+
+[Install]
+WantedBy=multi-user.target

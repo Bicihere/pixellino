@@ -13,13 +13,23 @@
 #   cache-apt/                       i pacchetti scaricati, riusati dalla costruzione successiva
 #   pixellino-live-VERSIONE.iso      la chiavetta (VERSIONE = versione-N, oppure "prova")
 set -eu
+# La costruzione dura a lungo: gira da una copia, così si può modificare questo file nel frattempo (sh legge
+# lo script un pezzo alla volta e si confonderebbe)
+if [ -z "${CREA_LIVE_QUI:-}" ]; then
+	CREA_LIVE_QUI=$(cd "$(dirname "$0")" && pwd)
+	copia=$(mktemp)
+	cp "$0" "$copia"
+	export CREA_LIVE_QUI
+	exec sh "$copia" "$@"
+fi
+rm -f "$0"
 
 case "${1:-}" in
 versione-[0-9]*) VERSIONE=$1; RIF=$1 ;;
 --prova) VERSIONE=prova; RIF=HEAD ;;
-*) sed -n '2,15p' "$0" >&2; exit 2 ;;
+*) sed -n '2,15p' "$CREA_LIVE_QUI/crea-live.sh" >&2; exit 2 ;;
 esac
-QUI=$(cd "$(dirname "$0")" && pwd)
+QUI=$CREA_LIVE_QUI
 REPO=$(git -C "$QUI" rev-parse --show-toplevel)
 COSTRUZIONE=${COSTRUZIONE:-$REPO/costruzione-iso}
 USCITA=$COSTRUZIONE/pixellino-live-$VERSIONE.iso
@@ -56,7 +66,8 @@ PACCHETTI="linux-image-amd64 live-boot systemd-sysv sudo locales console-setup k
 ca-certificates git curl whiptail wpasupplicant network-manager
 firmware-linux-free firmware-misc-nonfree firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211
 firmware-sof-signed firmware-intel-graphics firmware-amd-graphics intel-microcode amd64-microcode
-grub-efi-amd64-signed shim-signed grub-efi-amd64-bin grub-pc-bin grub2-common efibootmgr
+grub-efi-amd64-signed shim-signed grub-efi-amd64-bin grub-pc-bin grub2-common ucf efibootmgr
+calamares rsync ntfs-3g dosfstools btrfs-progs zstd
 isolinux syslinux-common"
 
 # Nell'immagine: italiano, fuso orario, nome del computer, il repository e installa.sh. Poi si tolgono le
@@ -76,9 +87,26 @@ git -C /opt/sistema-bambini remote set-url origin $REMOTO
 git -C /opt/sistema-bambini checkout -q $COMMIT
 rm /tmp/sistema-bambini.bundle
 PIXELLINO_IMMAGINE=1 LANG=it_IT.UTF-8 sh /opt/sistema-bambini/sistema/installa.sh
+# Calamares: le impostazioni e la grafica di Pixellino
+mkdir -p /etc/calamares
+cp -r /opt/sistema-bambini/installazione/live/calamares/. /etc/calamares/
+cp /opt/sistema-bambini/grafica/pixellino-logo.png /etc/calamares/branding/pixellino/logo.png
+cp /opt/sistema-bambini/grafica/pixellino-testa.png /etc/calamares/branding/pixellino/testa.png
+cp /opt/sistema-bambini/grafica/pixellino.png /etc/calamares/branding/pixellino/pixellino.png
+# Il pacchetto di GRUB giusto per il computer (UEFI o BIOS) lo installa dopo-calamares.sh, senza internet:
+# i due si escludono a vicenda, quindi nell'immagine ci sono solo i loro file .deb
+mkdir -p /var/cache/pixellino/grub
+cd /var/cache/pixellino/grub && apt-get download -q grub-efi-amd64 grub-pc && cd /
 rm -f /etc/ssh/ssh_host_*
 : >/etc/machine-id
 rm -f /var/lib/dbus/machine-id
+# Per la ISO, fuori dall'immagine (crea-live.sh li prende da /tmp/fuori): kernel, initrd e i file di avvio
+mkdir -p /tmp/fuori
+cp /boot/vmlinuz-* /tmp/fuori/vmlinuz
+cp /boot/initrd.img-* /tmp/fuori/initrd.img
+cp /usr/lib/shim/shimx64.efi.signed /usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed \
+	/usr/lib/ISOLINUX/isolinux.bin /usr/lib/ISOLINUX/isohdpfx.bin /usr/share/grub/unicode.pf2 /tmp/fuori/
+for f in ldlinux.c32 libcom32.c32 libutil.c32 vesamenu.c32; do cp /usr/lib/syslinux/modules/bios/\$f /tmp/fuori/; done
 FINE
 
 echo "Costruisco il sistema (la prima volta scarica circa 2 GB di pacchetti)..."
@@ -94,8 +122,6 @@ mmdebstrap --mode=unshare --variant=important \
 	--customize-hook='chroot "$1" sh /tmp/prepara-immagine.sh' \
 	--customize-hook='rm "$1"/tmp/prepara-immagine.sh' \
 	--customize-hook="sync-out /var/cache/apt/archives $CACHE" \
-	--customize-hook='mkdir -p "$1"/tmp/fuori && cp "$1"/boot/vmlinuz-* "$1"/tmp/fuori/vmlinuz && cp "$1"/boot/initrd.img-* "$1"/tmp/fuori/initrd.img' \
-	--customize-hook='cd "$1"/usr/lib && cp shim/shimx64.efi.signed grub/x86_64-efi-signed/gcdx64.efi.signed ISOLINUX/isolinux.bin ISOLINUX/isohdpfx.bin syslinux/modules/bios/ldlinux.c32 syslinux/modules/bios/libcom32.c32 syslinux/modules/bios/libutil.c32 syslinux/modules/bios/vesamenu.c32 "$1"/tmp/fuori/ && cp "$1"/usr/share/grub/unicode.pf2 "$1"/tmp/fuori/' \
 	--customize-hook="sync-out /tmp/fuori $FUORI" \
 	--customize-hook='rm -rf "$1"/tmp/fuori' \
 	trixie "$ISO/live/filesystem.squashfs" \

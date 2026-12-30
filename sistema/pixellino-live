@@ -1,0 +1,24 @@
+#!/bin/sh
+# Solo quando Pixellino parte dalla chiavetta live (pixellino-live.service, "boot=live" fra le opzioni del
+# kernel; progetto-live.md). Prepara la prova:
+# - /run/pixellino/live: la schermata dei giochi mostra il pulsante "Installa Pixellino";
+# - /run/pixellino/installa-subito, con la voce "Installa Pixellino" del menu della chiavetta: l'installatore
+#   si apre appena parte la schermata;
+# - la regola polkit che permette all'account dei giochi di aprire l'installatore senza password (nella
+#   prova non c'è un genitore). Sta solo nella memoria della chiavetta: Calamares installa i file
+#   dell'immagine, dove la regola non c'è.
+set -eu
+mkdir -p /run/pixellino
+: >/run/pixellino/live
+if grep -qw pixellino.installa /proc/cmdline; then
+	: >/run/pixellino/installa-subito
+fi
+cat >/etc/polkit-1/rules.d/49-pixellino-live.rules <<'FINE'
+// Scritta da pixellino-live, solo sulla chiavetta: l'account dei giochi apre l'installatore senza password.
+polkit.addRule(function(action, subject) {
+    if (action.id == "net.pixellino.installa" && subject.isInGroup("giochi") && subject.local && subject.active) {
+        return polkit.Result.YES;
+    }
+    return polkit.Result.NOT_HANDLED;
+});
+FINE

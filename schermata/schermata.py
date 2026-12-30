@@ -62,6 +62,12 @@ ATTESA_NOME_MS = 700
 """Quanto deve restare il mouse su un gioco perché Pixellino ne dica il nome."""
 CAMBIA_GIOCATORE = ["pkexec", "/usr/local/sbin/cambia-giocatore"]
 """Fa ripartire i giochi nell'account di un altro bambino ("Chi gioca?"; regola polkit 50-cambia-giocatore)."""
+SEGNO_LIVE = Path("/run/pixellino/live")
+"""C'è quando Pixellino parte dalla chiavetta live (sistema/pixellino-live): si prova, e si può installare."""
+INSTALLA_SUBITO = Path("/run/pixellino/installa-subito")
+"""Dalla chiavetta, con la voce "Installa Pixellino" del menu: l'installatore si apre subito."""
+INSTALLA = ["pkexec", "/usr/local/sbin/installa-pixellino"]
+"""Apre l'installatore (Calamares) dalla chiavetta live (regola polkit scritta da sistema/pixellino-live)."""
 COLORI_BAMBINI = {"bambino": "#C9E4FF", "bambina": "#FFD6E0"}
 """I riquadri di "Chi gioca?": azzurro per i bambini, rosa per le bambine; ognuno si riconosce dal nome."""
 
@@ -890,9 +896,11 @@ class Schermata(Gtk.Stack):
     Chiuso un gioco si torna alla faccia da cui era partito."""
 
     def __init__(self, elenco: list[App], prova: bool, larghezza: int, altezza: int | None = None,
-                 bambini: list[tuple[str, str, str]] | None = None, account: str | None = None):
+                 bambini: list[tuple[str, str, str]] | None = None, account: str | None = None,
+                 live: bool | None = None):
         """bambini: (account, nome, genere) dei bambini del computer (con più di uno, "Chi gioca?");
-        None: quelli veri (nessuno con --prova)."""
+        None: quelli veri (nessuno con --prova). live: si prova dalla chiavetta (pulsante "Installa Pixellino");
+        None: lo dice SEGNO_LIVE."""
         super().__init__(transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.bambini = ([] if prova else bambini_del_computer()) if bambini is None else bambini
         self._account = account_attuale() if account is None else account
@@ -900,6 +908,7 @@ class Schermata(Gtk.Stack):
                   and account_giochi.appena_scelto(self._account, time.time()))
         self.chi_gioca = len(self.bambini) > 1 and not appena
         """All'inizio si chiede "Chi gioca?" (più bambini, e non è appena stato scelto questo)."""
+        self.live = (SEGNO_LIVE.exists() and not prova) if live is None else live
         self.get_style_context().add_class("schermata")
         self._prova = prova
         self._secondi: int | None = None
@@ -956,6 +965,27 @@ class Schermata(Gtk.Stack):
             self.add_named(self._pagina_chi(), "chi")
             if self.chi_gioca:
                 GLib.idle_add(self._chi_all_inizio)
+        if self.live:
+            self._installa_errore = etichetta("", "messaggio")
+            self._installa_errore.set_no_show_all(True)
+            spiegazione = etichetta("Vuoi installarlo sul computer? L'installazione chiede dove metterlo e una "
+                                    "password per il genitore. Meglio farla con un adulto.", "spiegazione")
+            spiegazione.set_line_wrap(True)
+            spiegazione.set_max_width_chars(60)
+            spiegazione.set_justify(Gtk.Justification.CENTER)
+            self.add_named(
+                colonna(
+                    etichetta("💾", "disegno"),
+                    etichetta("Stai provando Pixellino dalla chiavetta: niente viene salvato.", "messaggio"),
+                    spiegazione,
+                    self._installa_errore,
+                    riga(pulsante("Sì, installa", self._apri_installatore, forte=True),
+                         pulsante("No, gioco ancora", self.torna)),
+                ),
+                "installa",
+            )
+            if INSTALLA_SUBITO.exists():
+                GLib.idle_add(lambda: self._apri_installatore() and False)
         self.add_named(
             colonna(
                 etichetta("🙈", "disegno"),
@@ -1040,6 +1070,43 @@ class Schermata(Gtk.Stack):
             # se è andato, la sessione si chiude e riparte nell'altro account
         processo.communicate_utf8_async(None, None, fatto)
 
+    # --- Dalla chiavetta live: installare Pixellino sul computer ---
+
+    def chiedi_installa(self) -> None:
+        if self.avviata:
+            return
+        self._installa_errore.hide()
+        self.set_visible_child_name("installa")
+
+    def _apri_installatore(self) -> None:
+        """Apre Calamares (sopra la schermata, che resta sotto); qui si torna ai giochi."""
+        self.torna()
+        if self._prova:
+            print("Prova: qui si aprirebbe l'installatore.")
+            return
+        try:
+            processo = Gio.Subprocess.new(INSTALLA, Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as errore:
+            self._installatore_fallito(errore.message)
+            return
+
+        def fatto(processo, risultato) -> None:
+            try:
+                _ok, _uscita, errori = processo.communicate_utf8_finish(risultato)
+            except GLib.Error as errore:
+                self._installatore_fallito(errore.message)
+                return
+            if processo.get_exit_status() not in (0, 126):        # 126: finestra chiusa senza installare
+                self._installatore_fallito(errori or "")
+        processo.communicate_utf8_async(None, None, fatto)
+
+    def _installatore_fallito(self, errore: str) -> None:
+        print(f"Installa Pixellino: l'installatore non si apre: {errore.strip()}", file=sys.stderr)
+        self._installa_errore.set_text("L'installazione non si apre. Riavvia dalla chiavetta e scegli "
+                                       "«Installa Pixellino».")
+        self._installa_errore.show()
+        self.set_visible_child_name("installa")
+
     def _non_cambiato(self, errore: str) -> None:
         print(f"Chi gioca?: non riesco a cambiare account: {errore.strip()}", file=sys.stderr)
         self._chi_errore.set_text("Non riesco a cambiare. Chiama un adulto.")
@@ -1069,6 +1136,8 @@ class Schermata(Gtk.Stack):
         testata.pack_end(self._tempo, False, False, 0)
         if len(self.bambini) > 1:                  # si torna a "Chi gioca?"
             testata.pack_end(pulsante("👥 Chi gioca?", self.mostra_chi), False, False, 0)
+        if self.live:                              # dalla chiavetta: si prova, e si può installare
+            testata.pack_end(pulsante("💾 Installa Pixellino", self.chiedi_installa, forte=True), False, False, 0)
         pagina.pack_start(testata, False, False, 0)
 
         principali = [app for app in elenco if not app.altri]

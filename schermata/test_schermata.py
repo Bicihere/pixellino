@@ -483,6 +483,36 @@ class ChiGioca(unittest.TestCase):
                              [("bambina", "BAMBINA", "bambina"), ("gioca2", "GIOCA2", "bambino")])
 
 
+@mock.patch.object(s, "parla")
+class Live(unittest.TestCase):
+    """Dalla chiavetta live: si prova, e il pulsante "Installa Pixellino" apre l'installatore."""
+
+    def test_sul_computer_installato_niente_pulsante(self, _parla):
+        schermata = s.Schermata([], True, 1280, bambini=[], account="bambina", live=False)
+        self.assertIsNone(schermata.get_child_by_name("installa"))
+
+    def test_dalla_chiavetta_chiede_e_poi_apre(self, _parla):
+        schermata = s.Schermata([], False, 1280, bambini=[], account="bambina", live=True)
+        schermata.show_all()
+        schermata.chiedi_installa()
+        self.assertEqual(schermata.get_visible_child_name(), "installa")
+        schermata.torna()                                  # "No, gioco ancora"
+        self.assertEqual(schermata.get_visible_child_name(), "giochi")
+        with mock.patch.object(s.Gio.Subprocess, "new", side_effect=s.GLib.Error("pkexec non c'è")) as nuovo:
+            schermata._apri_installatore()
+        self.assertEqual(nuovo.call_args.args[0], s.INSTALLA)
+        self.assertEqual(schermata.get_visible_child_name(), "installa")       # non si apre: lo dice
+        self.assertTrue(schermata._installa_errore.get_visible())
+
+    def test_con_la_voce_installa_del_menu_si_apre_subito(self, _parla):
+        with mock.patch.object(s, "INSTALLA_SUBITO", mock.Mock(exists=lambda: True)), \
+                mock.patch.object(s.Schermata, "_apri_installatore") as apri:
+            schermata = s.Schermata([], False, 1280, bambini=[], account="bambina", live=True)
+            schermata.show_all()
+            attendi(lambda: apri.called, 1)
+        apri.assert_called_once()
+
+
 class FuoriOrario(unittest.TestCase):
     """Fuori dall'orario permesso la pagina dice perché non si gioca (richiesta del genitore, 28 dicembre)."""
 
