@@ -181,8 +181,10 @@ def togli(account: str) -> None:
     subprocess.run(["pkill", "-KILL", "-u", account], capture_output=True)
     time.sleep(1)
     esegui(["userdel", "--remove", account])
+    # anche le copie di riserva che timekpr tiene accanto ai suoi file (.prev)
     for file in (ag.file_genere(account), STATI_TEMPO / f"oggi-{account}.json",
-                 TIMEKPR / "config" / f"timekpr.{account}.conf", TIMEKPR / "work" / f"{account}.time"):
+                 TIMEKPR / "config" / f"timekpr.{account}.conf", TIMEKPR / "config" / f"timekpr.{account}.conf.prev",
+                 TIMEKPR / "work" / f"{account}.time", TIMEKPR / "work" / f"{account}.time.prev"):
         file.unlink(missing_ok=True)
     esegui([BLOCCO_RETE])
     subprocess.run(["systemctl", "try-restart", "timekpr.service"], capture_output=True)

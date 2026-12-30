@@ -457,6 +457,22 @@ class ChiGioca(unittest.TestCase):
         self.assertEqual(schermata.get_visible_child_name(), "finito")
         self.assertIn("finito", parla.call_args_list[-1].args[0])
 
+    def test_colori_per_bambino_e_bambina(self, _parla):
+        """Azzurro per i bambini, rosa per le bambine, qualunque sia l'ordine."""
+        bambini = [("gioca2", "Luca", "bambino"), ("bambina", "Sofia", "bambina"), ("gioca3", "Leo", "bambino")]
+        colori = []
+        vero = s.colora
+
+        def annota(elemento, colore):
+            if elemento.get_style_context().has_class("riquadro"):
+                colori.append(colore)
+            vero(elemento, colore)
+
+        with mock.patch.object(s, "colora", annota):
+            s.Schermata([], True, 1280, bambini=bambini, account="bambina")
+        azzurro, rosa = s.COLORI_BAMBINI["bambino"], s.COLORI_BAMBINI["bambina"]
+        self.assertEqual(colori, [azzurro, rosa, azzurro])
+
     def test_i_bambini_del_computer(self, _parla):
         with mock.patch.object(s, "account_giochi", None):
             self.assertEqual(s.bambini_del_computer(), [])

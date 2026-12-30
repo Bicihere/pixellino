@@ -62,7 +62,8 @@ ATTESA_NOME_MS = 700
 """Quanto deve restare il mouse su un gioco perché Pixellino ne dica il nome."""
 CAMBIA_GIOCATORE = ["pkexec", "/usr/local/sbin/cambia-giocatore"]
 """Fa ripartire i giochi nell'account di un altro bambino ("Chi gioca?"; regola polkit 50-cambia-giocatore)."""
-COLORI_BAMBINI = ("#FFD6E0", "#C9E4FF", "#D7F5D0", "#FFE7B3", "#E6D9FF", "#FFD9C2")
+COLORI_BAMBINI = {"bambino": "#C9E4FF", "bambina": "#FFD6E0"}
+"""I riquadri di "Chi gioca?": azzurro per i bambini, rosa per le bambine; ognuno si riconosce dal nome."""
 
 # Gli account dei giochi, uno per bambino (sistema/account_giochi.py: installato in /usr/local/lib/pixellino)
 sys.path[:0] = ["/usr/local/lib/pixellino", str(CARTELLA.parent / "sistema")]
@@ -989,7 +990,7 @@ class Schermata(Gtk.Stack):
             tasto.get_style_context().add_class("riquadro")
             if len(self.bambini) <= 3:
                 tasto.get_style_context().add_class("grande")
-            colora(tasto, COLORI_BAMBINI[indice % len(COLORI_BAMBINI)])
+            colora(tasto, COLORI_BAMBINI.get(genere, COLORI_BAMBINI["bambina"]))
             tasto.get_accessible().set_name(nome)
             tasto.connect("clicked", lambda _t, a=account: self.scegli(a))
             caselle.attach(tasto, indice % per_riga, indice // per_riga, 1, 1)

@@ -164,6 +164,20 @@ class ProgrammaAccount(unittest.TestCase):
         self.assertIn(["userdel", "--remove", "gioca2"], self.comandi)
         self.assertEqual(self.comandi[-2], [agi.BLOCCO_RETE])           # la regola senza l'uid tolto
 
+    def test_togli_cancella_anche_le_copie_di_timekpr(self):
+        self.account = ["bambina", "gioca2"]
+        timekpr = Path(self.cartella.name) / "timekpr"
+        (timekpr / "config").mkdir(parents=True)
+        (timekpr / "work").mkdir()
+        nomi = ["config/timekpr.gioca2.conf", "config/timekpr.gioca2.conf.prev", "work/gioca2.time",
+                "work/gioca2.time.prev", "config/timekpr.bambina.conf.prev"]
+        for nome in nomi:
+            (timekpr / nome).write_text("")
+        with mock.patch.object(agi, "TIMEKPR", timekpr), mock.patch.object(agi, "STATI_TEMPO", timekpr):
+            self.assertEqual(agi.main(["togli", "gioca2"]), 0)
+        rimasti = sorted(str(f.relative_to(timekpr)) for f in timekpr.rglob("*") if f.is_file())
+        self.assertEqual(rimasti, ["config/timekpr.bambina.conf.prev"])  # quelli degli altri restano
+
     def test_solo_gli_amministratori_dalla_regola_polkit(self):
         regola = (QUI / "account-giochi.rules").read_text()
         self.assertIn('"/usr/local/sbin/account-giochi"', regola)
