@@ -8,8 +8,9 @@ REPO=/opt/sistema-bambini
 # Quello che serviva solo alla chiavetta: l'avvio dalla chiavetta (live-boot, anche dentro l'initrd),
 # Calamares, i file di isolinux. Funziona senza internet (si tolgono soltanto pacchetti).
 export DEBIAN_FRONTEND=noninteractive
+# (niente autoremove: toglierebbe anche i pacchetti che nell'immagine risultano installati solo come
+# dipendenza; le librerie rimaste di Calamares occupano poco)
 apt-get purge -y -q calamares live-boot live-boot-initramfs-tools isolinux syslinux-common >/dev/null
-apt-get autoremove -y -q --purge >/dev/null
 update-initramfs -u
 
 # Il pacchetto di GRUB di questo computer (crea-live.sh ne mette nell'immagine i due file): così gli
