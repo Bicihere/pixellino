@@ -1,0 +1,487 @@
+#!/usr/bin/python3 -I
+"""La procedura guidata del primo avvio in una finestra di Pixellino (dopo l'installazione dalla chiavetta live).
+
+Le stesse domande di procedura-guidata (bambino o bambina, nome, minuti, orario, password di Esercizi), con
+pulsanti grandi e il mouse invece delle frecce e del tasto Tab. Il lavoro vero lo fa sempre procedura-guidata
+(--applica), già provato: qui ci sono solo le domande, il codice di recupero e il messaggio finale.
+
+La avvia procedura-guidata con xinit, in una sessione grafica tutta per lei, come root. Se si chiude prima
+della fine, procedura-guidata continua con le finestre di testo.
+
+  procedura-grafica                   la vera (come root, dentro xinit)
+  procedura-grafica --prova           in una finestra normale, senza cambiare niente
+  procedura-grafica --immagini CART   salva un'immagine di ogni pagina ed esce (per le anteprime)
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import tempfile
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk  # noqa: E402
+
+PROCEDURA = "/usr/local/sbin/procedura-guidata"
+QUI = Path(__file__).resolve().parent
+REPO = Path("/opt/sistema-bambini") if Path("/opt/sistema-bambini").is_dir() else QUI.parent  # anteprime
+STILE = REPO / "schermata" / "stile.css"
+IMMAGINE = REPO / "grafica" / "pixellino.png"
+VIETATI = ',:="\'\\$`'   # come procedura-guidata: il nome finisce in un file letto con "."
+MINUTI_MASSIMI = 600
+
+
+# --- controlli (provati in test_procedura_grafica.py) -------------------------------------------------
+
+def nome_valido(nome: str) -> bool:
+    return len(nome) <= 30 and not any(c in VIETATI for c in nome)
+
+
+def orario_valido(inizio: int, fine: int) -> bool:
+    return 0 <= inizio <= 23 and inizio + 1 <= fine <= 24
+
+
+def risposte(genere: str, nome: str, feriali: int, festivi: int, inizio: int, fine: int) -> str:
+    """Il file delle risposte per procedura-guidata --applica (letto con "."): valori già controllati."""
+    if genere not in ("bambina", "bambino") or not nome_valido(nome) or not orario_valido(inizio, fine):
+        raise ValueError("risposte non valide")
+    for minuti in (feriali, festivi):
+        if not 0 <= minuti <= MINUTI_MASSIMI:
+            raise ValueError("minuti non validi")
+    return (f'GENERE={genere}\nNOME="{nome}"\nMINUTI_FERIALI={feriali}\nMINUTI_FESTIVI={festivi}\n'
+            f"ORA_INIZIO={inizio}\nORA_FINE={fine}\n")
+
+
+def leggi_esito(testo: str) -> dict[str, str]:
+    """L'uscita di procedura-guidata --applica: righe CHIAVE=valore; nel messaggio "\\n" va a capo."""
+    esito = {}
+    for riga in testo.splitlines():
+        if "=" in riga:
+            chiave, valore = riga.split("=", 1)
+            esito[chiave] = valore.replace("\\n", "\n")
+    return esito
+
+
+# --- grafica ---------------------------------------------------------------------------------------------
+
+def carica_stile() -> None:
+    schermo = Gdk.Screen.get_default()
+    if STILE.exists():
+        comune = Gtk.CssProvider()
+        comune.load_from_path(str(STILE))
+        Gtk.StyleContext.add_provider_for_screen(schermo, comune, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    proprio = Gtk.CssProvider()
+    proprio.load_from_data(b"""
+        .procedura { background: #FFF8EA; color: #33302B; }
+        .procedura .titolo { font-size: 44px; font-weight: 800; }
+        .procedura .spiegazione { font-size: 26px; }
+        .procedura .piccolo { font-size: 20px; color: #5C574F; }
+        .procedura .comando { font-size: 28px; font-weight: 800; padding: 18px 40px; border-radius: 28px;
+                              background-image: none; background-color: #EADFC8; border: none; }
+        .procedura .comando.forte { background-color: #FFD166; }
+        .procedura .scelta { font-size: 34px; font-weight: 800; padding: 30px 50px; border-radius: 36px;
+                             background-image: none; border: none; }
+        .procedura .scelta.bambina { background-color: #FFD6E0; }
+        .procedura .scelta.bambino { background-color: #C9E4FF; }
+        .procedura .tondo { font-size: 34px; font-weight: 800; min-width: 64px; min-height: 64px;
+                            border-radius: 32px; background-image: none; background-color: #EADFC8; border: none; }
+        .procedura .numero { font-size: 40px; font-weight: 800; min-width: 160px; }
+        .procedura .voce { font-size: 28px; font-weight: 700; }
+        .procedura entry { font-size: 28px; padding: 10px 16px; min-width: 460px; }
+        .procedura checkbutton label { font-size: 24px; }
+        .procedura .errore { font-size: 24px; font-weight: 700; color: #C0392B; }
+        .procedura .codice { font-size: 60px; font-weight: 800; font-family: monospace; letter-spacing: 4px;
+                             background: #FFFFFF; border: 4px dashed #33302B; border-radius: 20px;
+                             padding: 18px 40px; }
+        .procedura .riepilogo { font-size: 28px; }
+        .procedura progressbar trough, .procedura progressbar progress { min-height: 22px; border-radius: 11px; }
+        .procedura progressbar progress { background-color: #FFD166; border: none; }
+        .procedura checkbutton check { min-width: 30px; min-height: 30px; }
+    """)
+    Gtk.StyleContext.add_provider_for_screen(schermo, proprio, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 1)
+
+
+def etichetta(testo: str, classe: str, larghezza: int = 50) -> Gtk.Label:
+    risultato = Gtk.Label(label=testo, justify=Gtk.Justification.CENTER, wrap=True, max_width_chars=larghezza)
+    risultato.get_style_context().add_class(classe)
+    return risultato
+
+
+def pulsante(testo: str, azione, classi: tuple[str, ...] = ("comando",)) -> Gtk.Button:
+    risultato = Gtk.Button(label=testo)
+    for classe in classi:
+        risultato.get_style_context().add_class(classe)
+    risultato.connect("clicked", lambda _p: azione())
+    return risultato
+
+
+def riga(*figli, spazio: int = 24) -> Gtk.Box:
+    scatola = Gtk.Box(spacing=spazio, halign=Gtk.Align.CENTER)
+    for figlio in figli:
+        scatola.pack_start(figlio, False, False, 0)
+    return scatola
+
+
+class Contatore(Gtk.Box):
+    """Un numero con i pulsanti − e +: niente da scrivere."""
+
+    def __init__(self, valore: int, minimo: int, massimo: int, passo: int, unita: str = ""):
+        super().__init__(spacing=18, halign=Gtk.Align.CENTER)
+        self.valore, self.minimo, self.massimo, self.passo, self.unita = valore, minimo, massimo, passo, unita
+        self.quando_cambia = None
+        self.meno = pulsante("−", lambda: self.cambia(-self.passo), ("tondo",))
+        self.piu = pulsante("+", lambda: self.cambia(self.passo), ("tondo",))
+        self.testo = etichetta("", "numero")
+        for figlio in (self.meno, self.testo, self.piu):
+            self.pack_start(figlio, False, False, 0)
+        self.cambia(0)
+
+    def cambia(self, di: int) -> None:
+        self.imposta(self.valore + di)
+
+    def imposta(self, valore: int) -> None:
+        self.valore = max(self.minimo, min(self.massimo, valore))
+        self.testo.set_text(f"{self.valore}{self.unita}")
+        self.meno.set_sensitive(self.valore > self.minimo)
+        self.piu.set_sensitive(self.valore < self.massimo)
+        if self.quando_cambia:
+            self.quando_cambia()
+
+
+class Procedura(Gtk.Window):
+    def __init__(self, prova: bool, larghezza: int = 1280, altezza: int = 800):
+        super().__init__(title="Pixellino")
+        self.prova = prova
+        self.genere = "bambina"
+        self.codice = ""
+        self.set_default_size(larghezza, altezza)
+        self.get_style_context().add_class("procedura")
+        self.pagine = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
+        self.add(self.pagine)
+        self.connect("delete-event", lambda *_: not self.prova)   # la vera non si chiude con Alt+F4
+
+        self._benvenuto()
+        self._chi()
+        self._nome()
+        self._tempo()
+        self._orario()
+        self._esercizi()
+        self._riepilogo()
+        self._lavoro()
+        self._codice()
+        self._errore()
+        self._fine()
+        self.pagine.show_all()   # una pagina nascosta non si può mostrare con vai()
+        self.vai("benvenuto")
+
+    # --- pagine ---
+
+    def pagina(self, nome: str, *figli, pulsanti: tuple[Gtk.Widget, ...] = ()) -> None:
+        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=28, valign=Gtk.Align.CENTER,
+                          halign=Gtk.Align.CENTER, margin=40)
+        for figlio in figli:
+            colonna.pack_start(figlio, False, False, 0)
+        if pulsanti:
+            colonna.pack_start(riga(*pulsanti), False, False, 20)
+        self.pagine.add_named(colonna, nome)
+
+    def vai(self, nome: str) -> None:
+        self.pagine.set_visible_child_name(nome)
+        if nome == "nome":
+            self.campo_nome.grab_focus()
+        elif nome == "esercizi":
+            self.password.grab_focus()
+
+    def immagine(self, altezza: int) -> Gtk.Widget:
+        if IMMAGINE.exists():
+            disegno = GdkPixbuf.Pixbuf.new_from_file_at_scale(str(IMMAGINE), -1, altezza, True)
+            return Gtk.Image.new_from_pixbuf(disegno)
+        return etichetta("🖥️", "titolo")
+
+    def _benvenuto(self) -> None:
+        self.pagina("benvenuto", self.immagine(260),
+                    etichetta("Ciao! Sono Pixellino.", "titolo"),
+                    etichetta("Ti faccio poche domande per preparare i giochi: bastano un paio di minuti. "
+                              "Si risponde con il mouse.", "spiegazione"),
+                    pulsanti=(pulsante("Cominciamo", lambda: self.vai("chi"), ("comando", "forte")),))
+
+    def _chi(self) -> None:
+        def scegli(genere: str) -> None:
+            self.genere = genere
+            self.vai("nome")
+        self.pagina("chi", etichetta("Chi giocherà con me?", "titolo"),
+                    riga(pulsante("👧  Una bambina", lambda: scegli("bambina"), ("scelta", "bambina")),
+                         pulsante("👦  Un bambino", lambda: scegli("bambino"), ("scelta", "bambino")), spazio=40),
+                    etichetta("Così uso le parole giuste: «Bravissima!» o «Bravissimo!».", "spiegazione"),
+                    pulsanti=(pulsante("Indietro", lambda: self.vai("benvenuto")),))
+
+    def _nome(self) -> None:
+        self.campo_nome = Gtk.Entry(max_length=30, halign=Gtk.Align.CENTER)
+        self.errore_nome = etichetta("", "errore")
+        self.campo_nome.connect("activate", lambda _c: self._dopo_nome())
+        self.domanda_nome = etichetta("", "titolo")
+        self.pagina("nome", self.domanda_nome, self.campo_nome,
+                    etichetta("Lo uso per salutare. Puoi lasciarlo vuoto.", "spiegazione"), self.errore_nome,
+                    pulsanti=(pulsante("Indietro", lambda: self.vai("chi")),
+                              pulsante("Avanti", self._dopo_nome, ("comando", "forte"))))
+        self.pagine.connect("notify::visible-child-name", self._aggiorna_testi)
+
+    def _aggiorna_testi(self, *_argomenti) -> None:
+        self.domanda_nome.set_text("Come si chiama la bambina?" if self.genere == "bambina"
+                                   else "Come si chiama il bambino?")
+
+    def _dopo_nome(self) -> None:
+        nome = self.campo_nome.get_text().strip()
+        if not nome_valido(nome):
+            self.errore_nome.set_text("Il nome non può avere virgole, due punti, virgolette o simboli.")
+            return
+        self.errore_nome.set_text("")
+        self.vai("tempo")
+
+    def _tempo(self) -> None:
+        self.feriali = Contatore(30, 0, MINUTI_MASSIMI, 5, " minuti")
+        self.festivi = Contatore(60, 0, MINUTI_MASSIMI, 5, " minuti")
+        griglia = Gtk.Grid(column_spacing=40, row_spacing=24, halign=Gtk.Align.CENTER)
+        for numero, (testo, contatore) in enumerate((("Dal lunedì al venerdì", self.feriali),
+                                                       ("Sabato e domenica", self.festivi))):
+            voce = etichetta(testo, "voce")
+            voce.set_halign(Gtk.Align.END)
+            griglia.attach(voce, 0, numero, 1, 1)
+            griglia.attach(contatore, 1, numero, 1, 1)
+        self.pagina("tempo", etichetta("Quanto può giocare ogni giorno?", "titolo"), griglia,
+                    etichetta("Si cambia quando vuoi, dalla tua scrivania («Tempo di gioco»).", "spiegazione"),
+                    pulsanti=(pulsante("Indietro", lambda: self.vai("nome")),
+                              pulsante("Avanti", lambda: self.vai("orario"), ("comando", "forte"))))
+
+    def _orario(self) -> None:
+        self.inizio = Contatore(8, 0, 23, 1, ":00")
+        self.fine = Contatore(20, 1, 24, 1, ":00")
+
+        def tieni_in_ordine() -> None:   # la fine dopo l'inizio, almeno di un'ora
+            if self.fine.valore <= self.inizio.valore:
+                self.fine.imposta(self.inizio.valore + 1)
+        self.inizio.quando_cambia = tieni_in_ordine
+        self.fine.quando_cambia = lambda: self.fine.valore <= self.inizio.valore and self.inizio.imposta(
+            self.fine.valore - 1)
+        self.pagina("orario", etichetta("A che ora si può giocare?", "titolo"),
+                    riga(etichetta("dalle", "voce"), self.inizio, etichetta("alle", "voce"), self.fine),
+                    etichetta("Fuori da questo orario i giochi restano chiusi, anche se avanza tempo.",
+                              "spiegazione"),
+                    pulsanti=(pulsante("Indietro", lambda: self.vai("tempo")),
+                              pulsante("Avanti", lambda: self.vai("esercizi"), ("comando", "forte"))))
+
+    def _esercizi(self) -> None:
+        self.password = Gtk.Entry(visibility=False, halign=Gtk.Align.CENTER, placeholder_text="password")
+        self.ripetuta = Gtk.Entry(visibility=False, halign=Gtk.Align.CENTER, placeholder_text="scrivila di nuovo")
+        mostra = Gtk.CheckButton(label="Mostra la password", halign=Gtk.Align.CENTER)
+        mostra.connect("toggled", lambda c: (self.password.set_visibility(c.get_active()),
+                                             self.ripetuta.set_visibility(c.get_active())))
+        self.errore_password = etichetta("", "errore")
+        self.ripetuta.connect("activate", lambda _c: self._dopo_password())
+        self.pagina("esercizi", etichetta("Una password per gli Esercizi", "titolo"),
+                    etichetta("Gli Esercizi hanno le loro impostazioni: quali attività mostrare e a che livello. "
+                              "Le protegge questa password. Puoi usare la stessa del genitore. "
+                              "Non va detta a chi gioca.", "spiegazione"),
+                    self.password, self.ripetuta, mostra, self.errore_password,
+                    pulsanti=(pulsante("Indietro", lambda: self.vai("orario")),
+                              pulsante("Avanti", self._dopo_password, ("comando", "forte"))))
+
+    def _dopo_password(self) -> None:
+        if not self.password.get_text():
+            self.errore_password.set_text("Scrivi una password.")
+        elif self.password.get_text() != self.ripetuta.get_text():
+            self.errore_password.set_text("Le due password sono diverse: riscrivile uguali.")
+        else:
+            self.errore_password.set_text("")
+            self._mostra_riepilogo()
+
+    def _riepilogo(self) -> None:
+        self.testo_riepilogo = etichetta("", "riepilogo", 60)
+        self.pagina("riepilogo", etichetta("Va tutto bene?", "titolo"), self.testo_riepilogo,
+                    etichetta("Poi preparo Pixellino con queste scelte: basta un minuto.", "spiegazione"),
+                    pulsanti=(pulsante("Cambia", lambda: self.vai("chi")),
+                              pulsante("Prepara Pixellino", self._applica, ("comando", "forte"))))
+
+    def _mostra_riepilogo(self) -> None:
+        nome = self.campo_nome.get_text().strip()
+        chi = "una bambina" if self.genere == "bambina" else "un bambino"
+        self.testo_riepilogo.set_markup(
+            f"Chi gioca: <b>{GLib.markup_escape_text(chi + (', ' + nome if nome else ''))}</b>\n"
+            f"Dal lunedì al venerdì: <b>{self.feriali.valore} minuti</b> al giorno\n"
+            f"Sabato e domenica: <b>{self.festivi.valore} minuti</b> al giorno\n"
+            f"Orario: <b>dalle {self.inizio.valore}:00 alle {self.fine.valore}:00</b>\n"
+            f"Password degli Esercizi: <b>scelta</b>")
+        self.vai("riepilogo")
+
+    def _lavoro(self) -> None:
+        barra = Gtk.ProgressBar(width_request=520, halign=Gtk.Align.CENTER, pulse_step=0.06)
+        GLib.timeout_add(120, lambda: (barra.pulse(), True)[1])   # si muove: il computer sta lavorando
+        self.pagina("lavoro", self.immagine(220), etichetta("Preparo Pixellino con le tue scelte…", "titolo"),
+                    barra, etichetta("Basta un minuto. Non spegnere il computer.", "spiegazione"))
+
+    def _codice(self) -> None:
+        self.testo_codice = etichetta("", "codice")
+        scritto = Gtk.CheckButton(label="L'ho scritto su un foglio (o l'ho fotografato)", halign=Gtk.Align.CENTER)
+        avanti = pulsante("Avanti", lambda: self.vai("fine"), ("comando", "forte"))
+        avanti.set_sensitive(False)
+        scritto.connect("toggled", lambda c: avanti.set_sensitive(c.get_active()))
+        self.pagina("codice", etichetta("Il tuo codice di recupero", "titolo"), self.testo_codice,
+                    etichetta("Serve se un giorno dimentichi la password del genitore: dalla schermata dei giochi "
+                              "premi Ctrl+Alt+G, poi «Ho dimenticato la password», scrivi il codice e scegli una "
+                              "password nuova.", "spiegazione", 60),
+                    etichetta("Conservalo con i documenti, lontano dai bambini. Se lo perdi, ne crei uno nuovo "
+                              "dalla tua scrivania («Codice di recupero»).", "piccolo", 70),
+                    scritto, pulsanti=(avanti,))
+
+    def _errore(self) -> None:
+        self.testo_errore = etichetta("", "spiegazione", 60)
+        self.pagina("errore", etichetta("Qualcosa non è andato", "titolo"), self.testo_errore,
+                    etichetta("Al prossimo avvio la procedura riparte da capo.", "spiegazione"),
+                    pulsanti=(pulsante("Riprova", self._applica, ("comando", "forte")),
+                              pulsante("Spegni", lambda: self.finisci(1))))
+
+    def _fine(self) -> None:
+        self.titolo_fine = etichetta("Fatto!", "titolo")
+        self.testo_fine = etichetta("", "spiegazione", 64)
+        self.pagina("fine", self.immagine(200), self.titolo_fine, self.testo_fine,
+                    pulsanti=(pulsante("Riavvia il computer", lambda: self.finisci(0), ("comando", "forte")),))
+
+    # --- lavoro ---
+
+    def _applica(self) -> None:
+        self.vai("lavoro")
+        if self.prova:
+            GLib.timeout_add_seconds(2, self._fatto, {
+                "CODICE": "PR0V-A123-4567",
+                "MESSAGGIO": "Fatto!\n\nIl computer ora si riavvia e parte Pixellino.\n\nQuando la sessione dei "
+                             "giochi si chiude compare la schermata di accesso: lì entri con il nome «genitore» e "
+                             "la tua password. Durante i giochi, per entrare premi Ctrl+Alt+G."})
+            return
+        cartella = tempfile.mkdtemp(prefix="procedura-")   # 0700, come root
+        file_risposte = os.path.join(cartella, "risposte")
+        file_password = os.path.join(cartella, "password")
+        with open(file_risposte, "w", encoding="utf-8") as f:
+            f.write(risposte(self.genere, self.campo_nome.get_text().strip(), self.feriali.valore,
+                             self.festivi.valore, self.inizio.valore, self.fine.valore))
+        with open(file_password, "w", encoding="utf-8") as f:
+            f.write(self.password.get_text())
+        try:
+            processo = Gio.Subprocess.new([PROCEDURA, "--applica", file_risposte, file_password],
+                                          Gio.SubprocessFlags.STDOUT_PIPE)
+        except GLib.Error as errore:
+            self._fallito(f"Non riesco ad avviare la preparazione: {errore.message}", cartella)
+            return
+
+        def finito(p, risultato) -> None:
+            try:
+                _ok, uscita, _err = p.communicate_utf8_finish(risultato)
+            except GLib.Error as errore:
+                self._fallito(errore.message, cartella)
+                return
+            esito = leggi_esito(uscita or "")
+            for nome in (file_risposte, file_password):
+                os.unlink(nome)
+            os.rmdir(cartella)
+            if p.get_exit_status() == 0:
+                self._fatto(esito)
+            else:
+                self._fallito(esito.get("ERRORE", "la preparazione si è fermata."), None)
+        processo.communicate_utf8_async(None, None, finito)
+
+    def messaggio_finale(self, messaggio: str) -> None:
+        """Il primo paragrafo ("Fatto!", "Fatto, manca un passo!") fa da titolo."""
+        titolo, _, resto = messaggio.partition("\n\n")
+        self.titolo_fine.set_text(titolo)
+        self.testo_fine.set_text(resto)
+
+    def _fatto(self, esito: dict[str, str]) -> bool:
+        self.messaggio_finale(esito.get("MESSAGGIO", "Fatto!"))
+        self.codice = esito.get("CODICE", "")
+        if self.codice:
+            self.testo_codice.set_text(self.codice)
+            self.vai("codice")
+        else:
+            self.testo_fine.set_text("Non sono riuscito a creare il codice di recupero: crealo dalla tua "
+                                     "scrivania («Codice di recupero»).\n\n" + self.testo_fine.get_text())
+            self.vai("fine")
+        return False
+
+    def _fallito(self, testo: str, cartella: str | None) -> None:
+        if cartella:
+            for nome in os.listdir(cartella):
+                os.unlink(os.path.join(cartella, nome))
+            os.rmdir(cartella)
+        self.testo_errore.set_text(f"Non sono riuscito a preparare Pixellino: {testo}")
+        self.vai("errore")
+
+    def finisci(self, esito: int) -> None:
+        """0: fatto, procedura-guidata riavvia; 1: spegnere (la vera) o chiudere (la prova)."""
+        if not self.prova and esito == 1:
+            os.system("systemctl poweroff")
+        Gtk.main_quit()
+        self.esito = esito
+
+
+def salva_immagini(cartella: str) -> None:
+    """Un'immagine di ogni pagina, per vedere come sono senza aprire la sessione grafica vera."""
+    os.makedirs(cartella, exist_ok=True)
+    finestra = Procedura(prova=True)
+    finestra.campo_nome.set_text("Sofia")
+    finestra.password.set_text("prova")
+    finestra.ripetuta.set_text("prova")
+    finestra._mostra_riepilogo()
+    finestra.testo_codice.set_text("PR0V-A123-4567")
+    finestra.messaggio_finale("Fatto!\n\nIl computer ora si riavvia. Da adesso, a ogni accensione, compare il "
+                                 "menu con Pixellino e Windows: se non tocchi niente, dopo 10 secondi parte Windows "
+                                 "come sempre. Per i giochi scegli «Pixellino» con le frecce e premi Invio.")
+    finestra.testo_errore.set_text("Non sono riuscito a preparare Pixellino: esempio di errore.")
+    fuori = Gtk.OffscreenWindow()
+    finestra.remove(finestra.pagine)
+    contenitore = Gtk.EventBox()
+    contenitore.get_style_context().add_class("procedura")
+    contenitore.set_size_request(1280, 800)
+    contenitore.add(finestra.pagine)
+    fuori.add(contenitore)
+    fuori.show_all()
+    for nome in ("benvenuto", "chi", "nome", "tempo", "orario", "esercizi", "riepilogo", "lavoro", "codice",
+                 "errore", "fine"):
+        finestra.pagine.set_transition_type(Gtk.StackTransitionType.NONE)
+        finestra.vai(nome)
+        finestra._aggiorna_testi()
+        while Gtk.events_pending():
+            Gtk.main_iteration()
+        fuori.get_pixbuf().savev(os.path.join(cartella, f"{nome}.png"), "png", [], [])
+
+
+def main() -> int:
+    opzioni = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    opzioni.add_argument("--prova", action="store_true")
+    opzioni.add_argument("--immagini", metavar="CARTELLA")
+    scelte = opzioni.parse_args()
+    carica_stile()
+    if scelte.immagini:
+        salva_immagini(scelte.immagini)
+        return 0
+    if scelte.prova:
+        finestra = Procedura(prova=True)
+        finestra.connect("destroy", Gtk.main_quit)
+    else:
+        # Senza gestore delle finestre: tutta la misura dello schermo, nell'angolo in alto a sinistra
+        schermo = Gdk.Display.get_default()
+        area = (schermo.get_primary_monitor() or schermo.get_monitor(0)).get_geometry()
+        finestra = Procedura(prova=False, larghezza=area.width, altezza=area.height)
+        finestra.set_decorated(False)
+        finestra.move(0, 0)
+    finestra.esito = 1
+    finestra.show_all()
+    Gtk.main()
+    return finestra.esito
+
+
+if __name__ == "__main__":
+    sys.exit(main())

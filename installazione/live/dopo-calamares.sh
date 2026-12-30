@@ -41,6 +41,8 @@ passo "procedura del primo avvio"
 mkdir -p /etc/giochi
 : >/etc/giochi/installato-dalla-live
 install -D -m 755 "$REPO/installazione/procedura-guidata" /usr/local/sbin/procedura-guidata
+# le stesse domande in una finestra di Pixellino (la grafica qui c'è già): la apre procedura-guidata
+install -D -m 755 "$REPO/installazione/procedura-grafica" /usr/local/sbin/procedura-grafica
 install -D -m 644 "$REPO/installazione/giochi-primo-avvio.service" /etc/systemd/system/giochi-primo-avvio.service
 systemctl enable giochi-primo-avvio.service
 

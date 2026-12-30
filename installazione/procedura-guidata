@@ -15,11 +15,21 @@ REGISTRO=/var/log/giochi-installazione.log
 TITOLO="Pixellino"
 DALLA_LIVE=""
 [ -e /etc/giochi/installato-dalla-live ] && DALLA_LIVE=1
+# procedura-guidata --applica RISPOSTE PASSWORD: senza finestre, per la procedura grafica
+# (installazione/procedura-grafica). RISPOSTE ha GENERE, NOME, MINUTI_FERIALI, MINUTI_FESTIVI, ORA_INIZIO e
+# ORA_FINE già controllati; PASSWORD è il file con la password di Esercizi. Applica le scelte, crea il codice
+# di recupero e scrive sull'uscita CODICE=... e MESSAGGIO=... (il messaggio finale, "\n" per andare a capo).
+APPLICA=""
+if [ "${1:-}" = --applica ]; then
+	APPLICA=1
+	. "$2"
+	PASSWORD=$(cat "$3")
+fi
 
 # Tasti premuti mentre nessuna finestra li aspetta (controllo di internet, installazione): la console non
 # li ripete a schermo (prima ogni Invio faceva salire di una riga la finestra rimasta disegnata) e prima di
 # ogni finestra si buttano via, così non rispondono da soli alla domanda successiva.
-stty -echo 2>/dev/null
+[ -n "$APPLICA" ] || stty -echo 2>/dev/null
 svuota_tastiera() {
 	stty -icanon min 0 time 0 2>/dev/null && cat >/dev/null 2>&1
 	stty icanon 2>/dev/null
@@ -119,40 +129,6 @@ $INSTALLO
 Alla fine il computer si riavvia da solo." 0 0
 }
 
-# --- Esecuzione --------------------------------------------------------------------------------------
-aspetta_schermo
-avvisa "Benvenuto in Pixellino!\n\nQuesta procedura prepara Pixellino: i giochi, il limite di tempo e le protezioni.\n\nTi farò poche domande. Si usano le frecce, il tasto Tab e Invio."
-if [ -z "$DALLA_LIVE" ]; then
-	informa "Controllo la connessione a internet...\n\nPuò volerci fino a un minuto."
-	aspetta_internet
-fi
-
-while :; do
-	domande
-	esito=$?
-	[ $esito -eq 0 ] && riepilogo && break
-	[ $esito -eq 1 ] && ! chiedi --yes-button "Continua" --no-button "Spegni" --yesno "Vuoi continuare con l'installazione?" 0 0 && { poweroff; exit 1; }
-done
-
-clear
-mkdir -p /etc/giochi /var/log
-if [ -z "$DALLA_LIVE" ]; then
-	echo "Installazione in corso: può durare a lungo. Non spegnere il computer."
-	echo
-	{
-		echo "=== $(date) procedura guidata"
-		if [ ! -d "$REPO/.git" ]; then
-			git clone "$PACCHETTO" "$REPO" &&
-				git -C "$REPO" remote set-url origin "$REMOTO" &&
-				git -C "$REPO" checkout -q "$(git -C "$REPO" tag -l 'versione-*' --sort=-v:refname | head -1)"
-		fi
-	} >>"$REGISTRO" 2>&1 || fallito "non sono riuscito a preparare i file del sistema."
-
-	# set -o pipefail non c'è in sh: l'esito di installa.sh passa da un file
-	ESITO=$(mktemp)
-	{ sh "$REPO/sistema/installa.sh"; echo $? >"$ESITO"; } 2>&1 | tee -a "$REGISTRO"
-	[ "$(cat "$ESITO")" = 0 ] || fallito "l'installazione dei programmi si è fermata."
-fi
 
 applica_scelte() {
 	usermod -c "$NOME" bambina || return 1
@@ -206,6 +182,86 @@ applica_scelte() {
 	FINE
 	systemctl disable giochi-primo-avvio.service
 }
+
+# Il messaggio finale: come si accenderà il computer (lo ha deciso avvio-accanto). "\n" va a capo.
+messaggio_finale() {
+	DOPO="Quando la sessione dei giochi si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi le tue icone sulla scrivania (tempo di gioco, bambini, Wi-Fi, aggiornamenti...). Durante i giochi, per entrare premi Ctrl+Alt+G."
+	MENU=nessuno
+	NOMI=""
+	PRIMO=""
+	[ -f /var/lib/pixellino/accanto ] && . /var/lib/pixellino/accanto
+	if [ -n "${A_MANO:-}" ]; then
+		MESSAGGIO="Fatto, manca un passo!\n\nIl computer ora si riavvia e parte $NOMI, come prima. Non sono riuscito ad aggiungere Pixellino al suo menu di avvio: va fatto una volta sola, da $NOMI.\n\n1. Inserisci la chiavetta di Pixellino e aprila.\n2. Entra nella cartella \"pixellino\", tasto destro, \"Apri nel terminale\".\n3. Scrivi  sudo sh configura-menu-altro.sh  e premi Invio.\n\nDa allora, a ogni accensione, nel menu sceglierai \"Pixellino\".\n\n$DOPO"
+	elif [ "$MENU" = altro ] || [ "$MENU" = pixellino ]; then
+		MESSAGGIO="Fatto!\n\nIl computer ora si riavvia. Da adesso, a ogni accensione, compare il menu con Pixellino e $NOMI: se non tocchi niente, dopo 10 secondi parte $PRIMO come sempre. Per i giochi scegli \"Pixellino\" con le frecce e premi Invio.\n\n$DOPO"
+	elif [ "$MENU" = pc ]; then
+		MESSAGGIO="Fatto!\n\nIl computer ora si riavvia e parte Windows, come prima: Windows è protetto con BitLocker e, avviato da un altro menu, chiederebbe la chiave di ripristino.\n\nPer i giochi: subito all'accensione apri il menu di avvio del PC (di solito si preme F12, F11, F8 o Esc: dipende dalla marca) e scegli \"Pixellino\". La guida spiega come avere invece il menu a ogni accensione.\n\n$DOPO"
+	else
+		MESSAGGIO="Fatto!\n\nIl computer ora si riavvia e parte Pixellino.\n\n$DOPO"
+	fi
+}
+
+# --- Senza finestre: per la procedura grafica ----------------------------------------------------------
+if [ -n "$APPLICA" ]; then
+	mkdir -p /etc/giochi /var/log
+	echo "=== $(date) procedura grafica" >>"$REGISTRO"
+	if ! applica_scelte >>"$REGISTRO" 2>&1; then
+		echo "ERRORE=non sono riuscito ad applicare le tue scelte. I dettagli sono in $REGISTRO."
+		exit 1
+	fi
+	CODICE=$(/usr/local/sbin/codice-recupero crea 2>>"$REGISTRO" | sed -n 's/^CODICE=//p')
+	messaggio_finale
+	printf 'CODICE=%s\nMESSAGGIO=%s\n' "$CODICE" "$MESSAGGIO"
+	exit 0
+fi
+
+# --- Esecuzione --------------------------------------------------------------------------------------
+# Dopo la chiavetta live la grafica c'è già: le domande in una finestra di Pixellino (installazione/
+# procedura-grafica), in una sessione grafica tutta per lei sulla prima console. Se non parte, o si chiude
+# prima della fine, si continua qui sotto con le finestre di testo.
+if [ -n "$DALLA_LIVE" ] && [ -x /usr/local/sbin/procedura-grafica ] && command -v xinit >/dev/null; then
+	echo "=== $(date) procedura grafica: avvio" >>"$REGISTRO"
+	xinit /usr/local/sbin/procedura-grafica -- :0 vt1 -nolisten tcp -keeptty >>"$REGISTRO" 2>&1
+	if [ -f "$SCELTE" ]; then
+		reboot
+		exit 0
+	fi
+	echo "=== $(date) procedura grafica non finita: si continua con il testo" >>"$REGISTRO"
+fi
+aspetta_schermo
+avvisa "Benvenuto in Pixellino!\n\nQuesta procedura prepara Pixellino: i giochi, il limite di tempo e le protezioni.\n\nTi farò poche domande. Si usano le frecce, il tasto Tab e Invio."
+if [ -z "$DALLA_LIVE" ]; then
+	informa "Controllo la connessione a internet...\n\nPuò volerci fino a un minuto."
+	aspetta_internet
+fi
+
+while :; do
+	domande
+	esito=$?
+	[ $esito -eq 0 ] && riepilogo && break
+	[ $esito -eq 1 ] && ! chiedi --yes-button "Continua" --no-button "Spegni" --yesno "Vuoi continuare con l'installazione?" 0 0 && { poweroff; exit 1; }
+done
+
+clear
+mkdir -p /etc/giochi /var/log
+if [ -z "$DALLA_LIVE" ]; then
+	echo "Installazione in corso: può durare a lungo. Non spegnere il computer."
+	echo
+	{
+		echo "=== $(date) procedura guidata"
+		if [ ! -d "$REPO/.git" ]; then
+			git clone "$PACCHETTO" "$REPO" &&
+				git -C "$REPO" remote set-url origin "$REMOTO" &&
+				git -C "$REPO" checkout -q "$(git -C "$REPO" tag -l 'versione-*' --sort=-v:refname | head -1)"
+		fi
+	} >>"$REGISTRO" 2>&1 || fallito "non sono riuscito a preparare i file del sistema."
+
+	# set -o pipefail non c'è in sh: l'esito di installa.sh passa da un file
+	ESITO=$(mktemp)
+	{ sh "$REPO/sistema/installa.sh"; echo $? >"$ESITO"; } 2>&1 | tee -a "$REGISTRO"
+	[ "$(cat "$ESITO")" = 0 ] || fallito "l'installazione dei programmi si è fermata."
+fi
+
 applica_scelte >>"$REGISTRO" 2>&1 || fallito "non sono riuscito ad applicare le tue scelte."
 
 # Il codice di recupero della password del genitore (sistema/codice-recupero): si vede solo adesso, da
@@ -220,18 +276,7 @@ else
 	avvisa "Non sono riuscito a creare il codice di recupero della password. Crealo dalla tua scrivania, alla voce \"Codice di recupero\": serve se un giorno dimentichi la password."
 fi
 
-DOPO="Quando la sessione dei giochi si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi le tue icone sulla scrivania (tempo di gioco, bambini, Wi-Fi, aggiornamenti...). Durante i giochi, per entrare premi Ctrl+Alt+G."
-MENU=nessuno
-NOMI=""
-PRIMO=""
-[ -f /var/lib/pixellino/accanto ] && . /var/lib/pixellino/accanto
-if [ -n "${A_MANO:-}" ]; then
-	avvisa "Fatto, manca un passo!\n\nIl computer ora si riavvia e parte $NOMI, come prima. Non sono riuscito ad aggiungere Pixellino al suo menu di avvio: va fatto una volta sola, da $NOMI.\n\n1. Inserisci la chiavetta di Pixellino e aprila.\n2. Entra nella cartella \"pixellino\", tasto destro, \"Apri nel terminale\".\n3. Scrivi  sudo sh configura-menu-altro.sh  e premi Invio.\n\nDa allora, a ogni accensione, nel menu sceglierai \"Pixellino\".\n\n$DOPO"
-elif [ "$MENU" = altro ] || [ "$MENU" = pixellino ]; then
-	avvisa "Fatto!\n\nIl computer ora si riavvia. Da adesso, a ogni accensione, compare il menu con Pixellino e $NOMI: se non tocchi niente, dopo 10 secondi parte $PRIMO come sempre. Per i giochi scegli \"Pixellino\" con le frecce e premi Invio.\n\n$DOPO"
-elif [ "$MENU" = pc ]; then
-	avvisa "Fatto!\n\nIl computer ora si riavvia e parte Windows, come prima: Windows è protetto con BitLocker e, avviato da un altro menu, chiederebbe la chiave di ripristino.\n\nPer i giochi: subito all'accensione apri il menu di avvio del PC (di solito si preme F12, F11, F8 o Esc: dipende dalla marca) e scegli \"Pixellino\". La guida spiega come avere invece il menu a ogni accensione.\n\n$DOPO"
-else
-	avvisa "Fatto!\n\nIl computer ora si riavvia e parte Pixellino.\n\n$DOPO"
-fi
+
+messaggio_finale
+avvisa "$MESSAGGIO"
 reboot
