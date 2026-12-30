@@ -67,7 +67,7 @@ ca-certificates git curl whiptail wpasupplicant network-manager
 firmware-linux-free firmware-misc-nonfree firmware-iwlwifi firmware-realtek firmware-atheros firmware-brcm80211
 firmware-sof-signed firmware-intel-graphics firmware-amd-graphics intel-microcode amd64-microcode
 grub-efi-amd64-signed shim-signed grub-efi-amd64-bin grub-pc-bin grub2-common ucf efibootmgr
-calamares rsync ntfs-3g dosfstools btrfs-progs zstd
+calamares rsync squashfs-tools util-linux-extra ntfs-3g dosfstools btrfs-progs zstd
 isolinux syslinux-common"
 
 # Nell'immagine: italiano, fuso orario, nome del computer, il repository e installa.sh. Poi si tolgono le

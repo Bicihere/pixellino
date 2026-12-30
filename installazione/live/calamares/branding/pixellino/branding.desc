@@ -17,7 +17,7 @@ strings:
     shortVersion:        "live"
     versionedName:       "Pixellino"
     shortVersionedName:  "Pixellino"
-    bootloaderEntryName: "Debian"
+    bootloaderEntryName: "Pixellino"
     productUrl:          "https://github.com/Bicihere/pixellino"
     supportUrl:          "https://github.com/Bicihere/pixellino"
     knownIssuesUrl:      "https://github.com/Bicihere/pixellino"

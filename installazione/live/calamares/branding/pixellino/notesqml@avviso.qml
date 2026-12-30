@@ -28,8 +28,9 @@ Item {
                   "<p>Pixellino si installa accanto al sistema operativo che c'è già e modifica l'avvio del " +
                   "computer: l'installazione è a tuo rischio (punto 6 della licenza). Se non l'hai già fatto, " +
                   "è una buona idea fare prima una copia dei documenti importanti.</p>" +
-                  "<p>Nella pagina dopo scegli <b>Installa accanto</b> e sposta il cursore per decidere quanto " +
-                  "spazio dare a Pixellino: almeno 15 GB, meglio 20.</p>"
+                  "<p>Nella pagina dopo scegli <b>Installare a fianco</b>, tocca la partizione del sistema " +
+                  "che c'è già e trascina la barra per decidere quanto spazio dare a Pixellino: almeno " +
+                  "15 GB, meglio 20.</p>"
         }
     }
 }
