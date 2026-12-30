@@ -117,6 +117,8 @@ def carica_stile() -> None:
                              padding: 18px 40px; }
         .procedura .riepilogo { font-size: 28px; }
         .procedura button:disabled { opacity: 0.35; }
+        .procedura button { outline-style: solid; outline-width: 3px; outline-offset: 2px;
+                            outline-color: rgba(51, 48, 43, 0.45); -gtk-outline-radius: 34px; }
         .procedura progressbar trough, .procedura progressbar progress { min-height: 22px; border-radius: 11px; }
         .procedura progressbar progress { background-color: #FFD166; border: none; }
         .procedura checkbutton check { min-width: 30px; min-height: 30px; }
@@ -182,6 +184,7 @@ class Procedura(Gtk.Window):
         self.pagine = Gtk.Stack(transition_type=Gtk.StackTransitionType.CROSSFADE)
         self.add(self.pagine)
         self.connect("delete-event", lambda *_: not self.prova)   # la vera non si chiude con Alt+F4
+        self.forti: dict[str, Gtk.Button] = {}   # il pulsante giallo di ogni pagina, che riceve il fuoco
 
         self._benvenuto()
         self._chi()
@@ -206,6 +209,9 @@ class Procedura(Gtk.Window):
             colonna.pack_start(figlio, False, False, 0)
         if pulsanti:
             colonna.pack_start(riga(*pulsanti), False, False, 20)
+            for p in pulsanti:
+                if p.get_style_context().has_class("forte"):
+                    self.forti[nome] = p
         self.pagine.add_named(colonna, nome)
 
     def vai(self, nome: str) -> None:
@@ -214,6 +220,10 @@ class Procedura(Gtk.Window):
             self.campo_nome.grab_focus()
         elif nome == "esercizi":
             self.password.grab_focus()
+        elif nome in self.forti and self.forti[nome].get_sensitive():
+            # Il fuoco sul pulsante giallo (Invio va avanti): senza, GTK lo mette sul primo pulsante della
+            # pagina (il − del tempo) e dopo un tasto ci disegna attorno un riquadro tratteggiato.
+            self.forti[nome].grab_focus()
 
     def immagine(self, altezza: int) -> Gtk.Widget:
         if IMMAGINE.exists():
@@ -500,6 +510,9 @@ def main() -> int:
         finestra = Procedura(prova=False, larghezza=area.width, altezza=area.height)
         finestra.set_decorated(False)
         finestra.move(0, 0)
+        # Senza gestore delle finestre il puntatore resterebbe la "X" di X11: si mette la freccia
+        finestra.connect("realize", lambda f: f.get_window().set_cursor(
+            Gdk.Cursor.new_from_name(schermo, "default")))
     finestra.esito = 1
     finestra.show_all()
     Gtk.main()
