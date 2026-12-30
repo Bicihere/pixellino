@@ -50,6 +50,13 @@ class TestControlli(unittest.TestCase):
             with self.subTest(argomenti=argomenti), self.assertRaises(ValueError):
                 pg.risposte(*argomenti)
 
+    def test_tastiera(self):
+        with tempfile.NamedTemporaryFile("w", delete=False) as f:
+            f.write('# KEYBOARD CONFIGURATION FILE\nXKBMODEL="pc105"\nXKBLAYOUT="it"\nXKBVARIANT=""\n')
+        self.addCleanup(os.unlink, f.name)
+        self.assertEqual(pg.tastiera_del_computer(f.name), ["-layout", "it"])
+        self.assertEqual(pg.tastiera_del_computer("/non/esiste"), ["-layout", "it"])
+
     def test_esito(self):
         esito = pg.leggi_esito("CODICE=ABCD-EFGH-1234\nMESSAGGIO=Fatto!\\n\\nIl computer ora si riavvia.\n")
         self.assertEqual(esito["CODICE"], "ABCD-EFGH-1234")

@@ -69,6 +69,23 @@ def leggi_esito(testo: str) -> dict[str, str]:
 
 # --- grafica ---------------------------------------------------------------------------------------------
 
+def tastiera_del_computer(percorso: str = "/etc/default/keyboard") -> list[str]:
+    """Gli argomenti di setxkbmap per la tastiera scelta nell'installazione (in Italia "it"): la sessione
+    grafica della procedura parte con quella americana, e una password con simboli verrebbe diversa."""
+    valori = {}
+    try:
+        for riga in Path(percorso).read_text(encoding="utf-8").splitlines():
+            if "=" in riga and not riga.lstrip().startswith("#"):
+                chiave, valore = riga.split("=", 1)
+                valori[chiave.strip()] = valore.strip().strip('"')
+    except OSError:
+        pass
+    argomenti = ["-layout", valori.get("XKBLAYOUT") or "it"]
+    if valori.get("XKBVARIANT"):
+        argomenti += ["-variant", valori["XKBVARIANT"]]
+    return argomenti
+
+
 def carica_stile() -> None:
     schermo = Gdk.Screen.get_default()
     if STILE.exists():
@@ -99,6 +116,7 @@ def carica_stile() -> None:
                              background: #FFFFFF; border: 4px dashed #33302B; border-radius: 20px;
                              padding: 18px 40px; }
         .procedura .riepilogo { font-size: 28px; }
+        .procedura button:disabled { opacity: 0.35; }
         .procedura progressbar trough, .procedura progressbar progress { min-height: 22px; border-radius: 11px; }
         .procedura progressbar progress { background-color: #FFD166; border: none; }
         .procedura checkbutton check { min-width: 30px; min-height: 30px; }
@@ -471,6 +489,11 @@ def main() -> int:
         finestra = Procedura(prova=True)
         finestra.connect("destroy", Gtk.main_quit)
     else:
+        try:
+            import subprocess
+            subprocess.run(["setxkbmap", *tastiera_del_computer()], check=False, timeout=10)
+        except (OSError, subprocess.SubprocessError) as errore:
+            print(f"Tastiera non impostata: {errore}", file=sys.stderr)
         # Senza gestore delle finestre: tutta la misura dello schermo, nell'angolo in alto a sinistra
         schermo = Gdk.Display.get_default()
         area = (schermo.get_primary_monitor() or schermo.get_monitor(0)).get_geometry()
