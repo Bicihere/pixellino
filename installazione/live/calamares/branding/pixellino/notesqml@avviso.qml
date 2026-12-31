@@ -35,8 +35,8 @@ Item {
                   "partizione che tocchi.</p>" +
                   "<p>Solo se il disco è vuoto, o se il computer sarà soltanto per Pixellino, scegli " +
                   "<b>Cancellare disco</b>: quello che c'è sul disco si perde.</p>" +
-                  "<p>Alla fine tocca <b>Fatto</b>: il computer si riavvia subito. Togli la chiavetta quando " +
-                  "lo schermo diventa nero.</p>"
+                  "<p>Alla fine tocca <b>Fatto</b>: una scritta ti dice quando togliere la chiavetta, poi premi " +
+                  "<b>Invio</b> e il computer si riavvia.</p>"
         }
     }
 }

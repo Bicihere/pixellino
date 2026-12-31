@@ -146,7 +146,7 @@ Presentation {
             wrapMode: Text.WordWrap
             font.pointSize: 18
             color: "#2b2d42"
-            text: "Alla fine tocca «Fatto»: il computer si riavvia subito. Togli la chiavetta quando lo schermo diventa nero."
+            text: "Alla fine tocca «Fatto»: una scritta ti dice di togliere la chiavetta; poi premi Invio e il computer si riavvia."
         }
     }
 

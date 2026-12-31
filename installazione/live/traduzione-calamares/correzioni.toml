@@ -295,7 +295,7 @@ italiano = "Non serve: lascia vuota questa casella."
 [[frase]]
 contesto = "FinishedPage"
 inglese = "<h1>All done.</h1><br/>%1 has been installed on your computer.<br/>You may now restart into your new system, or continue using the %2 Live environment."
-italiano = "<h1>Tutto fatto.</h1><br/>%1 è installato sul computer.<br/><br/>Tocca <b>Fatto</b>: il computer si riavvia subito. Togli la chiavetta quando lo schermo diventa nero.<br/><br/>Se togli la spunta da «Riavvia ora», continui a usare %2 dalla chiavetta."
+italiano = "<h1>Tutto fatto.</h1><br/>%1 è installato sul computer.<br/><br/>Tocca <b>Fatto</b>: una scritta ti dice quando togliere la chiavetta, poi premi Invio e il computer si riavvia.<br/><br/>Se togli la spunta da «Riavvia ora», continui a usare %2 dalla chiavetta."
 
 [[frase]]
 contesto = "FinishedPage"

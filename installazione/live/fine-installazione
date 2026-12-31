@@ -1,0 +1,42 @@
+#!/bin/sh
+# Dopo "Fatto" in Calamares (finished.conf, restartNowCommand, come root): una schermata dice di togliere la
+# chiavetta e aspetta Invio, poi il computer si riavvia.
+#
+# Prima il computer si riavviava subito, e "togli la chiavetta quando lo schermo diventa nero" lasciava pochi
+# secondi: chi non faceva in tempo ripartiva dalla chiavetta (terza prova sul portatile, 31 dicembre). Il
+# problema è che senza chiavetta il sistema della live non legge più i suoi programmi: lo spegnimento normale si
+# bloccava per sempre (errori di SQUASHFS, 30 dicembre). Per questo la scritta, l'attesa e il riavvio li fa
+# busybox copiato in memoria (/run, con le sue librerie), che riavvia direttamente (reboot -f), senza passare
+# dallo spegnimento normale: non c'è niente da salvare, il disco installato l'ha già smontato Calamares.
+set -u
+D=/run/pixellino-fine
+T=/dev/tty8
+
+# Fuori dalla sessione grafica (un'unità di systemd a parte): fermando la schermata di accesso si chiudono la
+# sessione e Calamares, e con loro questo script, se fosse rimasto lì.
+if [ "${1:-}" != --unita ]; then
+	exec systemd-run --unit=pixellino-fine --collect --no-block /bin/sh "$0" --unita
+fi
+
+mkdir -p "$D"
+cp -L /lib64/ld-linux-x86-64.so.2 /usr/lib/x86_64-linux-gnu/libc.so.6 /usr/lib/x86_64-linux-gnu/libresolv.so.2 \
+	/usr/bin/busybox "$D/"
+cat >"$D/fine.sh" <<'FINE'
+# Da qui in poi niente dalla chiavetta: solo busybox e le sue librerie in /run/pixellino-fine
+B="/run/pixellino-fine/ld-linux-x86-64.so.2 --library-path /run/pixellino-fine /run/pixellino-fine/busybox"
+$B dmesg -n 1                        # i messaggi del kernel (la chiavetta tolta) non coprono la scritta
+exec </dev/tty8 >/dev/tty8 2>&1
+$B clear
+printf '\n\n\n   Pixellino è installato.\n\n'
+printf '   Togli la chiavetta, poi premi Invio:\n'
+printf '   il computer si riavvia e parte Pixellino.\n\n   '
+read riga
+$B sync
+$B reboot -f
+FINE
+sync
+
+systemctl stop lightdm 2>/dev/null
+setfont -C "$T" /usr/share/consolefonts/Lat15-TerminusBold32x16.psf.gz 2>/dev/null || true
+chvt 8
+exec "$D/ld-linux-x86-64.so.2" --library-path "$D" "$D/busybox" sh "$D/fine.sh"

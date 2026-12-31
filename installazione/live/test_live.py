@@ -158,8 +158,18 @@ class TestProveSulPortatile(unittest.TestCase):
         self.assertIn("menu autoboot", (QUI / "isolinux.cfg").read_text())
 
     @unittest.skipIf(yaml is None, "manca PyYAML")
-    def test_riavvio_subito_alla_fine(self):
-        self.assertIn("--force --force", leggi("modules/finished.conf")["restartNowCommand"])
+    def test_alla_fine_togli_la_chiavetta_poi_invio(self):
+        self.assertIn("fine-installazione", leggi("modules/finished.conf")["restartNowCommand"])
+        script = (QUI / "fine-installazione").read_text()
+        # dopo il passaggio a busybox in memoria niente deve venire dalla chiavetta: solo $B e i comandi della shell
+        dopo = script.split("<<'FINE'")[1].split("\nFINE\n")[0]
+        for riga in dopo.splitlines():
+            parola = riga.strip().split(" ")[0] if riga.strip() and not riga.strip().startswith("#") else ""
+            with self.subTest(riga=riga):
+                self.assertTrue(parola in ("", "$B", "exec", "printf", "read") or
+                                parola.startswith('B="/run/pixellino-fine/'))
+        self.assertIn("reboot -f", dopo)
+        self.assertIn("Togli la chiavetta, poi premi Invio", dopo)
 
 
 class TestTraduzioneCalamares(unittest.TestCase):
@@ -197,7 +207,7 @@ class TestTraduzioneCalamares(unittest.TestCase):
                          for t in (f["italiano"] if isinstance(f["italiano"], list) else [f["italiano"]]))
         for difetto in ("affianco", "nuova<strong>", "</ h1>", " .", "MiB</strong> partizione", "Installa%1"):
             self.assertNotIn(difetto, testi)
-        self.assertIn("Togli la chiavetta quando lo schermo diventa nero", testi)
+        self.assertIn("una scritta ti dice quando togliere la chiavetta", testi)
 
     def test_segnaposto_cambiati_o_frase_che_non_c_e(self):
         import tempfile
