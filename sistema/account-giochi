@@ -62,7 +62,7 @@ def controlla_nome(nome: str) -> str:
         raise Errore(f"Il nome è troppo lungo (al massimo {NOME_MASSIMO} lettere).")
     if re.search(r"[,:=\"'\\$`;<>|&]", nome):
         raise Errore("Il nome non può contenere virgole, due punti, virgolette o simboli.")
-    return nome
+    return nome.title() if nome.islower() else nome     # "luca" → "Luca", come nella procedura del primo avvio
 
 
 def controlla_account(account: str) -> str:

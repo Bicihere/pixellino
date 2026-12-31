@@ -137,6 +137,7 @@ class ProgrammaAccount(unittest.TestCase):
 
     def test_controlla_il_nome(self):
         self.assertEqual(agi.controlla_nome("  Luca   Maria "), "Luca Maria")
+        self.assertEqual(agi.controlla_nome("  luca "), "Luca")
         for sbagliato in ("", "   ", "Luca,", 'Lu"ca', "a" * 31, "Luca;rm"):
             with self.assertRaises(agi.Errore, msg=sbagliato):
                 agi.controlla_nome(sbagliato)

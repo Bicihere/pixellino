@@ -42,6 +42,18 @@ def nome_valido(nome: str) -> bool:
     return len(nome) <= 30 and not any(c in VIETATI for c in nome)
 
 
+def nome_pulito(nome: str) -> str:
+    """Senza spazi in più; scritto tutto in minuscolo prende le maiuscole: "  luca " → "Luca", "anna maria" →
+    "Anna Maria" (seconda prova sul portatile: "Ciao luca!"). Un nome scritto con le sue maiuscole resta com'è."""
+    nome = " ".join(nome.split())
+    return nome.title() if nome.islower() else nome
+
+
+def minuti_al_giorno(minuti: int) -> str:
+    """Per il riepilogo: con 0 minuti si dice chiaro che quei giorni non si gioca."""
+    return "<b>niente giochi</b>" if minuti == 0 else f"<b>{minuti} minuti</b> al giorno"
+
+
 def orario_valido(inizio: int, fine: int) -> bool:
     return 0 <= inizio <= 23 and inizio + 1 <= fine <= 24
 
@@ -264,7 +276,7 @@ class Procedura(Gtk.Window):
                                    else "Come si chiama il bambino?")
 
     def _dopo_nome(self) -> None:
-        nome = self.campo_nome.get_text().strip()
+        nome = nome_pulito(self.campo_nome.get_text())
         if not nome_valido(nome):
             self.errore_nome.set_text("Il nome non può avere virgole, due punti, virgolette o simboli.")
             return
@@ -336,12 +348,12 @@ class Procedura(Gtk.Window):
                               pulsante("Prepara Pixellino", self._applica, ("comando", "forte"))))
 
     def _mostra_riepilogo(self) -> None:
-        nome = self.campo_nome.get_text().strip()
+        nome = nome_pulito(self.campo_nome.get_text())
         chi = "una bambina" if self.genere == "bambina" else "un bambino"
         self.testo_riepilogo.set_markup(
             f"Chi gioca: <b>{GLib.markup_escape_text(chi + (', ' + nome if nome else ''))}</b>\n"
-            f"Dal lunedì al venerdì: <b>{self.feriali.valore} minuti</b> al giorno\n"
-            f"Sabato e domenica: <b>{self.festivi.valore} minuti</b> al giorno\n"
+            f"Dal lunedì al venerdì: {minuti_al_giorno(self.feriali.valore)}\n"
+            f"Sabato e domenica: {minuti_al_giorno(self.festivi.valore)}\n"
             f"Orario: <b>dalle {self.inizio.valore}:00 alle {self.fine.valore}:00</b>\n"
             f"Password degli Esercizi: <b>scelta</b>")
         self.vai("riepilogo")
@@ -394,7 +406,7 @@ class Procedura(Gtk.Window):
         file_risposte = os.path.join(cartella, "risposte")
         file_password = os.path.join(cartella, "password")
         with open(file_risposte, "w", encoding="utf-8") as f:
-            f.write(risposte(self.genere, self.campo_nome.get_text().strip(), self.feriali.valore,
+            f.write(risposte(self.genere, nome_pulito(self.campo_nome.get_text()), self.feriali.valore,
                              self.festivi.valore, self.inizio.valore, self.fine.valore))
         with open(file_password, "w", encoding="utf-8") as f:
             f.write(self.password.get_text())

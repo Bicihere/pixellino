@@ -29,6 +29,16 @@ class TestControlli(unittest.TestCase):
             with self.subTest(nome=nome):
                 self.assertFalse(pg.nome_valido(nome))
 
+    def test_nome_pulito(self):
+        self.assertEqual(pg.nome_pulito("  luca  "), "Luca")
+        self.assertEqual(pg.nome_pulito("anna   maria"), "Anna Maria")
+        self.assertEqual(pg.nome_pulito("McKenzie"), "McKenzie")
+        self.assertEqual(pg.nome_pulito(""), "")
+
+    def test_zero_minuti_niente_giochi(self):
+        self.assertEqual(pg.minuti_al_giorno(0), "<b>niente giochi</b>")
+        self.assertEqual(pg.minuti_al_giorno(30), "<b>30 minuti</b> al giorno")
+
     def test_orario(self):
         self.assertTrue(pg.orario_valido(8, 20))
         self.assertTrue(pg.orario_valido(0, 24))
