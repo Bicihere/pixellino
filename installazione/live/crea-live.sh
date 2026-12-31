@@ -94,6 +94,15 @@ cp -r /opt/sistema-bambini/installazione/live/calamares/. /etc/calamares/
 cp /opt/sistema-bambini/grafica/pixellino-logo-margini.png /etc/calamares/branding/pixellino/logo.png
 cp /opt/sistema-bambini/grafica/pixellino-testa.png /etc/calamares/branding/pixellino/testa.png
 cp /opt/sistema-bambini/grafica/pixellino.png /etc/calamares/branding/pixellino/pixellino.png
+# La traduzione italiana di Calamares corretta (traduzione-calamares/: frasi mancanti in inglese, spazi
+# sbagliati, quando togliere la chiavetta): Calamares la cerca in /usr/share/calamares/lang prima di usare
+# quella che ha al suo interno. lrelease (qt6-l10n-tools) serve solo qui, poi si toglie.
+apt-get install -y -q --no-install-recommends qt6-l10n-tools
+python3 /opt/sistema-bambini/installazione/live/traduzione-calamares/correggi.py /tmp/calamares_it_IT.ts
+mkdir -p /usr/share/calamares/lang
+/usr/lib/qt6/bin/lrelease -silent /tmp/calamares_it_IT.ts -qm /usr/share/calamares/lang/calamares_it_IT.qm
+rm /tmp/calamares_it_IT.ts
+apt-get purge -y -q qt6-l10n-tools
 # Il pacchetto di GRUB giusto per il computer (UEFI o BIOS) lo installa dopo-calamares.sh, senza internet:
 # i due si escludono a vicenda, quindi nell'immagine ci sono solo i loro file .deb
 mkdir -p /var/cache/pixellino/grub

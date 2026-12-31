@@ -162,5 +162,65 @@ class TestProveSulPortatile(unittest.TestCase):
         self.assertIn("--force --force", leggi("modules/finished.conf")["restartNowCommand"])
 
 
+class TestTraduzioneCalamares(unittest.TestCase):
+    """La traduzione italiana corretta di Calamares (traduzione-calamares/, errori-prova-live.md 11, 16, 18-20)."""
+
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("correggi", QUI / "traduzione-calamares" / "correggi.py")
+        self.correggi = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.correggi)
+
+    def test_l_originale_e_quello_di_calamares_3_3_14(self):
+        import hashlib
+        impronta = hashlib.sha256(self.correggi.ORIGINALE.read_bytes()).hexdigest()
+        self.assertEqual(impronta, "6fbacd603d4d31dc55add3df7b389516b6e181f55ff2b338d2e94e3993531fab")
+
+    def test_ogni_correzione_trova_la_sua_frase(self):
+        import tempfile
+        import xml.etree.ElementTree as ET
+        with tempfile.TemporaryDirectory() as cartella:
+            uscita = Path(cartella) / "calamares_it_IT.ts"
+            self.assertEqual(self.correggi.main([str(uscita)]), 0)
+            frasi = {(f["contesto"], f["inglese"]) for f in self.correggi.leggi_correzioni()}
+            corrette = 0
+            for contesto in ET.parse(uscita).getroot().iter("context"):
+                for messaggio in contesto.findall("message"):
+                    if (contesto.findtext("name"), messaggio.findtext("source")) in frasi:
+                        self.assertIsNone(messaggio.find("translation").get("type"))
+                        corrette += 1
+            self.assertEqual(corrette, len(frasi))
+
+    def test_i_difetti_visti_sul_portatile(self):
+        testi = " ".join(t for f in self.correggi.leggi_correzioni()
+                         for t in (f["italiano"] if isinstance(f["italiano"], list) else [f["italiano"]]))
+        for difetto in ("affianco", "nuova<strong>", "</ h1>", " .", "MiB</strong> partizione", "Installa%1"):
+            self.assertNotIn(difetto, testi)
+        self.assertIn("Togli la chiavetta quando lo schermo diventa nero", testi)
+
+    def test_segnaposto_cambiati_o_frase_che_non_c_e(self):
+        import tempfile
+        originale = (QUI / "traduzione-calamares" / "correzioni.toml").read_text(encoding="utf-8")
+        with tempfile.TemporaryDirectory() as cartella:
+            file = Path(cartella) / "correzioni.toml"
+            file.write_text(originale.replace('"%1 sarà ridotta a %2 MiB', '"%1 sarà ridotta a MiB', 1), encoding="utf-8")
+            with self.assertRaises(self.correggi.Errore):
+                self.correggi.leggi_correzioni(file)
+        import xml.etree.ElementTree as ET
+        with self.assertRaises(self.correggi.Errore):
+            self.correggi.correggi(ET.parse(self.correggi.ORIGINALE),
+                                   [{"contesto": "ChoicePage", "inglese": "Non esiste", "italiano": "x"}])
+
+    @unittest.skipIf(not Path("/usr/lib/qt6/bin/lrelease").exists(), "manca lrelease (qt6-l10n-tools)")
+    def test_si_compila(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as cartella:
+            ts, qm = Path(cartella) / "it.ts", Path(cartella) / "calamares_it_IT.qm"
+            self.correggi.main([str(ts)])
+            r = subprocess.run(["/usr/lib/qt6/bin/lrelease", str(ts), "-qm", str(qm)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("0 unfinished", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

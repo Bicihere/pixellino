@@ -1,0 +1,364 @@
+# Correzioni alla traduzione italiana di Calamares 3.3.14 (errori-prova-live.md, punti 11, 16, 18, 19, 20).
+#
+# calamares_it_IT.ts è il file ufficiale di Calamares (lang/calamares_it_IT.ts del tag v3.3.14, licenza
+# GPL-3.0-or-later come Calamares). correggi.py ci applica queste correzioni e crea-live.sh lo compila in
+# /usr/share/calamares/lang/calamares_it_IT.qm: Calamares cerca lì prima di usare la traduzione che ha al
+# suo interno (src/libcalamares/utils/Retranslator.cpp, tryLoad).
+#
+# Ogni [[frase]]: "contesto" e "inglese" come nel file .ts (devono esserci, esattamente), "italiano" il testo
+# nuovo; per le frasi con %n (singolare e plurale) "italiano" è una lista di due testi. I segnaposto (%1, %2...)
+# devono restare gli stessi: lo controllano correggi.py e test_live.py.
+#
+# Le misure restano in MiB: sono numeri che Calamares calcola e scrive lui, e la traduzione non può
+# trasformarli in GB. Si aggiunge almeno lo spazio ("54884 MiB").
+
+# --- 11: l'attesa all'apertura ---------------------------------------------------------------------------
+[[frase]]
+contesto = "Calamares::RequirementsChecker"
+inglese = "Waiting for %n module(s)…"
+italiano = ["Un momento: preparo l'installazione…", "Un momento: preparo l'installazione…"]
+
+# --- 16 e 19: la scelta del disco ------------------------------------------------------------------------
+[[frase]]
+contesto = "ChoicePage"
+inglese = "%1 will be shrunk to %2MiB and a new %3MiB partition will be created for %4."
+italiano = "%1 sarà ridotta a %2 MiB e sarà creata una nuova partizione di %3 MiB per %4."
+
+# --- 18 e 19: il riepilogo ------------------------------------------------------------------------------
+[[frase]]
+contesto = "PartitionViewStep"
+inglese = "Install %1 <strong>alongside</strong> another operating system"
+italiano = "Installa %1 <strong>accanto</strong> a un altro sistema operativo"
+
+[[frase]]
+contesto = "PartitionViewStep"
+inglese = "Install %1 <strong>alongside</strong> another operating system on disk <strong>%2</strong> (%3)"
+italiano = "Installa %1 <strong>accanto</strong> a un altro sistema operativo sul disco <strong>%2</strong> (%3)"
+
+[[frase]]
+contesto = "PartitionViewStep"
+inglese = "<strong>Erase</strong> disk and install %1"
+italiano = "<strong>Cancella</strong> il disco e installa %1"
+
+[[frase]]
+contesto = "PartitionViewStep"
+inglese = "<strong>Erase</strong> disk <strong>%2</strong> (%3) and install %1"
+italiano = "<strong>Cancella</strong> il disco <strong>%2</strong> (%3) e installa %1"
+
+[[frase]]
+contesto = "PartitionViewStep"
+inglese = "<strong>Replace</strong> a partition on disk <strong>%2</strong> (%3) with %1"
+italiano = "<strong>Sostituisci</strong> una partizione del disco <strong>%2</strong> (%3) con %1"
+
+[[frase]]
+contesto = "PartitionViewStep"
+inglese = "<strong>Manual</strong> partitioning"
+italiano = "Partizionamento <strong>manuale</strong>"
+
+[[frase]]
+contesto = "PartitionViewStep"
+inglese = "<strong>Manual</strong> partitioning on disk <strong>%1</strong> (%2)"
+italiano = "Partizionamento <strong>manuale</strong> del disco <strong>%1</strong> (%2)"
+
+[[frase]]
+contesto = "PartitionViewStep"
+inglese = "Create a swap file."
+italiano = "Crea un file di swap."
+
+[[frase]]
+contesto = "CreatePartitionTableJob"
+inglese = "Creating new <strong>%1</strong> partition table on <strong>%2</strong> (%3)…"
+italiano = "Creazione della nuova tabella delle partizioni <strong>%1</strong> su <strong>%2</strong> (%3)…"
+
+[[frase]]
+contesto = "CreatePartitionJob"
+inglese = "Create new %1MiB partition on %3 (%2) with entries %4"
+italiano = "Crea una nuova partizione di %1 MiB su %3 (%2) con le voci %4"
+
+[[frase]]
+contesto = "CreatePartitionJob"
+inglese = "Create new %1MiB partition on %3 (%2)"
+italiano = "Crea una nuova partizione di %1 MiB su %3 (%2)"
+
+[[frase]]
+contesto = "CreatePartitionJob"
+inglese = "Create new %2MiB partition on %4 (%3) with file system %1"
+italiano = "Crea una nuova partizione di %2 MiB su %4 (%3) con il file system %1"
+
+[[frase]]
+contesto = "CreatePartitionJob"
+inglese = "Create new <strong>%1MiB</strong> partition on <strong>%3</strong> (%2) with entries <em>%4</em>"
+italiano = "Crea una nuova partizione di <strong>%1 MiB</strong> su <strong>%3</strong> (%2) con le voci <em>%4</em>"
+
+[[frase]]
+contesto = "CreatePartitionJob"
+inglese = "Create new <strong>%1MiB</strong> partition on <strong>%3</strong> (%2)"
+italiano = "Crea una nuova partizione di <strong>%1 MiB</strong> su <strong>%3</strong> (%2)"
+
+[[frase]]
+contesto = "CreatePartitionJob"
+inglese = "Create new <strong>%2MiB</strong> partition on <strong>%4</strong> (%3) with file system <strong>%1</strong>"
+italiano = "Crea una nuova partizione di <strong>%2 MiB</strong> su <strong>%4</strong> (%3) con il file system <strong>%1</strong>"
+
+[[frase]]
+contesto = "CreateUserJob"
+inglese = "Create user <strong>%1</strong>"
+italiano = "Crea l'utente <strong>%1</strong>"
+
+[[frase]]
+contesto = "FillGlobalStorageJob"
+inglese = "Install %1 on <strong>new</strong> %2 system partition with features <em>%3</em>"
+italiano = "Installa %1 su una <strong>nuova</strong> partizione %2 con le caratteristiche <em>%3</em>"
+
+[[frase]]
+contesto = "FillGlobalStorageJob"
+inglese = "Install %1 on <strong>new</strong> %2 system partition"
+italiano = "Installa %1 su una <strong>nuova</strong> partizione %2"
+
+[[frase]]
+contesto = "FillGlobalStorageJob"
+inglese = "Set up <strong>new</strong> %2 partition with mount point <strong>%1</strong> and features <em>%3</em>"
+italiano = "Prepara una <strong>nuova</strong> partizione %2 montata in <strong>%1</strong>, con le caratteristiche <em>%3</em>"
+
+[[frase]]
+contesto = "FillGlobalStorageJob"
+inglese = "Set up <strong>new</strong> %2 partition with mount point <strong>%1</strong>%3"
+italiano = "Prepara una <strong>nuova</strong> partizione %2 montata in <strong>%1</strong>%3"
+
+[[frase]]
+contesto = "FillGlobalStorageJob"
+inglese = "Install %2 on %3 system partition <strong>%1</strong> with features <em>%4</em>"
+italiano = "Installa %2 sulla partizione %3 <strong>%1</strong> con le caratteristiche <em>%4</em>"
+
+[[frase]]
+contesto = "FillGlobalStorageJob"
+inglese = "Install %2 on %3 system partition <strong>%1</strong>"
+italiano = "Installa %2 sulla partizione %3 <strong>%1</strong>"
+
+[[frase]]
+contesto = "FillGlobalStorageJob"
+inglese = "Set up %3 partition <strong>%1</strong> with mount point <strong>%2</strong> and features <em>%4</em>"
+italiano = "Prepara la partizione %3 <strong>%1</strong> montata in <strong>%2</strong>, con le caratteristiche <em>%4</em>"
+
+[[frase]]
+contesto = "FillGlobalStorageJob"
+inglese = "Set up %3 partition <strong>%1</strong> with mount point <strong>%2</strong>%4…"
+italiano = "Prepara la partizione %3 <strong>%1</strong> montata in <strong>%2</strong>%4…"
+
+[[frase]]
+contesto = "ResizePartitionJob"
+inglese = "Resize partition %1"
+italiano = "Ridimensiona la partizione %1"
+
+[[frase]]
+contesto = "ResizePartitionJob"
+inglese = "Resize <strong>%2MiB</strong> partition <strong>%1</strong> to <strong>%3MiB</strong>"
+italiano = "Ridimensiona la partizione <strong>%1</strong> da <strong>%2 MiB</strong> a <strong>%3 MiB</strong>"
+
+[[frase]]
+contesto = "ResizePartitionJob"
+inglese = "Resizing %2MiB partition %1 to %3MiB…"
+italiano = "Ridimensionamento della partizione %1 da %2 MiB a %3 MiB…"
+
+[[frase]]
+contesto = "FormatPartitionJob"
+inglese = "Format partition %1 (file system: %2, size: %3 MiB) on %4"
+italiano = "Formatta la partizione %1 (file system: %2, dimensione: %3 MiB) su %4"
+
+[[frase]]
+contesto = "FormatPartitionJob"
+inglese = "Format <strong>%3MiB</strong> partition <strong>%1</strong> with file system <strong>%2</strong>"
+italiano = "Formatta la partizione <strong>%1</strong> di <strong>%3 MiB</strong> con il file system <strong>%2</strong>"
+
+[[frase]]
+contesto = "ChangeFilesystemLabelJob"
+inglese = "Set filesystem label <strong>%1</strong> to partition <strong>%2</strong>"
+italiano = "Dai l'etichetta <strong>%1</strong> alla partizione <strong>%2</strong>"
+
+[[frase]]
+contesto = "ChangeFilesystemLabelJob"
+inglese = "Setting filesystem label <strong>%1</strong> to partition <strong>%2</strong>…"
+italiano = "Assegnazione dell'etichetta <strong>%1</strong> alla partizione <strong>%2</strong>…"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Set flags on partition %1"
+italiano = "Imposta i flag della partizione %1"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Set flags on %1MiB %2 partition"
+italiano = "Imposta i flag della partizione %2 di %1 MiB"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Set flags on new partition"
+italiano = "Imposta i flag della nuova partizione"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Clear flags on partition <strong>%1</strong>"
+italiano = "Togli i flag dalla partizione <strong>%1</strong>"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Clear flags on %1MiB <strong>%2</strong> partition"
+italiano = "Togli i flag dalla partizione <strong>%2</strong> di %1 MiB"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Clear flags on new partition"
+italiano = "Togli i flag dalla nuova partizione"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Set flags on partition <strong>%1</strong> to <strong>%2</strong>"
+italiano = "Imposta i flag <strong>%2</strong> sulla partizione <strong>%1</strong>"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Set flags on %1MiB <strong>%2</strong> partition to <strong>%3</strong>"
+italiano = "Imposta i flag <strong>%3</strong> sulla partizione <strong>%2</strong> di %1 MiB"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Set flags on new partition to <strong>%1</strong>"
+italiano = "Imposta i flag <strong>%1</strong> sulla nuova partizione"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Clearing flags on partition <strong>%1</strong>…"
+italiano = "Rimozione dei flag dalla partizione <strong>%1</strong>…"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Clearing flags on %1MiB <strong>%2</strong> partition…"
+italiano = "Rimozione dei flag dalla partizione <strong>%2</strong> di %1 MiB…"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Clearing flags on new partition…"
+italiano = "Rimozione dei flag dalla nuova partizione…"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Setting flags <strong>%2</strong> on partition <strong>%1</strong>…"
+italiano = "Impostazione dei flag <strong>%2</strong> sulla partizione <strong>%1</strong>…"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Setting flags <strong>%3</strong> on %1MiB <strong>%2</strong> partition…"
+italiano = "Impostazione dei flag <strong>%3</strong> sulla partizione <strong>%2</strong> di %1 MiB…"
+
+[[frase]]
+contesto = "SetPartFlagsJob"
+inglese = "Setting flags <strong>%1</strong> on new partition…"
+italiano = "Impostazione dei flag <strong>%1</strong> sulla nuova partizione…"
+
+[[frase]]
+contesto = "Config"
+inglese = "Keyboard model has been set to %1."
+italiano = "Il modello di tastiera è impostato su %1."
+
+[[frase]]
+contesto = "Config"
+inglese = "Set timezone to %1."
+italiano = "Imposta il fuso orario su %1."
+
+# --- 20: la pagina finale --------------------------------------------------------------------------------
+# Quando togliere la chiavetta: come il promemoria e l'ultima diapositiva (finished.conf riavvia subito).
+[[frase]]
+contesto = "FinishedPage"
+inglese = "<h1>All done.</h1><br/>%1 has been installed on your computer.<br/>You may now restart into your new system, or continue using the %2 Live environment."
+italiano = "<h1>Tutto fatto.</h1><br/>%1 è installato sul computer.<br/><br/>Tocca <b>Fatto</b>: il computer si riavvia subito. Togli la chiavetta quando lo schermo diventa nero.<br/><br/>Se togli la spunta da «Riavvia ora», continui a usare %2 dalla chiavetta."
+
+[[frase]]
+contesto = "FinishedPage"
+inglese = "&Restart now"
+italiano = "&Riavvia ora"
+
+# --- Durante la copia e in caso di errore ----------------------------------------------------------------
+[[frase]]
+contesto = "SetupSudoJob"
+inglese = "Configuring <pre>sudo</pre> users…"
+italiano = "Configurazione degli utenti <pre>sudo</pre>…"
+
+[[frase]]
+contesto = "UnpackFSCJob"
+inglese = "Unpack filesystems"
+italiano = "Estrazione dei file system"
+
+[[frase]]
+contesto = "UnsquashRunner"
+inglese = "Invalid unsquash configuration"
+italiano = "Configurazione di unsquash non valida"
+
+[[frase]]
+contesto = "UnsquashRunner"
+inglese = "The source archive <i>%1</i> does not exist."
+italiano = "L'archivio di origine <i>%1</i> non esiste."
+
+[[frase]]
+contesto = "UnsquashRunner"
+inglese = "Missing tools"
+italiano = "Mancano degli strumenti"
+
+[[frase]]
+contesto = "UnsquashRunner"
+inglese = "The <i>%1</i> tool is not installed on the system."
+italiano = "Lo strumento <i>%1</i> non è installato nel sistema."
+
+[[frase]]
+contesto = "UnsquashRunner"
+inglese = "No destination could be found for <i>%1</i>."
+italiano = "Non trovo una destinazione per <i>%1</i>."
+
+[[frase]]
+contesto = "UnsquashRunner"
+inglese = "Unsquash file %1"
+italiano = "Estrai il file %1"
+
+[[frase]]
+contesto = "Calamares::PythonJob"
+inglese = "Running %1 operation…"
+italiano = "Operazione %1 in corso…"
+
+[[frase]]
+contesto = "Calamares::PythonJob"
+inglese = "Boost.Python error in job \"%1\""
+italiano = "Errore di Boost.Python nel passo \"%1\""
+
+[[frase]]
+contesto = "Calamares::Python::Job"
+inglese = "Main script file %1 for python job %2 raised an exception."
+italiano = "Il programma principale %1 del passo Python %2 si è interrotto con un errore."
+
+[[frase]]
+contesto = "Calamares::Python::Job"
+inglese = "Main script file %1 for python job %2 returned invalid results."
+italiano = "Il programma principale %1 del passo Python %2 ha restituito risultati non validi."
+
+[[frase]]
+contesto = "Calamares::Python::Job"
+inglese = "Main script file %1 for python job %2 does not contain a run() function."
+italiano = "Il programma principale %1 del passo Python %2 non contiene la funzione run()."
+
+[[frase]]
+contesto = "CalamaresPython::Helper"
+inglese = "Unparseable Python error"
+italiano = "Errore di Python illeggibile"
+
+[[frase]]
+contesto = "CalamaresPython::Helper"
+inglese = "Unparseable Python traceback"
+italiano = "Traccia dell'errore di Python illeggibile"
+
+[[frase]]
+contesto = "CalamaresPython::Helper"
+inglese = "Unfetchable Python error"
+italiano = "Errore di Python non recuperabile"
+
+[[frase]]
+contesto = "Calamares::QmlViewStep"
+inglese = "QML step <i>%1</i>."
+italiano = "Passo QML <i>%1</i>."
