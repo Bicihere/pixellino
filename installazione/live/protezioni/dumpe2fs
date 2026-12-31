@@ -1,0 +1,29 @@
+#!/bin/sh
+# dumpe2fs della chiavetta live (lo mette prima-di-calamares.sh al posto di quello vero, solo in memoria): i
+# limiti di Pixellino (limiti.sh) quando "Installare a fianco" riduce un altro Linux (ext2, ext3, ext4).
+#
+# Come protezioni/ntfsinfo per Windows: lo spazio usato di ext2/3/4 kpmcore lo legge da "dumpe2fs -h"
+# (ext2::readUsedCapacity: "Block count", "Free blocks", "Block size"). Qui i blocchi liberi dichiarati sono
+# quelli di liberi_dichiarati: la barra lascia all'altro sistema almeno 10 GB liberi e a Pixellino al massimo
+# 20 GB. Il resto lo controlla protezioni/resize2fs.
+# Tutti gli altri usi di dumpe2fs (senza -h, o con un'uscita che non si legge) passano senza cambiamenti.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+VERO=${PIXELLINO_DUMPE2FS_VERO:-/usr/sbin/dumpe2fs.vero}
+
+case " $* " in
+	*" -h "*) ;;
+	*) exec "$VERO" "$@" ;;
+esac
+. "${PIXELLINO_LIMITI:-/opt/sistema-bambini/installazione/live/protezioni/limiti.sh}"
+
+uscita=$("$VERO" "$@")
+esito=$?
+blocco=$(echo "$uscita" | sed -n 's/^Block size:[[:space:]]*\([0-9]*\).*/\1/p' | head -n 1)
+totale=$(echo "$uscita" | sed -n 's/^Block count:[[:space:]]*\([0-9]*\).*/\1/p' | head -n 1)
+liberi=$(echo "$uscita" | sed -n 's/^Free blocks:[[:space:]]*\([0-9]*\).*/\1/p' | head -n 1)
+if [ -n "$blocco" ] && [ "$blocco" -gt 0 ] && [ -n "$totale" ] && [ -n "$liberi" ]; then
+	nuovi=$(liberi_dichiarati "$totale" "$liberi" "$blocco")
+	uscita=$(echo "$uscita" | sed "s/^\(Free blocks:[[:space:]]*\)[0-9]*/\1$nuovi/")
+fi
+echo "$uscita"
+exit $esito

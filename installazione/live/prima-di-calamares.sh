@@ -8,9 +8,10 @@
 #   cartella EFI, quindi non si installa.
 # - La partizione EFI dell'altro sistema senza il suo tipo: glielo mette, così Calamares la riusa invece di
 #   crearne una seconda.
-# - Le protezioni dei dischi (protezioni/): ntfsinfo e ntfsresize lasciano a Windows almeno 10 GB liberi e danno
-#   a Pixellino al massimo 20 GB; wipefs e sfdisk non cancellano la partizione di un altro sistema. Solo nella chiavetta, in memoria: Calamares copia sul disco
-#   l'immagine com'è, senza di loro.
+# - Le protezioni dei dischi (protezioni/): ntfsinfo e ntfsresize (Windows), dumpe2fs e resize2fs (Linux con
+#   ext2/3/4) lasciano all'altro sistema almeno 10 GB liberi e danno a Pixellino al massimo 20 GB (limiti.sh);
+#   wipefs e sfdisk non cancellano la partizione di un altro sistema. Solo nella chiavetta, in memoria:
+#   Calamares copia sul disco l'immagine com'è, senza di loro.
 # - Accanto a Windows, l'orologio del PC letto in ora locale (Windows lo tiene così).
 # - Un Pixellino già installato (per esempio ripartiti dalla chiavetta dopo l'installazione, senza toglierla):
 #   esito 11 e una spiegazione, così installa-pixellino chiede se reinstallare. Con PIXELLINO_REINSTALLA=1 (la
@@ -29,6 +30,8 @@ proteggi() {
 if [ -e /run/pixellino/live ]; then
 	proteggi /usr/bin/ntfsinfo
 	proteggi /usr/sbin/ntfsresize
+	proteggi /usr/sbin/dumpe2fs
+	proteggi /usr/sbin/resize2fs
 	proteggi /usr/sbin/sfdisk
 	proteggi /usr/sbin/wipefs
 fi

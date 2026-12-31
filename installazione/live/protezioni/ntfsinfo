@@ -1,51 +1,31 @@
 #!/bin/sh
-# ntfsinfo della chiavetta live (lo mette prima-di-calamares.sh al posto di quello vero, solo in memoria): lascia
-# a Windows almeno RISERVA_GIB di spazio libero quando lo si riduce per fare posto a Pixellino.
+# ntfsinfo della chiavetta live (lo mette prima-di-calamares.sh al posto di quello vero, solo in memoria): i
+# limiti di Pixellino (limiti.sh) quando "Installare a fianco" riduce Windows.
 #
 # Calamares non permette di ridurre una partizione sotto lo spazio usato + 10%, e lo spazio usato di NTFS lo
 # chiede a "ntfsinfo --mft" (kpmcore, ntfs::readUsedCapacity, dalla riga "Free Clusters"). Con un Windows quasi
 # pieno restavano 2,4 GB liberi: Windows si bloccava su "Ti diamo il benvenuto" (seconda prova sul portatile,
-# 31 dicembre). Qui i cluster liberi dichiarati sono RISERVA_GIB in meno: la barra di "Installare a fianco" non
-# scende più sotto quel margine, e se Windows ha meno spazio libero di così non si può ridurre per niente.
-# In più a Pixellino non vanno più di MASSIMO_GIB (scelta del genitore, 31 dicembre: "non più di 20 giga"): lo
-# spazio usato dichiarato è almeno (partizione - MASSIMO_GIB) / 1,1, così il minimo di Windows che calcola
-# Calamares (usato + 10%) lascia a Pixellino al massimo MASSIMO_GIB. Calamares fa rispettare il minimo solo
-# trascinando la barra (parte sempre dalla metà): il resto lo controlla protezioni/ntfsresize.
+# 31 dicembre). Qui i cluster liberi dichiarati sono quelli di liberi_dichiarati: la barra di "Installare a
+# fianco" lascia a Windows almeno 10 GB liberi e a Pixellino al massimo 20 GB, e se Windows ha meno spazio
+# libero di così non si può ridurre per niente. Il resto lo controlla protezioni/ntfsresize.
 # Tutti gli altri usi di ntfsinfo passano a quello vero senza cambiamenti.
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 VERO=${PIXELLINO_NTFSINFO_VERO:-/usr/bin/ntfsinfo.vero}
-RISERVA_GIB=${PIXELLINO_RISERVA_GIB:-10}
-MASSIMO_GIB=${PIXELLINO_MASSIMO_GIB:-20}
 
 case " $* " in
 	*" --mft "* | *" -m "*) ;;
 	*) exec "$VERO" "$@" ;;
 esac
+. "${PIXELLINO_LIMITI:-/opt/sistema-bambini/installazione/live/protezioni/limiti.sh}"
 
-uscita=$(mktemp)
-"$VERO" "$@" >"$uscita"
+uscita=$("$VERO" "$@")
 esito=$?
-awk -v riserva="$RISERVA_GIB" -v massimo="$MASSIMO_GIB" '
-	{ righe[NR] = $0 }
-	/Cluster Size:/ && dimensione == "" { if (match($0, /Cluster Size: [0-9]+/)) dimensione = substr($0, RSTART + 14, RLENGTH - 14) + 0 }
-	/Volume Size in Clusters:/ && volume == "" { if (match($0, /Volume Size in Clusters: [0-9]+/)) volume = substr($0, RSTART + 25, RLENGTH - 25) + 0 }
-	END {
-		for (i = 1; i <= NR; i++) {
-			riga = righe[i]
-			if (dimensione > 0 && match(riga, /Free Clusters: [0-9]+/)) {
-				liberi = substr(riga, RSTART + 15, RLENGTH - 15) + 0
-				liberi -= int(riserva * 1024 * 1024 * 1024 / dimensione)
-				pixellino = int(massimo * 1024 * 1024 * 1024 / dimensione)
-				if (volume > pixellino) {
-					usati = (volume - pixellino) / 1.1
-					if (usati > int(usati)) usati = int(usati) + 1
-					if (liberi > volume - usati) liberi = volume - usati
-				}
-				if (liberi < 0) liberi = 0
-				riga = substr(riga, 1, RSTART + 14) liberi substr(riga, RSTART + RLENGTH)
-			}
-			print riga
-		}
-	}' "$uscita"
-rm -f "$uscita"
+cluster=$(echo "$uscita" | sed -n 's/.*Cluster Size: \([0-9]*\).*/\1/p' | head -n 1)
+volume=$(echo "$uscita" | sed -n 's/.*Volume Size in Clusters: \([0-9]*\).*/\1/p' | head -n 1)
+liberi=$(echo "$uscita" | sed -n 's/.*Free Clusters: \([0-9]*\).*/\1/p' | head -n 1)
+if [ -n "$cluster" ] && [ "$cluster" -gt 0 ] && [ -n "$volume" ] && [ -n "$liberi" ]; then
+	nuovi=$(liberi_dichiarati "$volume" "$liberi" "$cluster")
+	uscita=$(echo "$uscita" | sed "s/Free Clusters: [0-9]*/Free Clusters: $nuovi/")
+fi
+echo "$uscita"
 exit $esito

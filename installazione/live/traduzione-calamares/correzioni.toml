@@ -22,9 +22,10 @@ italiano = ["Un momento: preparo l'installazione…", "Un momento: preparo l'ins
 [[frase]]
 contesto = "ChoicePage"
 inglese = "%1 will be shrunk to %2MiB and a new %3MiB partition will be created for %4."
-# Pixellino al massimo 20 GB (scelta del genitore, 31 dicembre: protezioni/ntfsinfo e ntfsresize): la barra parte
-# sempre dalla metà, va trascinata tutta a sinistra
-italiano = "%1 sarà ridotta a %2 MiB e sarà creata una nuova partizione di %3 MiB per %4. Trascina la barra: a Pixellino bastano 20 GB, il resto resta all'altro sistema (con Windows, tutta a sinistra)."
+# Pixellino al massimo 20 GB (scelta del genitore, 31 dicembre: protezioni/limiti.sh): la barra parte sempre dalla
+# metà, va trascinata tutta a sinistra. I limiti valgono per Windows (NTFS) e per i Linux con ext4 (Ubuntu, Mint e
+# simili), non per btrfs (Fedora): lì tutta a sinistra lascerebbe all'altro sistema poco spazio libero.
+italiano = "%1 sarà ridotta a %2 MiB e sarà creata una nuova partizione di %3 MiB per %4. Trascina la barra (con Windows, Ubuntu o Mint tutta a sinistra): a Pixellino bastano 20 GB, il resto resta all'altro sistema."
 
 # --- 18 e 19: il riepilogo ------------------------------------------------------------------------------
 [[frase]]

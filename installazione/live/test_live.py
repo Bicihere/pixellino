@@ -234,7 +234,10 @@ class TestTraduzioneCalamares(unittest.TestCase):
 
 
 class TestProtezioni(unittest.TestCase):
-    """protezioni/: ntfsinfo e sfdisk della chiavetta live (seconda prova sul portatile, errori 1 e 2)."""
+    """protezioni/: i limiti per Windows e per Linux, sfdisk e wipefs della chiavetta live (seconda prova sul
+    portatile, errori 1 e 2; terza prova, 20 GB al massimo)."""
+
+    LIMITI = str(QUI / "protezioni" / "limiti.sh")
 
     def setUp(self):
         import tempfile
@@ -255,7 +258,8 @@ echo "	Free Clusters: {liberi} (20,0%)"
 echo "argomenti: $*"
 """)
         r = subprocess.run([str(QUI / "protezioni" / "ntfsinfo"), *argomenti], capture_output=True, text=True,
-                           env={"PIXELLINO_NTFSINFO_VERO": str(vero), "PIXELLINO_RISERVA_GIB": "10"})
+                           env={"PIXELLINO_NTFSINFO_VERO": str(vero), "PIXELLINO_RISERVA_GIB": "10",
+                                "PIXELLINO_LIMITI": self.LIMITI})
         self.assertEqual(r.returncode, 0, r.stderr)
         return r.stdout
 
@@ -285,7 +289,8 @@ echo "	Free Clusters: 15000000 (75,0%)"
 """)
         vero = self.programma("ntfsresize.vero", 'echo "VERO $*"\n')
         return subprocess.run([str(QUI / "protezioni" / "ntfsresize"), *argomenti], capture_output=True, text=True,
-                              env={"PIXELLINO_NTFSINFO_VERO": str(info), "PIXELLINO_NTFSRESIZE_VERO": str(vero)})
+                              env={"PIXELLINO_NTFSINFO_VERO": str(info), "PIXELLINO_NTFSRESIZE_VERO": str(vero),
+                                   "PIXELLINO_LIMITI": self.LIMITI})
 
     def test_ntfsresize_ai_limiti_passa(self):
         totale = 20_000_000 * 4096
@@ -313,6 +318,87 @@ echo "	Free Clusters: 15000000 (75,0%)"
 
     def test_ntfsinfo_senza_mft_non_cambia_niente(self):
         self.assertIn("Free Clusters: 4000000 ", self.ntfsinfo("--force", "/dev/sda3"))
+
+    # --- Linux (ext2/3/4): dumpe2fs e resize2fs, con l'uscita di "dumpe2fs -h" vera ---------------------------
+    def info_ext4(self, liberi: int) -> Path:
+        return self.programma("dumpe2fs.vero", f"""case " $* " in *" -h "*) ;; *) echo "TUTTO $*"; exit 0 ;; esac
+echo "dumpe2fs 1.47.2 (1-Jan-2025)" >&2
+echo "Filesystem volume name:   <none>"
+echo "Block count:              20000000"
+echo "Reserved block count:     1000000"
+echo "Overhead clusters:        300000"
+echo "Free blocks:              {liberi}"
+echo "Free inodes:              5000000"
+echo "Block size:               4096"
+""")
+
+    def dumpe2fs(self, *argomenti: str, liberi: int = 4_000_000) -> str:
+        r = subprocess.run([str(QUI / "protezioni" / "dumpe2fs"), *argomenti], capture_output=True, text=True,
+                           env={"PIXELLINO_DUMPE2FS_VERO": str(self.info_ext4(liberi)), "PIXELLINO_LIMITI": self.LIMITI})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_dumpe2fs_toglie_dieci_giga_ai_blocchi_liberi(self):
+        uscita = self.dumpe2fs("-h", "/dev/sda4")
+        self.assertIn("Free blocks:              1378560\n", uscita)
+        self.assertIn("Free inodes:              5000000", uscita)
+        self.assertIn("Block count:              20000000", uscita)
+
+    def test_dumpe2fs_a_pixellino_al_massimo_venti_giga(self):
+        uscita = self.dumpe2fs("-h", "/dev/sda4", liberi=15_000_000)
+        liberi = int(uscita.split("Free blocks:")[1].split()[0])
+        minimo_linux = round((20_000_000 - liberi) * 4096 * 1.1)            # come lo calcola Calamares
+        a_pixellino = 20_000_000 * 4096 - minimo_linux
+        self.assertLessEqual(a_pixellino, 20 * 2**30)
+        self.assertGreater(a_pixellino, 20 * 2**30 - 2**20)
+
+    def test_dumpe2fs_con_poco_spazio_libero_arriva_a_zero(self):
+        self.assertIn("Free blocks:              0\n", self.dumpe2fs("-h", "/dev/sda4", liberi=1000))
+
+    def test_dumpe2fs_senza_h_non_cambia_niente(self):
+        self.assertEqual(self.dumpe2fs("/dev/sda4").strip(), "TUTTO /dev/sda4")
+
+    def resize2fs(self, *argomenti: str) -> subprocess.CompletedProcess:
+        vero = self.programma("resize2fs.vero", 'echo "VERO $*"\n')
+        return subprocess.run([str(QUI / "protezioni" / "resize2fs"), *argomenti], capture_output=True, text=True,
+                              env={"PIXELLINO_DUMPE2FS_VERO": str(self.info_ext4(15_000_000)),
+                                   "PIXELLINO_RESIZE2FS_VERO": str(vero), "PIXELLINO_LIMITI": self.LIMITI})
+
+    def test_resize2fs_ai_limiti_passa(self):
+        totale = 20_000_000 * 4096
+        r = self.resize2fs("/dev/sda4", f"{(totale - 20 * 2**30) // 512}s")      # come lo chiama kpmcore
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("VERO /dev/sda4", r.stdout)
+
+    def test_resize2fs_barra_lasciata_a_meta_si_ferma(self):
+        r = self.resize2fs("/dev/sda4", f"{20_000_000 * 4096 // 2 // 512}s")
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("VERO", r.stdout)
+        self.assertIn("a Pixellino andrebbero 38 GB", r.stderr)
+
+    def test_resize2fs_linux_con_poco_spazio_si_ferma(self):
+        usati = 5_000_000 * 4096
+        for misura in (f"{(usati + 5 * 2**30) // 1024}K", str((usati + 5 * 2**30) // 4096)):
+            with self.subTest(misura=misura):
+                r = self.resize2fs("-f", "/dev/sda4", misura)
+                self.assertEqual(r.returncode, 1)
+                self.assertIn("all'altro sistema resterebbero solo 5 GB liberi", r.stderr)
+
+    def test_resize2fs_ingrandire_o_misura_minima_passa(self):
+        for argomenti in (("/dev/sda4",), ("-P", "/dev/sda4"), ("/dev/sda4", f"{20_000_000 * 8}s")):
+            with self.subTest(argomenti=argomenti):
+                r = self.resize2fs(*argomenti)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(r.stdout.strip(), "VERO " + " ".join(argomenti))
+
+    def test_le_protezioni_si_installano_e_sono_sh_valido(self):
+        testo = (QUI / "prima-di-calamares.sh").read_text(encoding="utf-8")
+        for programma in ("/usr/bin/ntfsinfo", "/usr/sbin/ntfsresize", "/usr/sbin/dumpe2fs", "/usr/sbin/resize2fs",
+                          "/usr/sbin/sfdisk", "/usr/sbin/wipefs"):
+            with self.subTest(programma=programma):
+                self.assertIn(f"proteggi {programma}\n", testo)
+                subprocess.run(["sh", "-n", str(QUI / "protezioni" / programma.rsplit("/", 1)[1])], check=True)
+        subprocess.run(["sh", "-n", self.LIMITI], check=True)
 
     def sfdisk(self, *argomenti: str) -> subprocess.CompletedProcess:
         # dischi finti: /sys con sda (1 EFI, 2 riservata, 3 Windows, 4 Mint, 5 Pixellino vecchio, 6 vuota)

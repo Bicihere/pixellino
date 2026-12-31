@@ -1,19 +1,16 @@
 #!/bin/sh
 # ntfsresize della chiavetta live (lo mette prima-di-calamares.sh al posto di quello vero, solo in memoria): non
-# riduce Windows oltre i limiti di Pixellino.
+# riduce Windows oltre i limiti di Pixellino (limiti.sh).
 #
-# protezioni/ntfsinfo fa fermare la barra di "Installare a fianco" ai limiti (a Windows almeno RISERVA_GIB
-# liberi, a Pixellino al massimo MASSIMO_GIB), ma Calamares li fa rispettare solo trascinando: la barra parte
-# sempre dalla metà della partizione, e premendo "Avanti" senza toccarla si andava oltre. kpmcore riduce NTFS con
+# protezioni/ntfsinfo fa fermare la barra di "Installare a fianco" ai limiti (a Windows almeno 10 GB liberi, a
+# Pixellino al massimo 20 GB), ma Calamares li fa rispettare solo trascinando: la barra parte sempre dalla metà
+# della partizione, e premendo "Avanti" senza toccarla si andava oltre. kpmcore riduce NTFS con
 # "ntfsresize ... DISPOSITIVO --size BYTE", prima con --no-action (prova a vuoto) e poi davvero, prima di cambiare
 # la partizione: se qui si rifiuta, l'installazione si ferma con il disco com'era.
 # Tutti gli altri usi di ntfsresize passano a quello vero senza cambiamenti.
 PATH=/usr/sbin:/usr/bin:/sbin:/bin
 VERO=${PIXELLINO_NTFSRESIZE_VERO:-/usr/sbin/ntfsresize.vero}
 NTFSINFO=${PIXELLINO_NTFSINFO_VERO:-/usr/bin/ntfsinfo.vero}
-RISERVA_GIB=${PIXELLINO_RISERVA_GIB:-10}
-MASSIMO_GIB=${PIXELLINO_MASSIMO_GIB:-20}
-TOLLERANZA=$((512 * 1024 * 1024))       # gli arrotondamenti di Calamares (allineamento delle partizioni)
 
 dimensione="" dispositivo="" prossimo=no
 for a in "$@"; do
@@ -30,6 +27,7 @@ for a in "$@"; do
 done
 case $dimensione in "" | *[!0-9]*) exec "$VERO" "$@" ;; esac    # solo i byte, come li passa kpmcore
 [ -n "$dispositivo" ] || exec "$VERO" "$@"
+. "${PIXELLINO_LIMITI:-/opt/sistema-bambini/installazione/live/protezioni/limiti.sh}"
 
 info=$("$NTFSINFO" --mft --force "$dispositivo" 2>/dev/null)
 cluster=$(echo "$info" | sed -n 's/.*Cluster Size: \([0-9]*\).*/\1/p' | head -n 1)
@@ -37,20 +35,6 @@ volume=$(echo "$info" | sed -n 's/.*Volume Size in Clusters: \([0-9]*\).*/\1/p' 
 liberi=$(echo "$info" | sed -n 's/.*Free Clusters: \([0-9]*\).*/\1/p' | head -n 1)
 [ -n "$cluster" ] && [ -n "$volume" ] && [ -n "$liberi" ] || exec "$VERO" "$@"   # non si legge: non si blocca
 
-usati=$(((volume - liberi) * cluster))
-totale=$((volume * cluster))
-gib=$((1024 * 1024 * 1024))
-restano=$((dimensione - usati))
-a_pixellino=$((totale - dimensione))
-perche=""
-if [ "$restano" -lt $((RISERVA_GIB * gib)) ]; then
-	perche="a Windows resterebbero solo $((restano / gib)) GB liberi (servono almeno $RISERVA_GIB)"
-elif [ "$a_pixellino" -gt $((MASSIMO_GIB * gib + TOLLERANZA)) ]; then
-	perche="a Pixellino andrebbero $((a_pixellino / gib)) GB (al massimo $MASSIMO_GIB): la barra va trascinata tutta a sinistra"
-fi
-if [ -n "$perche" ]; then
-	echo "Pixellino: non riduco $dispositivo, $perche. Il disco non è cambiato." >&2
-	logger -t pixellino "ntfsresize rifiutato: $dispositivo, $perche" 2>/dev/null || true
-	exit 1
-fi
+perche=$(motivo_rifiuto $(((volume - liberi) * cluster)) $((volume * cluster)) "$dimensione" "a Windows")
+[ -z "$perche" ] || rifiuta_riduzione "$dispositivo" ntfsresize "$perche"
 exec "$VERO" "$@"
