@@ -214,3 +214,20 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
    posto.
 2. In Windows, **Gestione disco**: tasto destro sulle partizioni di Pixellino (senza lettera, nello spazio
    che avevi liberato) → **Elimina volume**; poi tasto destro su `C:` → **Estendi volume**.
+3. In Windows, apri il **Prompt dei comandi come amministratore** (menu Start, scrivi `cmd`, tasto destro →
+   **Esegui come amministratore**) e togli la voce di avvio e la cartella di Pixellino:
+
+   ```
+   bcdedit /enum firmware
+   ```
+   cerca la voce con `description Pixellino`, copia il suo `identifier` (tra parentesi graffe `{…}`) e:
+   ```
+   bcdedit /delete {identifier}
+   mountvol S: /s
+   rmdir /s /q S:\EFI\debian
+   mountvol S: /d
+   ```
+
+Se all'accensione compare una schermata nera con la scritta `grub>` (succedeva cancellando la partizione
+senza i passi 1 e 3), scrivi `exit` e premi Invio: si passa al menu del PC, da cui parte Windows. I Pixellino
+installati dal 31 dicembre 2026 in poi in quel caso avviano Windows da soli.

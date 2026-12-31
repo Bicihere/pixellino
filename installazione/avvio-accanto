@@ -192,6 +192,39 @@ if echo "$sistemi" | grep -q '^windows|'; then
 	timedatectl set-local-rtc 1 --adjust-system-clock || echo "avvio-accanto: orologio non cambiato" >&2
 fi
 
+# --- Windows: se un giorno la partizione di Pixellino sparisce, parte Windows -----------------------------
+# Cancellata la partizione di Pixellino da Windows (Gestione disco), il GRUB di Pixellino partiva ancora dalla
+# partizione EFI, non trovava il suo menu e si fermava al terminale "grub>" (seconda prova sul portatile, 31
+# dicembre). In fondo al grub.cfg di avvio nella partizione EFI (EFI/debian/grub.cfg: cerca la partizione di
+# Pixellino e ne apre il menu, che non torna più indietro) vanno le righe che, se il menu non c'è, avviano
+# Windows. grub-install riscrive quel file a ogni aggiornamento di GRUB: lo rimette un richiamo di apt.
+RISERVA=/usr/local/sbin/pixellino-riserva-windows
+caricatore_windows=$(echo "$sistemi" | grep '^windows|' | head -n 1 | cut -d'|' -f4)
+if [ -n "$caricatore_windows" ]; then
+	cat >"$RISERVA" <<-FINE
+	#!/bin/sh
+	# Scritto da installazione/avvio-accanto: se la partizione di Pixellino non c'è più, all'accensione parte
+	# Windows invece del terminale di GRUB. Lo rilancia apt dopo ogni installazione di pacchetti
+	# (/etc/apt/apt.conf.d/80pixellino-riserva-windows), perché grub-install riscrive il file.
+	f=/boot/efi/EFI/debian/grub.cfg
+	[ -f "\$f" ] || exit 0
+	grep -q pixellino-riserva-windows "\$f" && exit 0
+	cat >>"\$f" <<'RIGHE'
+	# pixellino-riserva-windows: arriva qui solo se il menu di Pixellino non c'è (partizione cancellata)
+	search --no-floppy --fs-uuid --set=root $esp
+	chainloader $caricatore_windows
+	boot
+	RIGHE
+	FINE
+	chmod 755 "$RISERVA"
+	printf '%s\n' "# Scritto da installazione/avvio-accanto: vedi $RISERVA" \
+		"DPkg::Post-Invoke { \"if [ -x $RISERVA ]; then $RISERVA || true; fi\"; };" \
+		>/etc/apt/apt.conf.d/80pixellino-riserva-windows
+	"$RISERVA" || echo "avvio-accanto: riserva per Windows non scritta" >&2
+else
+	rm -f "$RISERVA" /etc/apt/apt.conf.d/80pixellino-riserva-windows
+fi
+
 # --- La voce "Pixellino" nel menu di avvio del PC: prima o in fondo ----------------------------------------
 voce() { efibootmgr | sed -n "s/^Boot\\([0-9A-Fa-f]\\{4\\}\\)\\*\\{0,1\\} $1\\b.*/\\1/p" | head -n 1; }
 debian=$(voce debian)
