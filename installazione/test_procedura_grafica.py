@@ -77,7 +77,8 @@ class TestProceduraGuidata(unittest.TestCase):
     def test_modalita_applica_e_finestra_grafica(self):
         procedura = (QUI / "procedura-guidata").read_text(encoding="utf-8")
         self.assertIn('"${1:-}" = --applica', procedura)
-        self.assertIn("xinit /usr/local/sbin/procedura-grafica", procedura)
+        self.assertIn("exec /usr/local/sbin/procedura-grafica", procedura)
+        self.assertIn("xsetroot -cursor_name left_ptr", procedura)            # niente X del server grafico
         # la finestra grafica solo dopo la chiavetta live; se non finisce si continua con il testo
         self.assertIn('[ -n "$DALLA_LIVE" ] && [ -x /usr/local/sbin/procedura-grafica ]', procedura)
         subprocess.run(["sh", "-n", str(QUI / "procedura-guidata")], check=True)
