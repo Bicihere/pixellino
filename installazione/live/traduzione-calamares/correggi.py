@@ -47,26 +47,31 @@ def correggi(albero: ET.ElementTree, frasi: list[dict]) -> int:
             messaggi.setdefault((nome, messaggio.findtext("source")), []).append(messaggio)
     for f in frasi:
         trovati = messaggi.get((f["contesto"], f["inglese"]), [])
-        if len(trovati) != 1:
-            raise Errore(f"[{f['contesto']}] {f['inglese']!r}: trovata {len(trovati)} volte, invece di una")
-        messaggio = trovati[0]
-        traduzione = messaggio.find("translation")
-        if traduzione is None:
-            traduzione = ET.SubElement(messaggio, "translation")
-        traduzione.attrib.pop("type", None)                     # "unfinished": lrelease la salterebbe
-        for figlio in list(traduzione):
-            traduzione.remove(figlio)
-        if messaggio.get("numerus") == "yes":
-            if not isinstance(f["italiano"], list) or len(f["italiano"]) != 2:
-                raise Errore(f"[{f['contesto']}] {f['inglese']!r}: servono singolare e plurale")
-            traduzione.text = None
-            for testo in f["italiano"]:
-                ET.SubElement(traduzione, "numerusform").text = testo
-        else:
-            if isinstance(f["italiano"], list):
-                raise Errore(f"[{f['contesto']}] {f['inglese']!r}: non ha il plurale, basta un testo")
-            traduzione.text = f["italiano"]
+        if not trovati:
+            raise Errore(f"[{f['contesto']}] {f['inglese']!r}: non c'è")
+        for messaggio in trovati:                 # la stessa frase in più punti (per esempio "About"): tutti
+            metti(messaggio, f)
     return len(frasi)
+
+
+def metti(messaggio: ET.Element, f: dict) -> None:
+    """La traduzione nuova di una frase, al posto di quella che c'è."""
+    traduzione = messaggio.find("translation")
+    if traduzione is None:
+        traduzione = ET.SubElement(messaggio, "translation")
+    traduzione.attrib.pop("type", None)                     # "unfinished": lrelease la salterebbe
+    for figlio in list(traduzione):
+        traduzione.remove(figlio)
+    if messaggio.get("numerus") == "yes":
+        if not isinstance(f["italiano"], list) or len(f["italiano"]) != 2:
+            raise Errore(f"[{f['contesto']}] {f['inglese']!r}: servono singolare e plurale")
+        traduzione.text = None
+        for testo in f["italiano"]:
+            ET.SubElement(traduzione, "numerusform").text = testo
+    else:
+        if isinstance(f["italiano"], list):
+            raise Errore(f"[{f['contesto']}] {f['inglese']!r}: non ha il plurale, basta un testo")
+        traduzione.text = f["italiano"]
 
 
 def main(argomenti: list[str]) -> int:

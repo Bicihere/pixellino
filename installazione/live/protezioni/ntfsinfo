@@ -1,0 +1,39 @@
+#!/bin/sh
+# ntfsinfo della chiavetta live (lo mette prima-di-calamares.sh al posto di quello vero, solo in memoria): lascia
+# a Windows almeno RISERVA_GIB di spazio libero quando lo si riduce per fare posto a Pixellino.
+#
+# Calamares non permette di ridurre una partizione sotto lo spazio usato + 10%, e lo spazio usato di NTFS lo
+# chiede a "ntfsinfo --mft" (kpmcore, ntfs::readUsedCapacity, dalla riga "Free Clusters"). Con un Windows quasi
+# pieno restavano 2,4 GB liberi: Windows si bloccava su "Ti diamo il benvenuto" (seconda prova sul portatile,
+# 31 dicembre). Qui i cluster liberi dichiarati sono RISERVA_GIB in meno: la barra di "Installare a fianco" non
+# scende più sotto quel margine, e se Windows ha meno spazio libero di così non si può ridurre per niente.
+# Tutti gli altri usi di ntfsinfo passano a quello vero senza cambiamenti.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+VERO=${PIXELLINO_NTFSINFO_VERO:-/usr/bin/ntfsinfo.vero}
+RISERVA_GIB=${PIXELLINO_RISERVA_GIB:-10}
+
+case " $* " in
+	*" --mft "* | *" -m "*) ;;
+	*) exec "$VERO" "$@" ;;
+esac
+
+uscita=$(mktemp)
+"$VERO" "$@" >"$uscita"
+esito=$?
+awk -v riserva="$RISERVA_GIB" '
+	{ righe[NR] = $0 }
+	/Cluster Size:/ && dimensione == "" { if (match($0, /Cluster Size: [0-9]+/)) dimensione = substr($0, RSTART + 14, RLENGTH - 14) + 0 }
+	END {
+		for (i = 1; i <= NR; i++) {
+			riga = righe[i]
+			if (dimensione > 0 && match(riga, /Free Clusters: [0-9]+/)) {
+				liberi = substr(riga, RSTART + 15, RLENGTH - 15) + 0
+				liberi -= int(riserva * 1024 * 1024 * 1024 / dimensione)
+				if (liberi < 0) liberi = 0
+				riga = substr(riga, 1, RSTART + 14) liberi substr(riga, RSTART + RLENGTH)
+			}
+			print riga
+		}
+	}' "$uscita"
+rm -f "$uscita"
+exit $esito

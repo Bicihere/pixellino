@@ -183,13 +183,14 @@ class TestTraduzioneCalamares(unittest.TestCase):
             uscita = Path(cartella) / "calamares_it_IT.ts"
             self.assertEqual(self.correggi.main([str(uscita)]), 0)
             frasi = {(f["contesto"], f["inglese"]) for f in self.correggi.leggi_correzioni()}
-            corrette = 0
+            corrette = set()
             for contesto in ET.parse(uscita).getroot().iter("context"):
                 for messaggio in contesto.findall("message"):
-                    if (contesto.findtext("name"), messaggio.findtext("source")) in frasi:
+                    chiave = (contesto.findtext("name"), messaggio.findtext("source"))
+                    if chiave in frasi:
                         self.assertIsNone(messaggio.find("translation").get("type"))
-                        corrette += 1
-            self.assertEqual(corrette, len(frasi))
+                        corrette.add(chiave)
+            self.assertEqual(corrette, frasi)
 
     def test_i_difetti_visti_sul_portatile(self):
         testi = " ".join(t for f in self.correggi.leggi_correzioni()
@@ -220,6 +221,90 @@ class TestTraduzioneCalamares(unittest.TestCase):
             r = subprocess.run(["/usr/lib/qt6/bin/lrelease", str(ts), "-qm", str(qm)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("0 unfinished", r.stdout)
+
+
+class TestProtezioni(unittest.TestCase):
+    """protezioni/: ntfsinfo e sfdisk della chiavetta live (seconda prova sul portatile, errori 1 e 2)."""
+
+    def setUp(self):
+        import tempfile
+        self.cartella = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.cartella)
+
+    def programma(self, nome: str, testo: str) -> Path:
+        file = self.cartella / nome
+        file.write_text("#!/bin/sh\n" + testo, encoding="utf-8")
+        file.chmod(0o755)
+        return file
+
+    def ntfsinfo(self, *argomenti: str, liberi: int = 4_000_000) -> str:
+        vero = self.programma("ntfsinfo.vero", f"""echo "Volume Information"
+echo "	Cluster Size: 4096"
+echo "	Volume Size in Clusters: 20000000"
+echo "	Free Clusters: {liberi} (20,0%)"
+echo "argomenti: $*"
+""")
+        r = subprocess.run([str(QUI / "protezioni" / "ntfsinfo"), *argomenti], capture_output=True, text=True,
+                           env={"PIXELLINO_NTFSINFO_VERO": str(vero), "PIXELLINO_RISERVA_GIB": "10"})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def test_ntfsinfo_toglie_dieci_giga_ai_cluster_liberi(self):
+        uscita = self.ntfsinfo("--mft", "--force", "/dev/sda3")
+        # 10 GiB = 2621440 cluster da 4096 byte
+        self.assertIn("Free Clusters: 1378560 (20,0%)", uscita)
+        self.assertIn("Cluster Size: 4096", uscita)
+        self.assertIn("argomenti: --mft --force /dev/sda3", uscita)
+
+    def test_ntfsinfo_con_poco_spazio_libero_arriva_a_zero(self):
+        self.assertIn("Free Clusters: 0 (20,0%)", self.ntfsinfo("--mft", "--force", "/dev/sda3", liberi=1000))
+
+    def test_ntfsinfo_senza_mft_non_cambia_niente(self):
+        self.assertIn("Free Clusters: 4000000 ", self.ntfsinfo("--force", "/dev/sda3"))
+
+    def sfdisk(self, *argomenti: str) -> subprocess.CompletedProcess:
+        # dischi finti: /sys con sda (1 EFI, 2 riservata, 3 Windows, 4 Mint, 5 Pixellino vecchio, 6 vuota)
+        sys_finto = self.cartella / "sys"
+        for n in range(1, 7):
+            (sys_finto / "block" / "sda" / f"sda{n}").mkdir(parents=True, exist_ok=True)
+            (sys_finto / "block" / "sda" / f"sda{n}" / "partition").write_text(f"{n}\n")
+        dentro = self.cartella / "dentro"
+        for n, rilascio, pixellino in ((4, 'NAME="Linux Mint"', False), (5, 'NAME="Debian GNU/Linux"', True)):
+            (dentro / f"sda{n}" / "etc").mkdir(parents=True, exist_ok=True)
+            (dentro / f"sda{n}" / "etc" / "os-release").write_text(rilascio + "\n")
+            if pixellino:
+                (dentro / f"sda{n}" / "opt" / "sistema-bambini").mkdir(parents=True, exist_ok=True)
+        (dentro / "sda6").mkdir(parents=True, exist_ok=True)
+        tipi = {"sda1": "vfat", "sda2": "", "sda3": "ntfs", "sda4": "ext4", "sda5": "ext4", "sda6": "ext4"}
+        riconosci = self.programma("riconosci-finto.sh", f"""SYS={sys_finto}
+. {QUI.parent / "riconosci.sh"}
+proprieta() {{ case "$1:$2" in {" ".join(f"/dev/{p}:ID_FS_TYPE) echo {t} ;;" for p, t in tipi.items())} esac; }}
+bitlocker() {{ return 1; }}
+monta() {{ [ -d "{dentro}/${{1#/dev/}}" ] || return 1; rmdir "$2" && ln -s "{dentro}/${{1#/dev/}}" "$2"; }}
+smonta() {{ rm "$1" && mkdir "$1"; }}
+""")
+        vero = self.programma("sfdisk.vero", 'echo "VERO $*"\n')
+        return subprocess.run([str(QUI / "protezioni" / "sfdisk"), *argomenti], capture_output=True, text=True,
+                              env={"PIXELLINO_SFDISK_VERO": str(vero), "PIXELLINO_RICONOSCI": str(riconosci)})
+
+    def test_sfdisk_non_cancella_windows_ne_mint(self):
+        for numero, cosa in (("3", "Windows"), ("4", "Linux Mint")):
+            with self.subTest(numero=numero):
+                r = self.sfdisk("--force", "--delete", "/dev/sda", numero)
+                self.assertEqual(r.returncode, 1)
+                self.assertNotIn("VERO", r.stdout)
+                self.assertIn(f"/dev/sda{numero} contiene {cosa}", r.stderr)
+
+    def test_sfdisk_cancella_un_pixellino_vecchio_o_una_partizione_vuota(self):
+        for numero in ("5", "6"):
+            with self.subTest(numero=numero):
+                r = self.sfdisk("--force", "--delete", "/dev/sda", numero)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(r.stdout.strip(), f"VERO --force --delete /dev/sda {numero}")
+
+    def test_sfdisk_senza_delete_passa_tutto(self):
+        r = self.sfdisk("--force", "--part-type", "/dev/sda", "3", "ef")
+        self.assertEqual(r.stdout.strip(), "VERO --force --part-type /dev/sda 3 ef")
 
 
 if __name__ == "__main__":

@@ -385,3 +385,32 @@ italiano = "Errore di Python non recuperabile"
 contesto = "Calamares::QmlViewStep"
 inglese = "QML step <i>%1</i>."
 italiano = "Passo QML <i>%1</i>."
+
+# --- Seconda prova sul portatile (31 dicembre) -----------------------------------------------------------
+# Errore 1: "Sostituire una partizione" cancellava Windows senza avvisare. sfdisk della chiavetta
+# (protezioni/sfdisk) non cancella la partizione di un altro sistema; qui il testo lo dice prima.
+[[frase]]
+contesto = "ChoicePage"
+inglese = "<strong>Replace a partition</strong><br/>Replaces a partition with %1."
+italiano = "<strong>Sostituire una partizione</strong><br/>Solo per reinstallare Pixellino: <font color=\"red\">cancella</font> la partizione che tocchi e ci mette %1. Per tenere Windows o un altro sistema scegli «Installare a fianco»."
+
+[[frase]]
+contesto = "ChoicePage"
+inglese = "<strong>Select a partition to install on</strong>"
+italiano = "<strong>Tocca la partizione da cancellare per metterci Pixellino</strong>"
+
+[[frase]]
+contesto = "DeletePartitionJob"
+inglese = "The installer failed to delete partition %1."
+italiano = "La partizione %1 non è stata cancellata: se è quella di Windows o di un altro sistema, Pixellino la protegge. Il disco non è cambiato: chiudi, riapri l'installazione e scegli «Installare a fianco»."
+
+[[frase]]
+contesto = "Calamares::ViewManager"
+inglese = "The %1 installer is about to make changes to your disk in order to install %2.<br/><strong>You will not be able to undo these changes.</strong>"
+italiano = "Il programma d'installazione %1 sta per modificare il disco per installare %2.<br/><strong>Non si potrà tornare indietro.</strong> Controlla nel riepilogo che non ci sia scritto di cancellare qualcosa che vuoi tenere."
+
+# Errore 10: "Informazioni su" tagliato in basso a sinistra
+[[frase]]
+contesto = "calamares-sidebar"
+inglese = "About"
+italiano = "Info"

@@ -9,7 +9,28 @@ command -v calamares >/dev/null || { echo "Manca Calamares" >&2; exit 1; }
 # Un solo installatore alla volta (due tocchi sul pulsante)
 if pgrep -x calamares >/dev/null; then exit 0; fi
 
-if ! perche=$(sh "$REPO/installazione/live/prima-di-calamares.sh"); then
+perche=$(sh "$REPO/installazione/live/prima-di-calamares.sh")
+esito=$?
+# Pixellino c'è già (esito 11): la chiavetta è rimasta dentro, o si vuole reinstallare. "No" è già scelto.
+if [ "$esito" = 11 ]; then
+	if python3 -I -c '
+import sys, gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk
+d = Gtk.MessageDialog(message_type=Gtk.MessageType.QUESTION, text="Pixellino è già installato")
+d.format_secondary_text(sys.argv[1])
+d.add_button("No, non installare", Gtk.ResponseType.NO)
+d.add_button("Sì, installa di nuovo", Gtk.ResponseType.YES)
+d.set_default_response(Gtk.ResponseType.NO)
+d.set_keep_above(True)
+sys.exit(0 if d.run() == Gtk.ResponseType.YES else 1)' "$perche"; then
+		perche=$(PIXELLINO_REINSTALLA=1 sh "$REPO/installazione/live/prima-di-calamares.sh")
+		esito=$?
+	else
+		exit 1
+	fi
+fi
+if [ "$esito" != 0 ]; then
 	python3 -I -c '
 import sys, gi
 gi.require_version("Gtk", "3.0")

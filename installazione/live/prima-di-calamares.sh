@@ -8,11 +8,40 @@
 #   cartella EFI, quindi non si installa.
 # - La partizione EFI dell'altro sistema senza il suo tipo: glielo mette, così Calamares la riusa invece di
 #   crearne una seconda.
+# - Le protezioni dei dischi (protezioni/): ntfsinfo lascia a Windows almeno 10 GB liberi, sfdisk non
+#   cancella la partizione di un altro sistema. Solo nella chiavetta, in memoria: Calamares copia sul disco
+#   l'immagine com'è, senza di loro.
+# - Accanto a Windows, l'orologio del PC letto in ora locale (Windows lo tiene così).
+# - Un Pixellino già installato (per esempio ripartiti dalla chiavetta dopo l'installazione, senza toglierla):
+#   esito 11 e una spiegazione, così installa-pixellino chiede se reinstallare. Con PIXELLINO_REINSTALLA=1 (la
+#   risposta è sì) si va avanti.
 # Esito 0: si può installare. Esito 10: non si può, e il perché è scritto sull'uscita (per la finestra).
 set -u
 QUI=$(cd "$(dirname "$0")" && pwd)
 . "$QUI/../riconosci.sh"
 registra() { logger -t pixellino "$*" 2>/dev/null || true; }
+
+# proteggi PROGRAMMA: mette protezioni/NOME al posto del programma vero, che diventa PROGRAMMA.vero
+proteggi() {
+	[ -e "$1.vero" ] || mv "$1" "$1.vero" || return 1
+	install -m 755 "$QUI/protezioni/${1##*/}" "$1" && registra "protezione: $1"
+}
+if [ -e /run/pixellino/live ]; then
+	proteggi /usr/bin/ntfsinfo
+	proteggi /usr/sbin/sfdisk
+fi
+
+if [ "${PIXELLINO_REINSTALLA:-}" != 1 ]; then
+	gia=$(sistemi_linux | awk -F'|' '$8 == "si" { print $1; exit }')
+	if [ -n "$gia" ]; then
+		registra "Pixellino già installato in $gia"
+		echo "Pixellino è già installato su questo computer (partizione $gia). Se il computer è ripartito dalla" \
+			"chiavetta per sbaglio, toglila e riavvia: parte il Pixellino installato." \
+			"Per installarlo di nuovo da capo, nella pagina «Partizioni» scegli «Sostituire una partizione» e tocca" \
+			"$gia (Calamares la chiama «Debian GNU/Linux»): giochi, tempi e password ricominciano da zero."
+		exit 11
+	fi
+fi
 
 efi_si="" efi_senza=""
 for disco in $(dischi_interni); do
@@ -49,6 +78,13 @@ done
 rmdir "$c"
 [ -n "$scelta" ] || exit 0
 registra "partizione EFI $scelta, sistemi: $(echo "$sistemi" | tr '\n' ';')"
+
+# Windows tiene l'orologio del PC in ora locale, la chiavetta lo leggeva come UTC: un'ora avanti, e date nel
+# futuro nei registri del sistema installato (seconda prova sul portatile). Dopo l'installazione l'ora la
+# sistema avvio-accanto (adjtime LOCAL).
+if echo "$sistemi" | grep -q '^windows|' && [ -e /run/pixellino/live ]; then
+	hwclock --hctosys --localtime 2>/dev/null && registra "orologio del PC letto in ora locale (Windows)"
+fi
 
 altro_debian=$(echo "$sistemi" | sed -n 's/^debian|\([^|]*\)|.*/\1/p' | head -n 1)
 if [ -n "$altro_debian" ]; then
