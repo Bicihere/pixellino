@@ -259,6 +259,48 @@ echo "argomenti: $*"
     def test_ntfsinfo_con_poco_spazio_libero_arriva_a_zero(self):
         self.assertIn("Free Clusters: 0 (20,0%)", self.ntfsinfo("--mft", "--force", "/dev/sda3", liberi=1000))
 
+    def test_ntfsinfo_a_pixellino_al_massimo_venti_giga(self):
+        # 20 milioni di cluster da 4096 (76 GiB), 15 milioni liberi: senza il massimo Windows potrebbe scendere molto
+        uscita = self.ntfsinfo("--mft", "--force", "/dev/sda3", liberi=15_000_000)
+        liberi = int(uscita.split("Free Clusters: ")[1].split()[0])
+        minimo_windows = round((20_000_000 - liberi) * 4096 * 1.1)          # come lo calcola Calamares
+        a_pixellino = 20_000_000 * 4096 - minimo_windows
+        self.assertLessEqual(a_pixellino, 20 * 2**30)
+        self.assertGreater(a_pixellino, 20 * 2**30 - 2**20)
+
+    def ntfsresize(self, *argomenti: str) -> subprocess.CompletedProcess:
+        info = self.programma("ntfsinfo.vero", """echo "	Cluster Size: 4096"
+echo "	Volume Size in Clusters: 20000000"
+echo "	Free Clusters: 15000000 (75,0%)"
+""")
+        vero = self.programma("ntfsresize.vero", 'echo "VERO $*"\n')
+        return subprocess.run([str(QUI / "protezioni" / "ntfsresize"), *argomenti], capture_output=True, text=True,
+                              env={"PIXELLINO_NTFSINFO_VERO": str(info), "PIXELLINO_NTFSRESIZE_VERO": str(vero)})
+
+    def test_ntfsresize_ai_limiti_passa(self):
+        totale = 20_000_000 * 4096
+        r = self.ntfsresize("--no-progress-bar", "--force", "/dev/sda3", "--size", str(totale - 20 * 2**30),
+                            "--no-action")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("VERO --no-progress-bar --force /dev/sda3 --size", r.stdout)
+
+    def test_ntfsresize_barra_lasciata_a_meta_si_ferma(self):
+        r = self.ntfsresize("--no-progress-bar", "--force", "/dev/sda3", "--size", str(20_000_000 * 4096 // 2),
+                            "--no-action")
+        self.assertEqual(r.returncode, 1)
+        self.assertNotIn("VERO", r.stdout)
+        self.assertIn("a Pixellino andrebbero 38 GB", r.stderr)
+
+    def test_ntfsresize_windows_con_poco_spazio_si_ferma(self):
+        usati = 5_000_000 * 4096
+        r = self.ntfsresize("--no-progress-bar", "--force", "/dev/sda3", "--size", str(usati + 5 * 2**30))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("a Windows resterebbero solo 5 GB liberi", r.stderr)
+
+    def test_ntfsresize_senza_size_passa(self):
+        r = self.ntfsresize("--info", "--force", "/dev/sda3")
+        self.assertEqual(r.stdout.strip(), "VERO --info --force /dev/sda3")
+
     def test_ntfsinfo_senza_mft_non_cambia_niente(self):
         self.assertIn("Free Clusters: 4000000 ", self.ntfsinfo("--force", "/dev/sda3"))
 
