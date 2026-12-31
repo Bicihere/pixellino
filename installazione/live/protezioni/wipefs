@@ -1,0 +1,19 @@
+#!/bin/sh
+# wipefs della chiavetta live (lo mette prima-di-calamares.sh al posto di quello vero, solo in memoria): non
+# cancella la firma del filesystem di un altro sistema.
+#
+# Con "Sostituire una partizione" kpmcore, prima di cancellare la partizione (sfdisk --delete: protezioni/sfdisk),
+# ne cancella la firma con "wipefs --all PARTIZIONE" (DeleteFileSystemJob): è il primo passo che rovina Windows.
+# Nella seconda prova sul portatile il solo sfdisk non bastava: arrivava dopo, a firma già cancellata.
+# Si rifiuta per le stesse partizioni di sfdisk (protette.sh); i dischi interi e tutto il resto passano.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+VERO=${PIXELLINO_WIPEFS_VERO:-/usr/sbin/wipefs.vero}
+. "${PIXELLINO_RICONOSCI:-/opt/sistema-bambini/installazione/riconosci.sh}"
+. "${PIXELLINO_PROTETTE:-/opt/sistema-bambini/installazione/live/protezioni/protette.sh}"
+
+for a in "$@"; do
+	case $a in
+		/dev/*) numero_partizione "$a" >/dev/null && rifiuta "$a" "wipefs" ;;
+	esac
+done
+exec "$VERO" "$@"

@@ -283,9 +283,13 @@ bitlocker() {{ return 1; }}
 monta() {{ [ -d "{dentro}/${{1#/dev/}}" ] || return 1; rmdir "$2" && ln -s "{dentro}/${{1#/dev/}}" "$2"; }}
 smonta() {{ rm "$1" && mkdir "$1"; }}
 """)
-        vero = self.programma("sfdisk.vero", 'echo "VERO $*"\n')
-        return subprocess.run([str(QUI / "protezioni" / "sfdisk"), *argomenti], capture_output=True, text=True,
-                              env={"PIXELLINO_SFDISK_VERO": str(vero), "PIXELLINO_RICONOSCI": str(riconosci)})
+        vero = self.programma("vero", 'echo "VERO $*"\n')
+        programma = "wipefs" if argomenti[:1] == ("wipefs",) else "sfdisk"
+        argomenti = argomenti[1:] if programma == "wipefs" else argomenti
+        return subprocess.run([str(QUI / "protezioni" / programma), *argomenti], capture_output=True, text=True,
+                              env={"PIXELLINO_SFDISK_VERO": str(vero), "PIXELLINO_WIPEFS_VERO": str(vero),
+                                   "PIXELLINO_RICONOSCI": str(riconosci),
+                                   "PIXELLINO_PROTETTE": str(QUI / "protezioni" / "protette.sh")})
 
     def test_sfdisk_non_cancella_windows_ne_mint(self):
         for numero, cosa in (("3", "Windows"), ("4", "Linux Mint")):
@@ -301,6 +305,21 @@ smonta() {{ rm "$1" && mkdir "$1"; }}
                 r = self.sfdisk("--force", "--delete", "/dev/sda", numero)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(r.stdout.strip(), f"VERO --force --delete /dev/sda {numero}")
+
+    def test_wipefs_non_cancella_la_firma_di_windows_ne_di_mint(self):
+        for numero, cosa in (("3", "Windows"), ("4", "Linux Mint")):
+            with self.subTest(numero=numero):
+                r = self.sfdisk("wipefs", "--all", f"/dev/sda{numero}")
+                self.assertEqual(r.returncode, 1)
+                self.assertNotIn("VERO", r.stdout)
+                self.assertIn(f"/dev/sda{numero} contiene {cosa}", r.stderr)
+
+    def test_wipefs_su_pixellino_vecchio_partizione_vuota_o_disco_intero(self):
+        for dispositivo in ("/dev/sda5", "/dev/sda6", "/dev/sda"):
+            with self.subTest(dispositivo=dispositivo):
+                r = self.sfdisk("wipefs", "--all", dispositivo)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                self.assertEqual(r.stdout.strip(), f"VERO --all {dispositivo}")
 
     def test_sfdisk_senza_delete_passa_tutto(self):
         r = self.sfdisk("--force", "--part-type", "/dev/sda", "3", "ef")

@@ -4,8 +4,9 @@
 #
 # In Calamares la scelta "Sostituire una partizione" accetta anche la partizione di Windows o di un altro
 # Linux, senza nessun avviso (seconda prova sul portatile, 31 dicembre), e Calamares 3.3 non ha un modo per
-# toglierla. La cancellazione la fa kpmcore con "sfdisk --force --delete DISCO NUMERO", prima di qualsiasi
-# altra modifica: se qui si rifiuta, l'installazione si ferma con il disco com'era.
+# toglierla. kpmcore prima cancella la firma del filesystem (wipefs --all PARTIZIONE: protezioni/wipefs) e poi
+# la partizione ("sfdisk --force --delete DISCO NUMERO"): tutti e due si rifiutano, e l'installazione si ferma
+# con il disco com'era.
 # Protette: NTFS e BitLocker (Windows e i suoi dati) e le partizioni con un altro sistema Linux. Si può
 # cancellare un Pixellino installato prima (per reinstallarlo) o una partizione senza sistema.
 # Tutti gli altri usi di sfdisk passano a quello vero senza cambiamenti.
@@ -33,41 +34,13 @@ for a in "$@"; do
 	[ "$a" = --delete ] && dopo=si
 done
 
-# protetta PARTIZIONE: scrive che cosa contiene, se non si deve cancellare
-protetta() {
-	case $(proprieta "$1" ID_FS_TYPE) in
-		ntfs) echo "Windows (o i suoi dati)"; return 0 ;;
-		BitLocker) echo "Windows con BitLocker"; return 0 ;;
-	esac
-	bitlocker "$1" && { echo "Windows con BitLocker"; return 0; }
-	c=$(mktemp -d)
-	trovato=""
-	if monta "$1" "$c"; then
-		if sotto=$(radice_in "$c"); then
-			r="$c/$sotto"
-			if [ ! -d "$r/opt/sistema-bambini" ]; then
-				rilascio="$r/etc/os-release"
-				[ -f "$rilascio" ] || rilascio="$r/usr/lib/os-release"
-				trovato=$(valore "$rilascio" NAME)
-				[ -n "$trovato" ] || trovato="un altro sistema"
-			fi
-		fi
-		smonta "$c"
-	fi
-	rmdir "$c"
-	[ -n "$trovato" ] && echo "$trovato"
-	[ -n "$trovato" ]
-}
+. "${PIXELLINO_PROTETTE:-/opt/sistema-bambini/installazione/live/protezioni/protette.sh}"
 
 for p in $(partizioni "$disco"); do
 	n=$(numero_partizione "$p")
 	if [ -n "$numeri" ]; then
 		case " $numeri " in *" $n "*) ;; *) continue ;; esac
 	fi
-	if cosa=$(protetta "$p"); then
-		echo "Pixellino: la partizione $p contiene $cosa e non la cancello. Il disco non è cambiato." >&2
-		logger -t pixellino "sfdisk --delete rifiutato: $p ($cosa)" 2>/dev/null || true
-		exit 1
-	fi
+	rifiuta "$p" "sfdisk --delete"
 done
 exec "$VERO" "$@"
