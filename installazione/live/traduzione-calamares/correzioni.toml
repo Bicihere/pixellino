@@ -402,7 +402,8 @@ italiano = "<strong>Tocca la partizione da cancellare per metterci Pixellino</st
 [[frase]]
 contesto = "DeletePartitionJob"
 inglese = "The installer failed to delete partition %1."
-italiano = "La partizione %1 non è stata cancellata: se è quella di Windows o di un altro sistema, Pixellino la protegge. Il disco non è cambiato: chiudi, riapri l'installazione e scegli «Installare a fianco»."
+# %1 è il disco (/dev/sda), non la partizione: visto nella VM
+italiano = "Su %1 una partizione non è stata cancellata: se è quella di Windows o di un altro sistema, Pixellino la protegge. Il disco non è cambiato: chiudi, riapri l'installazione e scegli «Installare a fianco»."
 
 [[frase]]
 contesto = "Calamares::ViewManager"
