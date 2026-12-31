@@ -221,7 +221,10 @@ fi
 # prima della fine, si continua qui sotto con le finestre di testo.
 if [ -n "$DALLA_LIVE" ] && [ -x /usr/local/sbin/procedura-grafica ] && command -v xinit >/dev/null; then
 	echo "=== $(date) procedura grafica: avvio" >>"$REGISTRO"
-	xinit /usr/local/sbin/procedura-grafica -- :0 vt1 -nolisten tcp -keeptty >>"$REGISTRO" 2>&1
+	# il puntatore a freccia anche fuori dalla finestra (prima che compaia e alla fine): senza, il server grafico
+	# mostra la sua X (terza prova sul portatile, 31 dicembre)
+	xinit /bin/sh -c 'xsetroot -cursor_name left_ptr 2>/dev/null; exec /usr/local/sbin/procedura-grafica' \
+		-- :0 vt1 -nolisten tcp -keeptty >>"$REGISTRO" 2>&1
 	if [ -f "$SCELTE" ]; then
 		reboot
 		exit 0
