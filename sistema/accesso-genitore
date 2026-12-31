@@ -208,7 +208,7 @@ class Domanda(Gtk.Window):
         return self._colonna(etichetta("🔑", "disegno"),
                              etichetta("Stai provando Pixellino dalla chiavetta", "messaggio"),
                              etichetta("La parte del genitore c'è dopo l'installazione: chiudi e tocca «Installa "
-                                       "Pixellino».", "spiegazione"),
+                                       "Pixellino».", "spiegazione", larghezza=40),
                              self._riga(self.va_bene))
 
     def _pagina_recupero(self) -> Gtk.Widget:
