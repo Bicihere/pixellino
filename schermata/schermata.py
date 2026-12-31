@@ -1079,10 +1079,14 @@ class Schermata(Gtk.Stack):
         self.set_visible_child_name("installa")
 
     def _apri_installatore(self) -> None:
-        """Apre Calamares (sopra la schermata, che resta sotto); qui si torna ai giochi."""
-        self.torna()
+        """Apre Calamares, sopra la schermata. Intanto la pagina dice di aspettare: i controlli prima di Calamares
+        durano qualche secondo, e tornando subito ai giochi sembrava che non avesse funzionato (seconda prova sul
+        portatile, 31 dicembre). Si torna ai giochi quando l'installatore si chiude."""
+        self._attesa.set_text("Preparo l'installazione: un momento…")
+        self.set_visible_child_name("attesa")
         if self._prova:
             print("Prova: qui si aprirebbe l'installatore.")
+            GLib.timeout_add_seconds(2, lambda: self.torna() and False)
             return
         try:
             processo = Gio.Subprocess.new(INSTALLA, Gio.SubprocessFlags.STDERR_PIPE)
@@ -1096,7 +1100,11 @@ class Schermata(Gtk.Stack):
             except GLib.Error as errore:
                 self._installatore_fallito(errore.message)
                 return
-            if processo.get_exit_status() not in (0, 126):        # 126: finestra chiusa senza installare
+            # 126: la richiesta di pkexec chiusa; 3: installa-pixellino ha già spiegato con una finestra perché
+            # non si installa (o si è risposto "No" a "Pixellino è già installato")
+            if processo.get_exit_status() in (0, 3, 126):
+                self.torna()
+            else:
                 self._installatore_fallito(errori or "")
         processo.communicate_utf8_async(None, None, fatto)
 

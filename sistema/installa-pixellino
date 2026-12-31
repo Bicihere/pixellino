@@ -27,7 +27,7 @@ sys.exit(0 if d.run() == Gtk.ResponseType.YES else 1)' "$perche"; then
 		perche=$(PIXELLINO_REINSTALLA=1 sh "$REPO/installazione/live/prima-di-calamares.sh")
 		esito=$?
 	else
-		exit 1
+		exit 3          # "No": la schermata torna ai giochi senza dire niente
 	fi
 fi
 if [ "$esito" != 0 ]; then
@@ -40,7 +40,7 @@ d = Gtk.MessageDialog(message_type=Gtk.MessageType.INFO, buttons=Gtk.ButtonsType
 d.format_secondary_text(sys.argv[1])
 d.set_keep_above(True)
 d.run()' "${perche:-Un controllo non è andato.}"
-	exit 1
+	exit 3              # il perché l'ha detto la finestra: la schermata torna ai giochi senza aggiungere altro
 fi
 # Durante la copia (anche più di 10 minuti) lo schermo non deve spegnersi: sembrerebbe bloccato
 xset s off -dpms 2>/dev/null || true

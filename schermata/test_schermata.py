@@ -504,6 +504,24 @@ class Live(unittest.TestCase):
         self.assertEqual(schermata.get_visible_child_name(), "installa")       # non si apre: lo dice
         self.assertTrue(schermata._installa_errore.get_visible())
 
+    def test_mentre_si_apre_la_pagina_dice_di_aspettare(self, _parla):
+        schermata = s.Schermata([], False, 1280, bambini=[], account="bambina", live=True)
+        schermata.show_all()
+        schermata.chiedi_installa()
+        processo = mock.Mock()
+        with mock.patch.object(s.Gio.Subprocess, "new", return_value=processo):
+            schermata._apri_installatore()
+        self.assertEqual(schermata.get_visible_child_name(), "attesa")         # non torna subito ai giochi
+        self.assertIn("Preparo l'installazione", schermata._attesa.get_text())
+        fatto = processo.communicate_utf8_async.call_args.args[2]
+        for esito, pagina in ((3, "giochi"), (0, "giochi"), (1, "installa")):
+            with self.subTest(esito=esito):
+                schermata.set_visible_child_name("attesa")
+                processo.communicate_utf8_finish.return_value = (True, "", "")
+                processo.get_exit_status.return_value = esito
+                fatto(processo, None)
+                self.assertEqual(schermata.get_visible_child_name(), pagina)
+
     def test_con_la_voce_installa_del_menu_si_apre_subito(self, _parla):
         with mock.patch.object(s, "INSTALLA_SUBITO", mock.Mock(exists=lambda: True)), \
                 mock.patch.object(s.Schermata, "_apri_installatore") as apri:
