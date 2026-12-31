@@ -19,6 +19,8 @@ if [ "${1:-}" != --unita ]; then
 fi
 
 mkdir -p "$D"
+# Un tmpfs tutto suo: /run è montato con noexec, e lì busybox non partiva ("Permission denied", provato nella VM)
+mountpoint -q "$D" || mount -t tmpfs -o size=16m,mode=700 pixellino-fine "$D"
 cp -L /lib64/ld-linux-x86-64.so.2 /usr/lib/x86_64-linux-gnu/libc.so.6 /usr/lib/x86_64-linux-gnu/libresolv.so.2 \
 	/usr/bin/busybox "$D/"
 cat >"$D/fine.sh" <<'FINE'
