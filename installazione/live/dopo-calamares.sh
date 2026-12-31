@@ -69,5 +69,15 @@ else
 fi
 rm -rf /var/cache/pixellino/grub
 passo "menu di avvio"
+# Al primo avvio il menu blu "Debian GNU/Linux" non si mostra: le domande arrivano subito. Il menu vero
+# (accanto a Windows o a Linux, oppure nascosto con solo Pixellino) lo scrive avvio-accanto alla fine della
+# procedura del primo avvio, nello stesso file. (Il nome "Debian" nel menu resta: GRUB_DISTRIBUTOR
+# cambierebbe anche la cartella \EFI\debian agli aggiornamenti di GRUB.)
+cat >/etc/default/grub.d/50-pixellino.cfg <<'FINE'
+# Primo avvio di Pixellino (installazione/live/dopo-calamares.sh): menu nascosto, Esc per vederlo.
+# Lo riscrive installazione/avvio-accanto alla fine della procedura del primo avvio.
+GRUB_TIMEOUT_STYLE=hidden
+GRUB_TIMEOUT=2
+FINE
 update-grub
 passo "finito"

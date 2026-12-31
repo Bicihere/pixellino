@@ -4,6 +4,7 @@ Dalla cartella installazione/live:  python3 -m unittest -v test_live
 (serve PyYAML; senza, i test di Calamares si saltano)
 """
 
+import shutil
 import subprocess
 import unittest
 from pathlib import Path
@@ -146,6 +147,12 @@ class TestProveSulPortatile(unittest.TestCase):
 
     def test_menu_uefi_con_il_carattere_del_grub_firmato(self):
         self.assertIn("loadfont unicode", (QUI / "grub.cfg").read_text())
+
+    @unittest.skipIf(shutil.which("grub-script-check") is None, "manca grub-script-check (grub-common)")
+    def test_grub_cfg_senza_errori_di_sintassi(self):
+        # Un "||" nel grub.cfg faceva saltare tutto il blocco dei caratteri e della grafica (31 dicembre)
+        esito = subprocess.run(["grub-script-check", str(QUI / "grub.cfg")], capture_output=True, text=True)
+        self.assertEqual(esito.returncode, 0, esito.stdout + esito.stderr)
 
     def test_menu_bios_in_italiano(self):
         self.assertIn("menu autoboot", (QUI / "isolinux.cfg").read_text())
