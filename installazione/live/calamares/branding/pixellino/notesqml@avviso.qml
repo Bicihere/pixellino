@@ -28,9 +28,9 @@ Item {
                   "<p>Pixellino modifica l'avvio del computer: l'installazione è a tuo rischio (punto 6 della " +
                   "licenza). Se non l'hai già fatto, fai prima una copia dei documenti importanti.</p>" +
                   "<p>Per tenere il sistema che c'è già scegli <b>Installare a fianco</b>: tocca la sua " +
-                  "partizione (Windows di solito è la partizione <b>NTFS</b> più grande) e <b>trascina la barra " +
-                  "tutta a sinistra</b>: Pixellino prende fino a 20 GB, e a Windows restano sempre almeno 10 GB " +
-                  "liberi.</p>" +
+                  "partizione (Windows di solito è la partizione <b>NTFS</b> più grande) e <b>trascina la barra</b>: " +
+                  "a Pixellino bastano 20 GB. Con Windows portala tutta a sinistra: a Windows restano sempre " +
+                  "almeno 10 GB liberi.</p>" +
                   "<p><b>Sostituire una partizione</b> serve solo per reinstallare Pixellino: cancella la " +
                   "partizione che tocchi.</p>" +
                   "<p>Solo se il disco è vuoto, o se il computer sarà soltanto per Pixellino, scegli " +
