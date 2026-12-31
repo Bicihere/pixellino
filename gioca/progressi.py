@@ -80,7 +80,11 @@ GIOCHI: dict[str, tuple[str, tuple[Tappa, ...]]] = {
     "cartelle": ("computer", tappe_ai_livelli(
         (2, "mettere ogni cosa nella sua scatola"),
         (4, "aprire le cartelle e tornare indietro"),
-        (6, "le cartelle dentro le cartelle"))),
+        (6, "le cartelle dentro le cartelle"),
+        (8, "copia, taglia e incolla"),
+        (10, "il cestino e tanti file insieme"),
+        (11, "Ctrl+C, Ctrl+X e Ctrl+V"),
+        (13, "la cartella nuova e Rinomina"))),
     "programma": ("logica", tappe_ai_livelli(
         (3, "le curve"),
         (6, "gli ostacoli"),

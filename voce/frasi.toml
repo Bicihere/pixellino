@@ -1074,7 +1074,7 @@ stato = "detta"
 
 [[frase]]
 id = "cartelle-inizio"
-testo = "Che disordine nella mia cameretta! Prendi una cosa con il mouse, tieni premuto il tasto e portala nella sua scatola. Guarda il disegno sulla scatola!"
+testo = "Che disordine nella mia cameretta! Metti il mouse sopra una cosa, tieni premuto il tasto e portala nella sua scatola: guarda il disegno sulla scatola. Si chiama [en] drag and drop [it], che vuol dire trascina e lascia."
 quando = "Le cartelle di Pixellino: inizio, nella cameretta (livelli 1-2)"
 stato = "detta"
 
@@ -1146,7 +1146,7 @@ stato = "detta"
 
 [[frase]]
 id = "cartelle-aiuto"
-testo = "Guarda quello che salta: è lì!"
+testo = "Ti faccio vedere io: segui la freccia!"
 quando = "Le cartelle di Pixellino: dopo tre sbagli"
 stato = "detta"
 
@@ -1158,7 +1158,7 @@ stato = "detta"
 
 [[frase]]
 id = "cartelle-riordina-nuovo"
-testo = "Adesso mettiamo in ordine dentro una cartella: apri la cartella, poi trascina ogni foto nella cartella giusta."
+testo = "Adesso mettiamo in ordine dentro una cartella: apri la cartella, poi trascina ogni foto nella cartella giusta, con il [en] drag and drop [it]."
 quando = "Le cartelle di Pixellino: il primo livello da mettere in ordine (livello 6)"
 stato = "detta"
 
@@ -1178,6 +1178,372 @@ stato = "detta"
 id = "cartelle-sfida"
 testo = "Trova le cose che cerco senza aprire quelle sbagliate!"
 quando = "Le cartelle di Pixellino: inizio della sfida, dopo sfida-inizio"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-primo-drag"
+testo = "Hai fatto il tuo primo [en] drag and drop [it]: trascina e lascia!"
+quando = "Le cartelle di Pixellino: la prima cosa messa nella scatola giusta (livelli 1-2), una volta"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-copia-nuovo"
+testo = "Adesso impariamo il tasto destro del mouse: apre un menu con tanti comandi. Il primo è Copia: fa un'altra cosa uguale, e quella di prima resta dov'è. Poi con Incolla la metti dove vuoi."
+quando = "Le cartelle di Pixellino: il primo livello con il tasto destro: Copia e Incolla (livello 7)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-taglia-nuovo"
+testo = "Adesso c'è Taglia: con Taglia e poi Incolla una cosa si sposta, e non resta dov'era. Finché non la incolli, diventa trasparente."
+quando = "Le cartelle di Pixellino: il primo livello con Taglia (livello 8)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-cestino-nuovo"
+testo = "Ecco il cestino! Le cose che non servono più si buttano lì: si trascinano sopra con il [en] drag and drop [it], oppure tasto destro ed Elimina. E se butti qualcosa per sbaglio, la puoi ripescare."
+quando = "Le cartelle di Pixellino: il primo livello con il cestino (livello 9)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-insieme-nuovo"
+testo = "Adesso prendiamo tante cose insieme! Fai un clic su una foto, poi tieni premuto il tasto Control, quello scritto Ctrl, e tocca le altre. Oppure tieni premuto sullo spazio bianco e disegna un rettangolo intorno."
+quando = "Le cartelle di Pixellino: il primo livello con tanti file insieme (livello 10)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-tastiera-nuovo"
+testo = "Adesso facciamo le stesse cose con la tastiera, come i grandi! Fai un clic su un file per sceglierlo, poi tieni premuto Control e premi C per copiare, X per tagliare, V per incollare."
+quando = "Le cartelle di Pixellino: il primo livello con Ctrl+C, Ctrl+X e Ctrl+V (livello 11)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-nuova-nuovo"
+testo = "Adesso facciamo una cartella nuova! Tasto destro sullo spazio bianco, scegli Nuova cartella, poi scrivi il nome con la tastiera e premi Invio."
+quando = "Le cartelle di Pixellino: il primo livello con la cartella nuova (livello 12)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-rinomina-nuovo"
+testo = "Adesso cambiamo il nome alle cose: tasto destro, Rinomina, scrivi il nome nuovo e premi Invio."
+quando = "Le cartelle di Pixellino: il primo livello con Rinomina (livello 13)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-copia"
+testo = "Faccio una festa! Metti una copia dell'invito {dove}."
+quando = "Le cartelle di Pixellino: inizio di un giro di Copia ({dove}: nella cartella di Anna e in quella di Marco)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-taglia"
+testo = "Le foto vanno spostate nella cartella Album: usa Taglia e poi Incolla."
+quando = "Le cartelle di Pixellino: inizio di un giro di Taglia"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-butta"
+testo = "Ci sono degli scarabocchi: buttali nel cestino!"
+quando = "Le cartelle di Pixellino: inizio di un giro in cui si butta"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-ripesca"
+testo = "Oh no! {cosa} è finito nel cestino per sbaglio. Ripescalo!"
+quando = "Le cartelle di Pixellino: inizio di un giro in cui si ripesca ({cosa}: Il disegno della palla...)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-insieme"
+testo = "Metti le foto nelle loro cartelle, prendendone tante insieme!"
+quando = "Le cartelle di Pixellino: inizio di un giro con tanti file insieme"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-nuova"
+testo = "Fai una cartella nuova che si chiama {nome}, e mettici dentro {gruppo}."
+quando = "Le cartelle di Pixellino: inizio di un giro con la cartella nuova ({nome}: Pesci; {gruppo}: i pesci)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-rinomina"
+testo = "{quale} si chiama {vecchio}: cambiale nome, e chiamala {nome}."
+quando = "Le cartelle di Pixellino: inizio di un giro di Rinomina ({quale}: La cartella dei cani, La foto del pesce)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-inviti-fatti"
+testo = "Adesso i miei amici hanno tutti l'invito!"
+quando = "Le cartelle di Pixellino: copiato l'invito in tutte le cartelle, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-prendi"
+testo = "Metti il mouse sopra una cosa, tieni premuto il tasto e muovi il mouse: la trascini."
+quando = "Le cartelle di Pixellino: guida, nella cameretta: prendere una cosa"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-lascia"
+testo = "Adesso vai sulla scatola {dove} e lascia il tasto."
+quando = "Le cartelle di Pixellino: guida, nella cameretta: una cosa presa ({dove}: dei disegni...)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-apri"
+testo = "Apri la cartella {cartella}: fai doppio clic, cioè due clic veloci."
+quando = "Le cartelle di Pixellino: guida: la prossima cartella da aprire"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-apri-cestino"
+testo = "Apri il cestino con il doppio clic."
+quando = "Le cartelle di Pixellino: guida: aprire il cestino"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-apri-file"
+testo = "Ecco {cosa}! Fai doppio clic sopra per aprire."
+quando = "Le cartelle di Pixellino: guida: la cosa cercata è qui"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-indietro"
+testo = "Qui non c'è quello che serve: torna indietro con la freccia Indietro."
+quando = "Le cartelle di Pixellino: guida: si è nella cartella sbagliata"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-lascia-cartella"
+testo = "Adesso vai sulla cartella {cartella} e lascia il tasto."
+quando = "Le cartelle di Pixellino: guida: una foto presa, da lasciare sulla cartella giusta"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-trascina"
+testo = "Tieni premuto il tasto sopra una foto e trascinala nella sua cartella: è il [en] drag and drop [it]."
+quando = "Le cartelle di Pixellino: guida: mettere in ordine dentro una cartella"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-scegli"
+testo = "Adesso scegli {voce}."
+quando = "Le cartelle di Pixellino: guida: la voce del menu del tasto destro che serve ({voce}: Copia, Incolla...)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-chiudi-menu"
+testo = "Questo menu adesso non serve: tocca fuori per chiuderlo."
+quando = "Le cartelle di Pixellino: guida: aperto un menu che non serve"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-tasto-destro"
+testo = "Tocca {cosa} con il tasto destro del mouse."
+quando = "Le cartelle di Pixellino: guida: aprire il menu su un file"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-incolla"
+testo = "Adesso tocca con il tasto destro lo spazio bianco, e scegli Incolla."
+quando = "Le cartelle di Pixellino: guida: incollare con il menu"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-scegli-file"
+testo = "Prima scegli {cosa}: fai un clic solo sopra."
+quando = "Le cartelle di Pixellino: guida, livelli della tastiera: scegliere il file"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-ctrl-c"
+testo = "Adesso tieni premuto il tasto Control, quello scritto Ctrl, e premi C: Copia."
+quando = "Le cartelle di Pixellino: guida: Ctrl+C"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-ctrl-x"
+testo = "Adesso tieni premuto Control e premi X: Taglia."
+quando = "Le cartelle di Pixellino: guida: Ctrl+X"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-ctrl-v"
+testo = "Adesso tieni premuto Control e premi V: Incolla."
+quando = "Le cartelle di Pixellino: guida: Ctrl+V"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-butta"
+testo = "Trascina lo scarabocchio sul cestino. Oppure tasto destro, ed Elimina."
+quando = "Le cartelle di Pixellino: guida: buttare uno scarabocchio"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-lascia-cestino"
+testo = "Vai sul cestino e lascia il tasto."
+quando = "Le cartelle di Pixellino: guida: uno scarabocchio preso"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-prima-foto"
+testo = "Fai un clic solo su una foto {gruppo}."
+quando = "Le cartelle di Pixellino: guida, tanti file insieme: la prima foto ({gruppo}: dei gatti)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-ctrl-clic"
+testo = "Adesso tieni premuto Control e tocca le altre foto {gruppo}."
+quando = "Le cartelle di Pixellino: guida, tanti file insieme: Ctrl+clic"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-trascina-tutte"
+testo = "Adesso trascinale tutte insieme sulla cartella {cartella}."
+quando = "Le cartelle di Pixellino: guida, tanti file insieme: le foto scelte"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-lascia-tutte"
+testo = "Vai sulla cartella {cartella} e lascia il tasto: ci vanno tutte insieme."
+quando = "Le cartelle di Pixellino: guida, tanti file insieme: le foto prese"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-nuova"
+testo = "Tocca con il tasto destro lo spazio bianco, e scegli Nuova cartella."
+quando = "Le cartelle di Pixellino: guida: fare la cartella nuova"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-scrivi"
+testo = "Scrivi {nome} con la tastiera, poi premi Invio. Il nome è scritto in alto."
+quando = "Le cartelle di Pixellino: guida: scrivere il nome"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-trascina-dentro"
+testo = "Adesso trascina le foto nella cartella {cartella}."
+quando = "Le cartelle di Pixellino: guida: la cartella nuova ha il nome, ci vanno le foto"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-guida-rinomina"
+testo = "Tocca {quale} con il tasto destro, e scegli Rinomina."
+quando = "Le cartelle di Pixellino: guida: Rinomina ({quale}: la cartella Nuova cartella, la foto del pesce)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-copiato"
+testo = "Copiato negli appunti! Adesso si incolla."
+quando = "Le cartelle di Pixellino: Copia o Ctrl+C, la prima volta nel giro"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-tagliato"
+testo = "Tagliato negli appunti! Resta trasparente finché non si incolla."
+quando = "Le cartelle di Pixellino: Taglia o Ctrl+X, la prima volta nel giro"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-incollato-copia"
+testo = "Incollato! È una copia: quello di prima è ancora al suo posto."
+quando = "Le cartelle di Pixellino: Incolla di una cosa copiata"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-incollato-taglia"
+testo = "Incollato! Si è spostato qui, e dov'era prima non c'è più."
+quando = "Le cartelle di Pixellino: Incolla di una cosa tagliata"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-usa-copia"
+testo = "Adesso facciamo una copia: scegli Copia, non Taglia."
+quando = "Le cartelle di Pixellino: nel giro di Copia si è provato a tagliare"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-usa-taglia"
+testo = "Adesso spostiamo: scegli Taglia, non Copia."
+quando = "Le cartelle di Pixellino: nel giro di Taglia si è provato a copiare"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-niente-da-incollare"
+testo = "Negli appunti non c'è niente: prima copia o taglia qualcosa."
+quando = "Le cartelle di Pixellino: Incolla con gli appunti vuoti"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-incolla-cestino"
+testo = "Nel cestino non si incolla: per buttare qualcosa usa Elimina."
+quando = "Le cartelle di Pixellino: Incolla dentro il cestino"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-copia-non-trascinare"
+testo = "Così si sposterebbe! Adesso facciamo una copia: usa Copia e Incolla."
+quando = "Le cartelle di Pixellino: nel giro di Copia si è trascinato l'invito su una cartella"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-non-va-qui"
+testo = "{cosa} non va nella cartella {dove}!"
+quando = "Le cartelle di Pixellino: una cosa lasciata o incollata in una cartella in cui non va"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-non-buttare"
+testo = "Non buttare {cosa}: mi serve!"
+quando = "Le cartelle di Pixellino: si è provato a buttare una cosa che non è uno scarabocchio"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-buttato"
+testo = "Nel cestino! Se serve, si può ancora ripescare."
+quando = "Le cartelle di Pixellino: buttato uno scarabocchio, la prima volta nel giro"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-ripristinato"
+testo = "Ripescato! È tornato al suo posto."
+quando = "Le cartelle di Pixellino: Ripristina, quando non finisce il giro"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-insieme-consiglio"
+testo = "Si fa prima a prenderle tutte insieme: tieni premuto Control e tocca le altre foto!"
+quando = "Le cartelle di Pixellino: tanti file insieme: messa a posto una foto sola, una volta nel giro"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-scegli-prima"
+testo = "Prima scegli un file: fai un clic solo sopra."
+quando = "Le cartelle di Pixellino: Ctrl+C o Ctrl+X senza niente di scelto"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-nome-diverso"
+testo = "Hai scritto {scritto}: io volevo {nome}. Cancella le lettere sbagliate e riprova."
+quando = "Le cartelle di Pixellino: premuto Invio con un nome diverso da quello chiesto"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-nome-vuoto"
+testo = "Scrivi il nome con la tastiera, poi premi Invio."
+quando = "Le cartelle di Pixellino: premuto Invio senza scrivere niente"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-nome-doppio"
+testo = "C'è già una cosa con questo nome: scegline un altro."
+quando = "Le cartelle di Pixellino: un nome già usato nella stessa cartella"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-nome-fatto"
+testo = "Fatto: adesso si chiama {nome}!"
+quando = "Le cartelle di Pixellino: un nome cambiato, quando non finisce il giro"
 stato = "detta"
 
 [[frase]]

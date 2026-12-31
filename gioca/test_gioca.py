@@ -1319,9 +1319,16 @@ class Regali(unittest.TestCase):
         gioco.disegna(pygame.display.get_surface())
 
 
+def ctrl(chiave, carattere=""):
+    return pygame.event.Event(pygame.KEYDOWN, key=chiave, unicode=carattere, mod=pygame.KMOD_CTRL)
+
+
 class Cartelle(unittest.TestCase):
     def setUp(self):
         self.frasi = comune.Frasi(nome="Sofia")
+
+    def tearDown(self):
+        pygame.key.set_mods(0)
 
     def al_livello(self, numero, seme=1, **opzioni):
         """Il gioco partito dal livello 'numero' (da 1), come dalla scelta del livello."""
@@ -1339,23 +1346,50 @@ class Cartelle(unittest.TestCase):
     def cella(gioco, elemento):
         return next(r for e, r in gioco.icone() if e is elemento)
 
+    def dove(self, gioco, elemento):
+        return gioco.centro_icona(self.cella(gioco, elemento))
+
     def doppio(self, gioco, elemento):
-        centro = gioco.centro_icona(self.cella(gioco, elemento))
-        gioco.gestisci(premi(centro))
-        gioco.gestisci(premi(centro))
+        gioco.gestisci(premi(self.dove(gioco, elemento)))
+        gioco.gestisci(premi(self.dove(gioco, elemento)))
+
+    def uno(self, gioco, elemento):
+        """Un clic solo: sceglie."""
+        gioco.gestisci(premi(self.dove(gioco, elemento)))
+        gioco.gestisci(lascia(self.dove(gioco, elemento)))
+
+    def menu(self, gioco, elemento, voce):
+        """Il tasto destro su un elemento (None: lo spazio bianco) e poi la voce del menu."""
+        punto = gioco.rett_bersaglio("vuoto").center if elemento is None else self.dove(gioco, elemento)
+        gioco.gestisci(destro(punto))
+        self.assertIsNotNone(gioco.menu)
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(premi(gioco.menu.riga(voce).center))
+        self.assertIsNone(gioco.menu)
+
+    def scrivi_nome(self, gioco, testo):
+        for carattere in testo:
+            gioco.gestisci(tasto(getattr(pygame, f"K_{carattere.lower()}"), carattere))
+        gioco.gestisci(tasto(pygame.K_RETURN, "\r"))
+
+    def festa_finita(self, gioco):
+        gioco.aggiorna(cartelle.GIRO_FATTO_S + 0.1)
 
     def test_la_curva(self):
-        modi = [cartelle.livello(n).modo for n in range(6)]
-        self.assertEqual(modi, ["scatole", "scatole", "trova", "trova", "trova", "riordina"])
+        modi = [cartelle.livello(n).modo for n in range(13)]
+        self.assertEqual(modi, ["scatole", "scatole", "trova", "trova", "trova", "riordina", "copia", "taglia",
+                                "cestino", "insieme", "tastiera", "nuova", "rinomina"])
         self.assertTrue(cartelle.livello(4).dentro and not cartelle.livello(3).dentro)
-        self.assertEqual(cartelle.livello(30), cartelle.livello(5))
-        self.assertEqual(progressi.ultimo_livello("cartelle"), 6)
+        self.assertEqual(cartelle.livello(30), cartelle.livello(12))
+        self.assertEqual(progressi.ultimo_livello("cartelle"), 13)
+        self.assertEqual(set(cartelle.FRASI_DEL_LIVELLO), set(range(2, 13)) - {3})
         self.assertEqual([cartelle.con_di(p) for p in ("la palla", "il gatto", "l'orsetto")],
                          ["della palla", "del gatto", "dell'orsetto"])
         self.assertEqual(cartelle.Cosa("disegno", "aquilone").chi(), "il disegno dell'aquilone")
         self.assertEqual(cartelle.Cosa("foto", "cane").chi(), "la foto del cane")
         self.assertEqual(cartelle.Cosa("musica", "pioggia").chi(), "la canzone della pioggia")
         self.assertEqual(cartelle.Cosa("lettera", "nonno").chi(), "la lettera per il nonno")
+        self.assertEqual(cartelle.Cosa("lettera", "invito").chi(), "l'invito alla festa")
         self.assertEqual([c.nome for c in cartelle.con_i_nomi([cartelle.Cosa("foto", "gatto") for _ in range(3)])],
                          ["gatto", "gatto 2", "gatto 3"])
         for seme in range(5):                     # le cartelle in cui cercare: tutto ha la sua figura
@@ -1364,15 +1398,29 @@ class Cartelle(unittest.TestCase):
                 cercata = cartelle.da_cercare(radice, None, random.Random(seme))
                 self.assertIn(cercata.tipo, ("disegno", "foto"))
                 self.assertTrue(any(c is cercata for c in radice.tutte()))
-                self.assertLessEqual(max(len(x.dentro) for x in [radice] + [e for e in radice.dentro
-                                         if isinstance(e, cartelle.Cartella)]), 8)
         radice = cartelle.albero_trova(cartelle.livello(4), random.Random(1))
         self.assertEqual([x.nome for x in radice.dentro[0].dentro], ["Gatti", "Cani", "Pesci"])
+        for numero in range(5, 13):               # i compiti: tutti da fare, il cestino in fondo dal livello 9
+            for giro in (0, 1):
+                k = cartelle.prepara_compito(numero, giro, random.Random(numero + giro))
+                gioco, _voce = self.al_livello(numero + 1, seme=numero)
+                gioco.compito, gioco.qui = k, k.radice
+                self.assertFalse(gioco.compito_finito(), (numero, giro))
+                self.assertEqual(k.cestino() is not None, numero >= cartelle.CESTINO_DAL, (numero, giro))
+                if k.cestino():
+                    self.assertIs(k.radice.dentro[-1], k.cestino())
+                self.assertLessEqual(len(k.radice.dentro), 8)
+                self.assertIsNotNone(gioco.passo(), (numero, giro))
+                gioco.disegna(pygame.display.get_surface())
 
     def test_le_scatole(self):
         gioco, voce = scena(cartelle.Cartelle, caso=random.Random(2))
-        self.assertEqual(voce.dette[0], self.frasi.testo("cartelle-inizio"))
+        self.assertTrue(voce.dette[0].startswith(self.frasi.testo("cartelle-inizio")))
+        self.assertIn("[en] drag and drop [it]", voce.dette[0])
+        self.assertTrue(voce.dette[0].endswith(self.frasi.testo("cartelle-guida-prendi")))   # Pixellino guida
+        self.assertEqual(gioco.termine(), cartelle.DRAG)
         self.assertEqual((len(gioco.scatole), len(gioco.sparse)), (2, 3))
+        self.assertIs(gioco.aiuto(), gioco.sparse[0])          # la freccia sulla prima cosa
         campo = pygame.Rect(0, comune.z(130), 1280, 800 - comune.z(130))
         self.assertTrue(all(campo.contains(c.rett) for c in gioco.sparse))
         self.assertFalse(any(s.rett.colliderect(c.rett) for s in gioco.scatole for c in gioco.sparse))
@@ -1380,7 +1428,13 @@ class Cartelle(unittest.TestCase):
         giusta = next(s for s in gioco.scatole if cartelle.va_in(cosa, s))
         sbagliata = next(s for s in gioco.scatole if s is not giusta)
         partenza = cosa.rett.copy()
-        self.trascina(gioco, cosa.rett.center, sbagliata.rett.center)       # nella scatola sbagliata: torna fuori
+        gioco.gestisci(premi(cosa.rett.center))                # presa: la freccia va sulla scatola giusta
+        gioco.gestisci(muovi((cosa.rett.centerx + 40, cosa.rett.centery)))
+        self.assertIs(gioco.aiuto(), giusta)
+        gioco.aggiorna(cartelle.PAUSA_GUIDA_S + 0.1)           # mouse fermo: Pixellino dice dove lasciarla
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-guida-lascia", dove=cartelle.TIPI[cosa.tipo][3]))
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(lascia(sbagliata.rett.center))          # nella scatola sbagliata: torna fuori
         self.assertEqual(cosa.rett, partenza)
         self.assertIn(cosa, gioco.sparse)
         self.assertEqual(voce.dette[-1], self.frasi.testo(
@@ -1388,28 +1442,25 @@ class Cartelle(unittest.TestCase):
         self.trascina(gioco, cosa.rett.center, (cosa.rett.centerx + 100, cosa.rett.centery + 20))   # sul pavimento
         self.assertEqual(cosa.rett.center, (partenza.centerx + 100, partenza.centery + 20))
         self.trascina(gioco, cosa.rett.center, sbagliata.rett.center)
-        self.trascina(gioco, cosa.rett.center, sbagliata.rett.center)       # tre sbagli: la scatola giusta salta
+        self.trascina(gioco, cosa.rett.center, sbagliata.rett.center)
         self.assertTrue(voce.dette[-1].endswith(self.frasi.testo("cartelle-aiuto")))
-        gioco.gestisci(premi(cosa.rett.center))
-        gioco.gestisci(muovi((cosa.rett.centerx + 30, cosa.rett.centery)))
-        self.assertIs(gioco.aiuto(), giusta)
-        gioco.disegna(pygame.display.get_surface())
-        gioco.gestisci(lascia((cosa.rett.centerx, cosa.rett.centery)))
         self.trascina(gioco, cosa.rett.center, giusta.rett.center)
         self.assertNotIn(cosa, gioco.sparse)
         self.assertIn(cosa, giusta.dentro)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-primo-drag"))   # il drag and drop ha un nome
         for altra in list(gioco.sparse):
             scatola = next(s for s in gioco.scatole if cartelle.va_in(altra, s))
             self.trascina(gioco, altra.rett.center, scatola.rett.center)
         self.assertEqual(voce.dette[-1], "Bravissima! " + self.frasi.testo("cartelle-in-ordine"))
         self.assertGreater(gioco.festa, 0)
-        gioco.aggiorna(cartelle.GIRO_FATTO_S + 0.1)
+        self.festa_finita(gioco)
         self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-altre-cose"))
-        for altra in list(gioco.sparse):                                    # il secondo giro: il livello è finito
+        self.assertIsNone(gioco.aiuto())                       # nel secondo giro la guida solo se serve
+        for altra in list(gioco.sparse):                       # il secondo giro: il livello è finito
             scatola = next(s for s in gioco.scatole if cartelle.va_in(altra, s))
             self.trascina(gioco, altra.rett.center, scatola.rett.center)
         self.assertEqual(gioco.progressi.livello("cartelle"), 1)
-        gioco.aggiorna(cartelle.GIRO_FATTO_S + 0.1)
+        self.festa_finita(gioco)
         self.assertEqual((gioco.livello, len(gioco.scatole), len(gioco.sparse)), (1, 3, 5))
         gioco.disegna(pygame.display.get_surface())
 
@@ -1417,37 +1468,44 @@ class Cartelle(unittest.TestCase):
         gioco, voce = self.al_livello(3, seme=4)
         self.assertTrue(voce.dette[0].startswith(self.frasi.testo("cartelle-finestra-nuovo")))
         cercata = gioco.cercata
-        self.assertTrue(voce.dette[0].endswith(self.frasi.testo("cartelle-cerca", cosa=cercata.chi())))
         giusta = cercata.madre
+        self.assertIn(self.frasi.testo("cartelle-cerca", cosa=cercata.chi()), voce.dette[0])
+        self.assertTrue(voce.dette[0].endswith(self.frasi.testo("cartelle-guida-apri", cartella=giusta.nome)))
+        self.assertEqual(gioco.termine(), ("Doppio clic", "apre la cartella"))
         sbagliata = next(e for e in gioco.radice.dentro if e is not giusta)
-        gioco.gestisci(premi(gioco.centro_icona(self.cella(gioco, giusta))))      # un clic solo: sceglie
-        self.assertIs(gioco.selezionato, giusta)
+        gioco.gestisci(premi(self.dove(gioco, giusta)))       # un clic solo: sceglie
+        self.assertEqual(gioco.scelti, [giusta])
         gioco.aggiorna(1.0)
         self.assertIs(gioco.qui, gioco.radice)
         self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-un-clic"))
-        self.doppio(gioco, sbagliata)                                       # due clic veloci: si entra
+        self.doppio(gioco, sbagliata)                         # due clic veloci: si entra
         self.assertIs(gioco.qui, sbagliata)
+        self.assertEqual(gioco.aiuto(), "indietro")
         gioco.disegna(pygame.display.get_surface())
         altra = sbagliata.dentro[0]
-        self.doppio(gioco, altra)                                           # aperto il file sbagliato
+        self.doppio(gioco, altra)                             # aperto il file sbagliato
         self.assertIsNotNone(gioco.anteprima)
         self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-non-e-questa", questa=altra.chi(),
                                                           cosa=cercata.chi()))
         gioco.disegna(pygame.display.get_surface())
-        gioco.gestisci(premi(cartelle.rett_indietro().center))             # la freccia Indietro
+        gioco.aggiorna(cartelle.PAUSA_GUIDA_S + 0.1)          # Pixellino: torna indietro
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-guida-indietro"))
+        gioco.gestisci(premi(cartelle.rett_indietro().center))
         self.assertIs(gioco.qui, gioco.radice)
-        gioco.gestisci(premi(cartelle.rett_indietro().center))             # nella prima cartella non fa niente
+        gioco.gestisci(premi(cartelle.rett_indietro().center))   # nella prima cartella non fa niente
         self.assertIs(gioco.qui, gioco.radice)
         self.doppio(gioco, giusta)
         gioco.aggiorna(0.1)
         self.doppio(gioco, cercata)
         self.assertEqual(voce.dette[-1], "Bravissima! " + self.frasi.testo("cartelle-trovata", cosa=cercata.chi()))
-        gioco.aggiorna(cartelle.GIRO_FATTO_S + 0.1)                         # un'altra cosa, nelle stesse cartelle
-        self.assertIsNot(gioco.cercata, cercata)
+        self.festa_finita(gioco)                              # un'altra cosa, nelle stesse cartelle
         self.assertFalse(gioco.cercata.uguale(cercata))
         self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-cerca-ancora", cosa=gioco.cercata.chi()))
         self.assertIs(gioco.qui, giusta)
-        gioco.gestisci(tasto(pygame.K_BACKSPACE))                           # anche con il tasto Cancella indietro
+        self.assertIsNone(gioco.aiuto())
+        gioco.aggiorna(cartelle.GUIDA_DOPO_S + 0.1)           # ferma da un po': la guida torna
+        self.assertIsNotNone(gioco.aiuto())
+        gioco.gestisci(tasto(pygame.K_BACKSPACE))             # anche con il tasto Backspace si torna indietro
         self.assertIs(gioco.qui, gioco.radice)
 
     def test_l_aiuto_e_le_cartelle_dentro(self):
@@ -1467,9 +1525,9 @@ class Cartelle(unittest.TestCase):
             gioco.gestisci(premi(gioco.segmenti_percorso()[0][1].center))   # il percorso: si torna all'inizio
             self.assertIs(gioco.qui, gioco.radice)
         self.assertGreaterEqual(gioco.sbagli, 3)
-        self.assertIs(gioco.aiuto(), strada[1])               # salta la cartella che porta alla cosa
+        self.assertIs(gioco.aiuto(), strada[1])               # la freccia sulla cartella che porta alla cosa
         self.doppio(gioco, fuori)
-        self.assertEqual(gioco.aiuto(), "indietro")           # o la freccia, se si è fuori strada
+        self.assertEqual(gioco.aiuto(), "indietro")           # o sulla freccia, se si è fuori strada
         gioco.disegna(pygame.display.get_surface())
         gioco.gestisci(premi(cartelle.rett_indietro().center))
         for cartella in strada[1:]:
@@ -1483,31 +1541,324 @@ class Cartelle(unittest.TestCase):
 
     def test_mettere_in_ordine_dentro_una_cartella(self):
         gioco, voce = self.al_livello(6, seme=5)
-        self.assertTrue(voce.dette[0].endswith(self.frasi.testo("cartelle-riordina", cartella="Animali")))
-        self.assertIs(gioco.aiuto(), None)
-        self.doppio(gioco, gioco.da_ordinare)
-        self.assertIs(gioco.qui, gioco.da_ordinare)
-        foto = [e for e in gioco.qui.dentro if isinstance(e, cartelle.Cosa)]
+        self.assertIn(self.frasi.testo("cartelle-riordina", cartella="Animali"), voce.dette[0])
+        self.assertIs(gioco.aiuto(), gioco.compito.da_ordinare)
+        self.doppio(gioco, gioco.compito.da_ordinare)
+        self.assertIs(gioco.qui, gioco.compito.da_ordinare)
+        foto = cartelle.sciolte(gioco.qui)
         self.assertEqual(len(foto), 5)
         prima = foto[0]
-        giusta = next(e for e in gioco.qui.dentro if isinstance(e, cartelle.Cartella) and cartelle.va_in(prima, e))
-        sbagliata = next(e for e in gioco.qui.dentro if isinstance(e, cartelle.Cartella) and e is not giusta)
-        self.trascina(gioco, gioco.centro_icona(self.cella(gioco, prima)), self.cella(gioco, sbagliata).center)
-        self.assertIs(prima.madre, gioco.da_ordinare)        # nella cartella sbagliata: resta fuori
+        giusta = next(e for e in cartelle.sottocartelle(gioco.qui) if cartelle.va_in(prima, e))
+        sbagliata = next(e for e in cartelle.sottocartelle(gioco.qui) if e is not giusta)
+        self.trascina(gioco, self.dove(gioco, prima), self.cella(gioco, sbagliata).center)
+        self.assertIs(prima.madre, gioco.compito.da_ordinare)  # nella cartella sbagliata: resta fuori
         self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-sbagliata", cosa=prima.chi().capitalize(),
                                                           dove=giusta.nome))
-        da = gioco.centro_icona(self.cella(gioco, prima))   # mentre si trascina, la cartella sotto si apre
-        gioco.gestisci(premi(da))
+        gioco.gestisci(premi(self.dove(gioco, prima)))        # mentre si trascina, la cartella sotto si apre
         gioco.gestisci(muovi(self.cella(gioco, giusta).center))
         self.assertIs(gioco.sopra, giusta)
+        self.assertIs(gioco.aiuto(), giusta)
+        self.assertEqual(gioco.termine(), cartelle.DRAG)
         gioco.disegna(pygame.display.get_surface())
         gioco.gestisci(lascia(self.cella(gioco, giusta).center))
         self.assertIs(prima.madre, giusta)
         for cosa in foto[1:]:
-            cartella = next(e for e in gioco.qui.dentro if isinstance(e, cartelle.Cartella) and cartelle.va_in(cosa, e))
-            self.trascina(gioco, gioco.centro_icona(self.cella(gioco, cosa)), self.cella(gioco, cartella).center)
+            cartella = next(e for e in cartelle.sottocartelle(gioco.qui) if cartelle.va_in(cosa, e))
+            self.trascina(gioco, self.dove(gioco, cosa), self.cella(gioco, cartella).center)
         self.assertEqual(voce.dette[-1], "Bravissima! " + self.frasi.testo("cartelle-in-ordine"))
-        self.assertTrue(all(cartelle.va_in(x, x.madre) for x in gioco.da_ordinare.tutte()))
+        self.assertTrue(all(cartelle.va_in(x, x.madre) for x in gioco.compito.da_ordinare.tutte()))
+
+    def test_copia_e_incolla(self):
+        gioco, voce = self.al_livello(7, seme=2)
+        k = gioco.compito
+        invito, amico = k.originale, k.obiettivi[0]
+        self.assertIn(self.frasi.testo("cartelle-copia-nuovo"), voce.dette[0])
+        self.assertTrue(voce.dette[0].endswith(self.frasi.testo("cartelle-guida-tasto-destro", cosa=invito.chi())))
+        self.assertIs(gioco.aiuto(), invito)
+        self.assertEqual(gioco.termine()[0], "Tasto destro")
+        gioco.gestisci(destro(self.dove(gioco, invito)))      # il menu: Apri e Copia (Taglia non c'è ancora)
+        self.assertEqual(gioco.menu.voci, [("Apri", True), ("Copia", True)])
+        self.assertEqual(gioco.aiuto(), "menu:Copia")
+        self.assertIsNotNone(gioco.rett_bersaglio("menu:Copia"))
+        self.assertEqual(gioco.termine(), cartelle.TERMINI["Copia"])
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(premi(gioco.menu.riga("Copia").center))
+        self.assertEqual(gioco.appunti, ("copia", [invito]))
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-copiato"))
+        self.trascina(gioco, self.dove(gioco, invito), self.cella(gioco, amico).center)   # trascinare sposta: no
+        self.assertIs(invito.madre, gioco.radice)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-copia-non-trascinare"))
+        self.assertIs(gioco.aiuto(), amico)
+        self.doppio(gioco, amico)
+        self.assertEqual(gioco.aiuto(), "vuoto")
+        self.menu(gioco, None, "Incolla")
+        self.assertEqual(voce.dette[-1], "Bravissima! " + self.frasi.testo("cartelle-inviti-fatti"))
+        self.assertIs(invito.madre, gioco.radice)              # quello di prima resta dov'era
+        self.assertEqual([x.chi() for x in amico.dentro], [invito.chi()])
+        self.festa_finita(gioco)                               # il secondo giro: due amici, senza guida
+        k = gioco.compito
+        self.assertEqual(len(k.obiettivi), 2)
+        self.assertEqual(voce.dette[-1], self.frasi.testo(
+            "cartelle-copia", dove=f"nella cartella di {k.obiettivi[0].nome} e in quella di {k.obiettivi[1].nome}"))
+        self.assertIsNone(gioco.aiuto())
+        self.menu(gioco, None, "Incolla")                      # gli appunti sono vuoti: Incolla è grigio
+        self.assertEqual(gioco.menu, None)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-niente-da-incollare"))
+        gioco.aggiorna(cartelle.GUIDA_DOPO_S + 0.1)            # ferma: Pixellino ricorda che cosa fare
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-guida-tasto-destro", cosa=k.originale.chi()))
+        self.menu(gioco, k.originale, "Copia")
+        for amico in k.obiettivi:
+            self.doppio(gioco, amico)
+            self.menu(gioco, None, "Incolla")
+            if gioco.festa == 0:
+                self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-incollato-copia"))
+                gioco.gestisci(premi(cartelle.rett_indietro().center))
+        self.assertGreater(gioco.festa, 0)
+        self.assertEqual(gioco.progressi.livello("cartelle"), 7)
+
+    def test_taglia_e_incolla(self):
+        gioco, voce = self.al_livello(8, seme=3)
+        k = gioco.compito
+        foto = cartelle.sciolte(gioco.radice)[0]
+        self.assertIn(self.frasi.testo("cartelle-taglia-nuovo"), voce.dette[0])
+        gioco.gestisci(destro(self.dove(gioco, foto)))
+        self.assertEqual(gioco.menu.voci, [("Apri", True), ("Taglia", True), ("Copia", False)])
+        gioco.gestisci(premi(gioco.menu.riga("Copia").center))   # qui si sposta: Copia è grigio
+        self.assertIsNone(gioco.appunti)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-usa-taglia"))
+        self.menu(gioco, foto, "Taglia")
+        self.assertEqual(gioco.appunti, ("taglia", [foto]))
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-tagliato"))
+        gioco.disegna(pygame.display.get_surface())            # trasparente
+        self.assertIs(gioco.aiuto(), k.meta)
+        self.doppio(gioco, k.meta)
+        self.menu(gioco, None, "Incolla")
+        self.assertIs(foto.madre, k.meta)
+        self.assertIsNone(gioco.appunti)
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+        self.festa_finita(gioco)                               # due foto: una con il drag and drop, va bene uguale
+        k = gioco.compito
+        prima, seconda = cartelle.sciolte(gioco.radice)
+        self.trascina(gioco, self.dove(gioco, prima), self.cella(gioco, k.meta).center)
+        self.assertIs(prima.madre, k.meta)
+        cartella = next(e for e in cartelle.sottocartelle(gioco.radice) if e.nome == "Disegni")
+        self.trascina(gioco, self.dove(gioco, seconda), self.cella(gioco, cartella).center)   # non nei disegni
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-sbagliata", cosa=seconda.chi().capitalize(),
+                                                          dove="Album"))
+        self.menu(gioco, seconda, "Taglia")
+        self.doppio(gioco, cartella)
+        self.menu(gioco, None, "Incolla")                      # incollata nei disegni: non va
+        self.assertIs(seconda.madre, gioco.radice)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-non-va-qui", cosa=seconda.chi().capitalize(),
+                                                          dove="Disegni"))
+        gioco.gestisci(premi(cartelle.rett_indietro().center))
+        self.doppio(gioco, k.meta)
+        self.menu(gioco, None, "Incolla")
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+
+    def test_il_cestino(self):
+        gioco, voce = self.al_livello(9, seme=4)
+        k = gioco.compito
+        self.assertEqual(k.tipo, "butta")
+        cestino = k.cestino()
+        primo, secondo = [x for x in cartelle.sciolte(gioco.radice) if x.soggetto == "scarabocchio"]
+        self.assertIs(gioco.aiuto(), primo)
+        self.assertEqual(gioco.termine(), ("Drag & drop", "nel cestino"))
+        cartella = next(e for e in cartelle.sottocartelle(gioco.radice) if e.nome == "Foto")
+        self.doppio(gioco, cartella)                           # una foto bella non si butta
+        bella = cartella.dentro[0]
+        self.menu(gioco, bella, "Elimina")
+        self.assertIs(bella.madre, cartella)
+        self.assertTrue(voce.dette[-1].startswith(self.frasi.testo("cartelle-non-buttare", cosa=bella.chi())))
+        gioco.gestisci(premi(cartelle.rett_indietro().center))
+        self.trascina(gioco, self.dove(gioco, primo), self.cella(gioco, primo).center)   # lasciato dov'era: niente
+        self.assertIs(primo.madre, gioco.radice)
+        self.trascina(gioco, self.dove(gioco, primo), self.cella(gioco, cestino).center)
+        self.assertIs(primo.madre, cestino)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-buttato"))
+        gioco.disegna(pygame.display.get_surface())            # il cestino pieno
+        self.menu(gioco, secondo, "Elimina")
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+        self.festa_finita(gioco)                               # il secondo giro: ripescare
+        k = gioco.compito
+        self.assertEqual(k.tipo, "ripesca")
+        persa = k.elemento
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-ripesca", cosa=persa.chi().capitalize()))
+        gioco.aggiorna(cartelle.GUIDA_DOPO_S + 0.1)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-guida-apri-cestino"))
+        self.doppio(gioco, k.cestino())
+        self.assertEqual(gioco.voci_menu(persa), [("Ripristina", True)])
+        self.menu(gioco, persa, "Ripristina")
+        self.assertIs(persa.madre, k.meta)
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+
+    def test_tanti_file_insieme(self):
+        gioco, voce = self.al_livello(10, seme=5)
+        gatti = cartelle.sottocartelle(gioco.radice)[0]
+        foto = cartelle.sciolte(gioco.radice)
+        self.assertEqual(len(foto), 3)
+        self.assertEqual(gioco.aiuto(), foto[0])
+        self.uno(gioco, foto[0])
+        self.assertEqual(gioco.scelti, [foto[0]])
+        self.assertEqual(gioco.termine(), ("Ctrl + clic", "ne sceglie tante"))
+        pygame.key.set_mods(pygame.KMOD_CTRL)                  # Ctrl+clic sulle altre
+        for altra in foto[1:]:
+            self.uno(gioco, altra)
+        pygame.key.set_mods(0)
+        self.assertEqual(gioco.scelti, foto)
+        gioco.gestisci(premi(self.dove(gioco, foto[1])))      # se ne trascina una: vengono tutte
+        gioco.gestisci(muovi(self.cella(gioco, gatti).center))
+        self.assertEqual(gioco.trascinate, [foto[1], foto[0], foto[2]])
+        self.assertEqual(gioco.termine(), ("Drag & drop", "tutte insieme"))
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(lascia(self.cella(gioco, gatti).center))
+        self.assertTrue(all(x.madre is gatti for x in foto))
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+        self.festa_finita(gioco)                               # il rettangolo sullo spazio bianco
+        area = cartelle.contenuto()
+        gioco.gestisci(premi((area.right - 20, area.bottom - 20)))
+        gioco.gestisci(muovi((area.left + 30, area.top + 30)))
+        self.assertEqual(gioco.termine(), ("Rettangolo", "ne sceglie tante"))
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(lascia((area.left + 30, area.top + 30)))
+        foto = cartelle.sciolte(gioco.radice)
+        self.assertTrue(all(x in gioco.scelti for x in foto))
+        gatti, cani, cestino = cartelle.sottocartelle(gioco.radice)
+        self.assertTrue(cestino.cestino)
+        self.trascina(gioco, self.dove(gioco, foto[0]), self.cella(gioco, gatti).center)
+        self.assertEqual(sorted(x.soggetto for x in cartelle.sciolte(gioco.radice)), ["cane", "cane"])
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-sbagliata", cosa="La foto del cane", dove="Cani"))
+        resto = cartelle.sciolte(gioco.radice)
+        self.trascina(gioco, self.dove(gioco, resto[0]), self.cella(gioco, cani).center)
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+
+    def test_la_tastiera(self):
+        gioco, voce = self.al_livello(11, seme=6)
+        k = gioco.compito
+        self.assertTrue(k.tastiera and k.tipo == "copia")
+        self.assertTrue(voce.dette[0].endswith(self.frasi.testo("cartelle-guida-scegli-file", cosa=k.originale.chi())))
+        gioco.gestisci(ctrl(pygame.K_c, "c"))                  # niente di scelto
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-scegli-prima"))
+        self.uno(gioco, k.originale)
+        self.assertEqual(gioco.termine(), ("Ctrl + C", "Copia"))
+        gioco.gestisci(ctrl(pygame.K_c, "c"))
+        self.assertEqual(gioco.appunti, ("copia", [k.originale]))
+        self.assertEqual(gioco.termine(), ("Doppio clic", "apre la cartella"))
+        self.doppio(gioco, k.obiettivi[0])
+        self.assertEqual(gioco.termine(), ("Ctrl + V", "Incolla"))
+        gioco.gestisci(ctrl(pygame.K_v, "v"))
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+        self.festa_finita(gioco)                               # il secondo giro: Ctrl+X
+        k = gioco.compito
+        self.assertTrue(k.tastiera and k.tipo == "taglia")
+        foto = cartelle.sciolte(gioco.radice)[0]
+        self.uno(gioco, foto)
+        gioco.gestisci(ctrl(pygame.K_c, "c"))                  # si sposta: Ctrl+C non va
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-usa-taglia"))
+        gioco.gestisci(ctrl(pygame.K_x, "x"))
+        self.doppio(gioco, k.meta)
+        gioco.gestisci(ctrl(pygame.K_v, "v"))
+        self.assertIs(foto.madre, k.meta)
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+
+    def test_la_cartella_nuova(self):
+        gioco, voce = self.al_livello(12, seme=7)
+        k = gioco.compito
+        self.assertEqual((k.tipo, k.nome), ("nuova", "Pesci"))
+        self.assertEqual(gioco.aiuto(), "vuoto")
+        gioco.gestisci(destro(gioco.rett_bersaglio("vuoto").center))
+        self.assertEqual(gioco.menu.voci, [("Incolla", False), (cartelle.NUOVA_CARTELLA, True)])
+        gioco.gestisci(premi(gioco.menu.riga(cartelle.NUOVA_CARTELLA).center))
+        nuova = gioco.modifica.elemento
+        self.assertIn(nuova, gioco.radice.dentro)
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(tasto(pygame.K_ESCAPE))                 # Esc: la cartella non c'è più (e il gioco resta)
+        self.assertNotIn(nuova, gioco.radice.dentro)
+        self.assertFalse(gioco.fine)
+        self.menu(gioco, None, cartelle.NUOVA_CARTELLA)
+        self.assertEqual(gioco.termine(), ("Invio", "conferma il nome"))
+        self.scrivi_nome(gioco, "gatti")                       # il nome sbagliato: si riscrive
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-nome-diverso", scritto="gatti", nome="Pesci"))
+        self.assertIsNotNone(gioco.modifica)
+        gioco.disegna(pygame.display.get_surface())
+        for _ in range(5):
+            gioco.gestisci(tasto(pygame.K_BACKSPACE, "\b"))
+        self.scrivi_nome(gioco, "pesci")
+        self.assertIsNone(gioco.modifica)
+        cartella = gioco.cartella_voluta()
+        self.assertEqual((cartella.nome, cartella.accetta), ("Pesci", "pesce"))
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-nome-fatto", nome="Pesci"))
+        for foto in cartelle.sciolte(gioco.radice):
+            self.trascina(gioco, self.dove(gioco, foto), self.cella(gioco, cartella).center)
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+
+    def test_rinomina(self):
+        gioco, voce = self.al_livello(13, seme=8)
+        k = gioco.compito
+        self.assertEqual(k.elemento.nome, cartelle.NUOVA_CARTELLA)
+        self.menu(gioco, k.elemento, "Rinomina")
+        self.assertEqual(gioco.modifica.testo, cartelle.NUOVA_CARTELLA)
+        self.scrivi_nome(gioco, "Cani")                        # la prima lettera sostituisce il nome scelto
+        self.assertEqual((k.elemento.nome, k.elemento.accetta), ("Cani", "cane"))
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+        self.festa_finita(gioco)                               # il file, con F2
+        k = gioco.compito
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-rinomina", quale="La foto del pesce",
+                                                          vecchio="foto", nome="pesce"))
+        self.uno(gioco, k.elemento)
+        gioco.gestisci(tasto(pygame.K_F2))
+        self.assertIsNotNone(gioco.modifica)
+        self.scrivi_nome(gioco, "pesce")
+        self.assertEqual(k.elemento.nome, "pesce")
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+
+    def segui_la_guida(self, gioco):
+        """Fa quello che dice la guida di Pixellino (il passo di adesso)."""
+        passo = gioco.passo()
+        if passo is None:
+            self.assertGreater(gioco.festa, 0, "niente da fare, ma il giro non è finito")
+            self.festa_finita(gioco)
+            return
+        frase, b = passo.frase.removeprefix("cartelle-guida-"), passo.bersaglio
+        punto = gioco.rett_bersaglio(b).center if b is not None else None
+        if frase in ("prendi", "trascina", "butta", "trascina-dentro", "trascina-tutte"):
+            gioco.gestisci(premi(punto))
+            gioco.gestisci(muovi((punto[0] + 40, punto[1] + 40)))
+        elif frase.startswith("lascia"):
+            gioco.gestisci(muovi(punto))
+            gioco.gestisci(lascia(punto))
+        elif frase.startswith("apri"):
+            gioco.gestisci(premi(punto))
+            gioco.gestisci(premi(punto))
+        elif frase in ("indietro", "scegli"):
+            gioco.gestisci(premi(punto))
+        elif frase in ("tasto-destro", "rinomina", "incolla", "nuova"):
+            gioco.gestisci(destro(punto))
+        elif frase in ("scegli-file", "prima-foto", "ctrl-clic"):
+            pygame.key.set_mods(pygame.KMOD_CTRL if frase == "ctrl-clic" else 0)
+            gioco.gestisci(premi(punto))
+            gioco.gestisci(lascia(punto))
+            pygame.key.set_mods(0)
+        elif frase in ("ctrl-c", "ctrl-x", "ctrl-v"):
+            gioco.gestisci(ctrl(getattr(pygame, f"K_{frase[-1]}"), frase[-1]))
+        elif frase == "scrivi":
+            self.scrivi_nome(gioco, passo.valori["nome"])
+        else:
+            self.fail(f"passo sconosciuto: {passo.frase}")
+        gioco.aggiorna(1.0)
+
+    def test_seguendo_pixellino_si_arriva_in_fondo(self):
+        """Facendo solo quello che dice la guida si finiscono tutti i 13 livelli, senza sbagli."""
+        for seme in (1, 2):
+            with self.subTest(seme=seme):
+                gioco, _voce = scena(cartelle.Cartelle, caso=random.Random(seme))
+                for _ in range(1500):
+                    if gioco.progressi.livello("cartelle") == 13:
+                        break
+                    self.segui_la_guida(gioco)
+                    self.assertEqual(gioco.sbagli, 0, (gioco.livello, gioco.compito.tipo))
+                self.assertEqual(gioco.progressi.livello("cartelle"), 13)
+                self.assertEqual(gioco.progressi.stelline("cartelle"), (7, 7))
 
     def test_la_sfida(self):
         gioco, voce = scena(cartelle.Cartelle, caso=random.Random(3), sfida=True)
@@ -1521,7 +1872,7 @@ class Cartelle(unittest.TestCase):
         self.doppio(gioco, sbagliato)
         self.assertEqual(gioco.sfida.cuori, 2)
         self.assertTrue(voce.dette[-1].endswith(self.frasi.testo("sfida-cuore")))
-        self.assertIsNone(gioco.aiuto())
+        self.assertIsNone(gioco.aiuto())                      # nella sfida niente guida
         gioco.gestisci(premi(gioco.segmenti_percorso()[0][1].center))
         for cartella in cercata.madre.percorso()[1:]:
             self.doppio(gioco, cartella)

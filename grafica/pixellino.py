@@ -1327,9 +1327,37 @@ def pesce():
         g.punto(x, 12, CONTORNO)
     return finisci(g)
 
+def cestino(pieno=False):
+    """Il cestino (28 x 32): azzurro, con le righe; pieno, ne escono i fogli appallottolati."""
+    g = Griglia(28, 32)
+    if pieno:
+        for cx, cy, r in ((9, 7, 4), (17, 6, 4.5), (13, 4, 3.5)):
+            dipingi(g, disco(cx, cy, r), BIANCHI, ombra=1)
+    corpo = poligono([(3, 10), (25, 10), (22.5, 30.5), (5.5, 30.5)])
+    dipingi(g, corpo, AZZURRO)
+    for x in (9, 14, 19):
+        for y in range(13, 29):
+            g.punto(x, y, "#2a9ec4")
+    dipingi(g, rett_pieno(1, 8, 26, 10), ("#2a9ec4", "#4cc9f0", "#1f7fa0"), ombra=0)          # il bordo
+    return finisci(g)
+
+def scarabocchio():
+    """Uno scarabocchio (24 x 24): righe storte di tre colori, per il disegno da buttare nel cestino."""
+    g = Griglia(24, 24)
+    caso = random.Random(5)
+    for colore in ("#ef476f", "#4361ee", "#3f9a47"):
+        x, y = caso.uniform(3, 20), caso.uniform(3, 20)
+        for _ in range(7):
+            nx, ny = min(21, max(2, x + caso.uniform(-12, 12))), min(21, max(2, y + caso.uniform(-12, 12)))
+            linea(g, round(x), round(y), round(nx), round(ny), colore)      # due volte: un tratto di pennarello
+            linea(g, round(x) + 1, round(y), round(nx) + 1, round(ny), colore)
+            x, y = nx, ny
+    return g
+
 CARTELLE_FINI = {"scatola": scatola, "cartella": cartella, "cartella-aperta": lambda: cartella(aperta=True),
                  "foglio": foglio, "foto": foto, "nota": nota, "busta": busta,
-                 "gatto": gatto, "cane": cane, "pesce": pesce}
+                 "gatto": gatto, "cane": cane, "pesce": pesce,
+                 "cestino": cestino, "cestino-pieno": lambda: cestino(pieno=True), "scarabocchio": scarabocchio}
 """I disegni delle Cartelle di Pixellino (gioca/cartelle.py)."""
 
 
