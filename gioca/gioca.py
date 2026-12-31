@@ -16,6 +16,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+# A tutto schermo SDL riduce a icona il gioco quando un'altra finestra prende il fuoco (Ctrl+Alt+G): senza
+# barra delle applicazioni non si riaprirebbe più. Lo dice anche sistema/sessione-giochi, per tutti i giochi.
+os.environ.setdefault("SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0")
 import pygame  # noqa: E402
 
 import comune as c  # noqa: E402

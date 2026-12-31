@@ -2,6 +2,12 @@
 # Sessione "Giochi": solo openbox e la schermata. Se la schermata si chiude, riparte.
 # La avvia lightdm, tramite /etc/X11/Xsession; i messaggi vanno in ~/.xsession-errors.
 
+# I giochi fatti con SDL (Gioca con Pixellino, Esercizi, Tux Paint...) a tutto schermo si riducevano a icona
+# appena un'altra finestra prendeva il fuoco, come la domanda di Ctrl+Alt+G. Chiusa la domanda il gioco restava
+# ridotto a icona: senza barra delle applicazioni non si poteva riaprire, e la schermata restava ferma su "Ci
+# vuole un momento, aspetta" (prova del genitore sul portatile, 31 dicembre).
+export SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS=0
+
 openbox --config-file /etc/giochi/openbox.xml &
 
 # Dalla chiavetta live (sistema/pixellino-live): niente salvaschermo né schermo spento, e un ridisegno di
