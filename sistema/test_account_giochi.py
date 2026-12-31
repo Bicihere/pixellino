@@ -77,6 +77,33 @@ def carica(nome):
 agi = carica("account-giochi")
 
 
+class ElencoAccesso(unittest.TestCase):
+    """users.conf di LightDM: nella schermata di accesso si vede solo il genitore."""
+
+    DEBIAN = ("#\n# User accounts configuration\n#\n[UserList]\nminimum-uid=500\n"
+              "hidden-users=nobody nobody4 noaccess\nhidden-shells=/bin/false /usr/sbin/nologin /sbin/nologin\n")
+
+    def test_riscrive_solo_hidden_users(self):
+        nuovo = ag.testo_elenco_accesso(self.DEBIAN, ["bambina", "gioca2"])
+        self.assertEqual(nuovo, self.DEBIAN.replace("noaccess\n", "noaccess bambina gioca2\n"))
+        self.assertEqual(ag.testo_elenco_accesso(nuovo, ["bambina", "gioca2"]), nuovo)
+
+    def test_file_mancante_o_senza_la_riga(self):
+        self.assertEqual(ag.testo_elenco_accesso("", ["bambina"]),
+                         "[UserList]\nhidden-users=nobody nobody4 noaccess bambina\n")
+        self.assertEqual(ag.testo_elenco_accesso("[UserList]\nminimum-uid=500\n[Altro]\nx=1\n", ["bambina"]),
+                         "[UserList]\nminimum-uid=500\nhidden-users=nobody nobody4 noaccess bambina\n[Altro]\nx=1\n")
+
+    def test_scrive_il_file(self):
+        with tempfile.TemporaryDirectory() as cartella:
+            file = Path(cartella) / "users.conf"
+            file.write_text(self.DEBIAN)
+            with mock.patch.object(ag, "ELENCO_ACCESSO", file), mock.patch.object(ag, "elenco", lambda: ["bambina"]):
+                ag.nascondi_all_accesso()
+            self.assertIn("hidden-users=nobody nobody4 noaccess bambina\n", file.read_text())
+            self.assertEqual(oct(file.stat().st_mode & 0o777), "0o644")
+
+
 class ProgrammaAccount(unittest.TestCase):
     """account-giochi con i comandi di sistema finti: si annotano, nessun account vero cambia."""
 
@@ -89,6 +116,7 @@ class ProgrammaAccount(unittest.TestCase):
             mock.patch.object(agi.ag, "elenco", lambda: list(self.account)),
             mock.patch.object(agi.ag, "CARTELLA", Path(self.cartella.name)),
             mock.patch.object(agi.ag, "ACCESSO_AUTOMATICO", Path(self.cartella.name) / "60-chi-gioca.conf"),
+            mock.patch.object(agi.ag, "ELENCO_ACCESSO", Path(self.cartella.name) / "users.conf"),
             mock.patch.object(agi, "account_del_computer", lambda: {"root", "genitore", "bambina", "gioca2"}),
             mock.patch.object(agi, "impronta_esercizi", lambda a: ("genitore", "0" * 32)),
             mock.patch.object(agi, "copia_tempo", lambda da, a: self.comandi.append(["copia_tempo", da, a])),
@@ -151,6 +179,18 @@ class ProgrammaAccount(unittest.TestCase):
         self.assertIn(["usermod", "-c", "Luca", "gioca2"], self.comandi)
         self.assertEqual((Path(self.cartella.name) / "genere-gioca2").read_text(), "bambino\n")
         self.assertEqual(agi.main(["cambia", "genitore", "X", "bambino"]), 2)   # solo gli account dei giochi
+
+    def test_crea_e_togli_nascondono_i_bambini_all_accesso(self):
+        elenco_accesso = Path(self.cartella.name) / "users.conf"
+        self.account = ["bambina", "gioca3"]
+        agi.main(["crea", "Luca", "bambino"])
+        self.assertIn("hidden-users=nobody nobody4 noaccess bambina gioca3\n", elenco_accesso.read_text())
+        # userdel toglie davvero l'account: l'elenco letto dopo non lo contiene più
+        esegui = agi.esegui
+        with mock.patch.object(agi, "esegui", lambda c, **o: (self.account.remove(c[-1]) if c[0] == "userdel"
+                                                               else None) or esegui(c, **o)):
+            self.assertEqual(agi.main(["togli", "gioca3"]), 0)
+        self.assertIn("hidden-users=nobody nobody4 noaccess bambina\n", elenco_accesso.read_text())
 
     def test_l_ultimo_account_non_si_toglie(self):
         self.assertEqual(agi.main(["togli", "bambina"]), 2)

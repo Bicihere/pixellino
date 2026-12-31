@@ -185,7 +185,7 @@ applica_scelte() {
 
 # Il messaggio finale: come si accenderà il computer (lo ha deciso avvio-accanto). "\n" va a capo.
 messaggio_finale() {
-	DOPO="Quando la sessione dei giochi si chiude compare la schermata di accesso: lì entri con il nome \"genitore\" e la tua password, e trovi le tue icone sulla scrivania (tempo di gioco, bambini, Wi-Fi, aggiornamenti...). Durante i giochi, per entrare premi Ctrl+Alt+G."
+	DOPO="Quando la sessione dei giochi si chiude compare la schermata di accesso: lì \"Genitore\" è già scelto: scrivi la tua password e trovi le tue icone sulla scrivania (tempo di gioco, bambini, Wi-Fi, aggiornamenti...). Durante i giochi, per entrare premi Ctrl+Alt+G."
 	MENU=nessuno
 	NOMI=""
 	PRIMO=""

@@ -387,7 +387,7 @@ class Procedura(Gtk.Window):
             GLib.timeout_add_seconds(2, self._fatto, {
                 "CODICE": "PR0V-A123-4567",
                 "MESSAGGIO": "Fatto!\n\nIl computer ora si riavvia e parte Pixellino.\n\nQuando la sessione dei "
-                             "giochi si chiude compare la schermata di accesso: lì entri con il nome «genitore» e "
+                             "giochi si chiude compare la schermata di accesso: lì «Genitore» è già scelto: scrivi "
                              "la tua password. Durante i giochi, per entrare premi Ctrl+Alt+G."})
             return
         cartella = tempfile.mkdtemp(prefix="procedura-")   # 0700, come root

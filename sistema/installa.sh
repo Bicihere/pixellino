@@ -260,6 +260,14 @@ for account in $(getent group giochi | cut -d: -f4 | tr ',' ' '); do
 	id "$account" >/dev/null 2>&1 && sh ./prepara-account "$account"
 done
 
+# --- Schermata di accesso del genitore ---------------------------------------------------------------
+# Mostra l'elenco degli utenti (greeter-hide-users=false in 50-bambina.conf) con il genitore già scelto: basta
+# scrivere la password. Gli account dei giochi si nascondono in /etc/lightdm/users.conf (account-giochi lo
+# riscrive quando ne crea o toglie uno). Se una volta si è scelto "Altri...", la schermata lo ricorderebbe e
+# ripartirebbe con la casella del nome vuota: lo si dimentica.
+python3 -I /usr/local/lib/pixellino/account_giochi.py nascondi-all-accesso
+sed -i '/^last-user=\*other$/d' /var/lib/lightdm/.cache/lightdm-gtk-greeter/state 2>/dev/null || true
+
 # --- Traduzioni --------------------------------------------------------------------------------------
 # Traduzioni italiane mancanti nei pacchetti (traduzioni/NOME.po per il catalogo NOME.mo).
 # Il catalogo del pacchetto viene spostato da parte con dpkg-divert (gli aggiornamenti scrivono lì, in

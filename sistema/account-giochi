@@ -151,6 +151,7 @@ def crea(nome: str, genere: str) -> str:
         # Prima di tutto la rete chiusa: nel gruppo e nelle regole, prima che l'account possa fare qualsiasi cosa
         esegui(["adduser", "--quiet", account, ag.GRUPPO])
         esegui([BLOCCO_RETE])
+        ag.nascondi_all_accesso()                # nella schermata di accesso resta solo il genitore
         scrivi_genere(account, genere)
         esegui(["sh", str(PREPARA_ACCOUNT), account],
                env={"IN_AVVIO": "1", "PATH": "/usr/sbin:/usr/bin:/sbin:/bin"})   # timekpr: sotto, dopo il riavvio
@@ -166,6 +167,10 @@ def crea(nome: str, genere: str) -> str:
         subprocess.run(["userdel", "--remove", account], capture_output=True)
         ag.file_genere(account).unlink(missing_ok=True)
         subprocess.run([BLOCCO_RETE], capture_output=True)
+        try:
+            ag.nascondi_all_accesso()
+        except OSError:
+            pass
         raise
     return account
 
@@ -181,6 +186,7 @@ def togli(account: str) -> None:
     subprocess.run(["pkill", "-KILL", "-u", account], capture_output=True)
     time.sleep(1)
     esegui(["userdel", "--remove", account])
+    ag.nascondi_all_accesso()
     # anche le copie di riserva che timekpr tiene accanto ai suoi file (.prev)
     for file in (ag.file_genere(account), STATI_TEMPO / f"oggi-{account}.json",
                  TIMEKPR / "config" / f"timekpr.{account}.conf", TIMEKPR / "config" / f"timekpr.{account}.conf.prev",

@@ -137,7 +137,8 @@ La guida completa, passo per passo e con le soluzioni ai problemi più comuni, �
    Mint o con Rufus su Windows (modalità DD).
 4. **Installa:** avvia il PC dalla chiavetta (la voce con "UEFI" nel nome) e scegli **Installa Pixellino**.
    Dopo un breve promemoria, l'installazione chiede solo dove metterlo (**"Installa Pixellino accanto a
-   ..."**) e la password del genitore. Il nome utente del genitore è sempre `genitore`.
+   ..."**) e la password del genitore. Il nome utente del genitore è sempre `genitore`, già scelto nella
+   schermata di accesso.
 5. **Primo avvio:** parte da sola una procedura guidata che chiede chi giocherà (un bambino o una bambina)
    e il suo nome, i minuti di gioco
    (feriali e fine settimana), l'orario e una password per le impostazioni di "Esercizi". Poi installa i giochi

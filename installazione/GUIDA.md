@@ -131,7 +131,7 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
 - **Entrare durante i giochi:** premi **Ctrl+Alt+G**. Compare la domanda "Vuoi entrare come
   genitore?" con "No, continua a giocare" già selezionato: scegli **Sì, entra**. I giochi aperti si chiudono e il tempo di gioco
   si ferma; con "Torna ai giochi" ricominciano da capo.
-- **Il genitore:** nella schermata di accesso scrivi il nome **genitore** e la tua password. Sulla **scrivania**
+- **Il genitore:** nella schermata di accesso **Genitore** è già scelto: scrivi la tua password. Sulla **scrivania**
   ci sono le icone delle tue funzioni (un clic per aprirle); le stesse voci sono anche nel menu del **tasto
   destro**:
   - **Tempo di gioco:** a sinistra **Oggi**: quanto può ancora giocare, i pulsanti per aggiungere o
