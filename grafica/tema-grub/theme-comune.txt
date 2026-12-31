@@ -8,7 +8,15 @@ desktop-color: "#bde0fe"
 message-color: "#2b2d42"
 message-bg-color: "#ffffff"
 terminal-font: "DejaVu Sans Regular 18"
-terminal-box: "scelta_*.png"
+# La console di GRUB (dove scrive mentre avvia un sistema): a tutto schermo e senza cornice. GRUB la mostra
+# appena si sceglie una voce, anche se non scrive niente; con la cornice era un riquadro nero sopra il menu.
+# Il suo fondo è il colore di "background_color" (installazione/live/grub.cfg e installazione/chiavetta/grub.cfg), scritto nei grub.cfg: così lo schermo passa al
+# colore di fondo, senza riquadro. GRUB vuole la console grande almeno 80 x 24 caratteri: più piccola no.
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+terminal-border: "0"
 
 # Largo abbastanza anche a 800 x 600 (lo schermo di alcuni PC e delle macchine virtuali)
 + boot_menu {

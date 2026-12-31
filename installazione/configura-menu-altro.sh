@@ -80,6 +80,8 @@ cat >/etc/grub.d/09_pixellino <<FINE
 #!/bin/sh
 exec tail -n +3 \$0
 # Voce aggiunta da configura-menu-altro.sh (Pixellino): avvia il caricatore di Pixellino (Debian).
+# Il fondo della console è quello del tema (theme-avvio.txt): quando parte un sistema niente riquadro nero.
+background_color "#1b1c22"
 menuentry "Pixellino" {
 	insmod part_gpt
 	insmod fat

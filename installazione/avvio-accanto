@@ -138,7 +138,9 @@ if [ "$menu" = pixellino ]; then
 	cat >/etc/grub.d/07_pixellino_menu <<-'FINE'
 	#!/bin/sh
 	exec tail -n +3 $0
-	# Pixellino (installazione/avvio-accanto): all'accensione il menu dei sistemi, se c'è
+	# Pixellino (installazione/avvio-accanto): all'accensione il menu dei sistemi, se c'è. Il fondo della
+	# console è quello del tema (theme-avvio.txt): quando parte un sistema non compare il riquadro nero.
+	background_color "#1b1c22"
 	if [ "${pixellino_avvia}" != 1 ]; then
 		if [ -f "${prefix}/pixellino-menu.cfg" ]; then
 			configfile "${prefix}/pixellino-menu.cfg"
