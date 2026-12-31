@@ -1,4 +1,4 @@
-# Correzioni alla traduzione italiana di Calamares 3.3.14 (errori-prova-live.md, punti 11, 16, 18, 19, 20).
+# Correzioni alla traduzione italiana di Calamares 3.3.14 (errori-prova-live.md, punti 11, 16-20).
 #
 # calamares_it_IT.ts è il file ufficiale di Calamares (lang/calamares_it_IT.ts del tag v3.3.14, licenza
 # GPL-3.0-or-later come Calamares). correggi.py ci applica queste correzioni e crea-live.sh lo compila in
@@ -264,6 +264,29 @@ italiano = "Il modello di tastiera è impostato su %1."
 contesto = "Config"
 inglese = "Set timezone to %1."
 italiano = "Imposta il fuso orario su %1."
+
+# --- 17: la pagina Utenti -------------------------------------------------------------------------------
+# Nome e nome utente sono fissi (users.conf, presets): si sceglie solo la password. La casella dell'accesso
+# automatico Calamares la mostra sempre, ma Pixellino non la usa (entra da solo il bambino, non il genitore).
+[[frase]]
+contesto = "Page_UserSetup"
+inglese = "What is your name?"
+italiano = "Il nome del genitore (già scritto):"
+
+[[frase]]
+contesto = "Page_UserSetup"
+inglese = "What name do you want to use to log in?"
+italiano = "Il nome per entrare (già scritto):"
+
+[[frase]]
+contesto = "Page_UserSetup"
+inglese = "Choose a password to keep your account safe."
+italiano = "La password del genitore: scegline una e scrivila due volte uguale."
+
+[[frase]]
+contesto = "Page_UserSetup"
+inglese = "Log in automatically without asking for the password."
+italiano = "Non serve: lascia vuota questa casella."
 
 # --- 20: la pagina finale --------------------------------------------------------------------------------
 # Quando togliere la chiavetta: come il promemoria e l'ultima diapositiva (finished.conf riavvia subito).
