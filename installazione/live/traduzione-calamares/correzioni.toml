@@ -405,7 +405,7 @@ italiano = "<strong>Tocca la partizione da cancellare per metterci Pixellino</st
 contesto = "DeletePartitionJob"
 inglese = "The installer failed to delete partition %1."
 # %1 è il disco (/dev/sda), non la partizione: visto nella VM
-italiano = "Su %1 una partizione non è stata cancellata: se è quella di Windows o di un altro sistema, Pixellino la protegge. Il disco non è cambiato: chiudi, riapri l'installazione e scegli «Installare a fianco»."
+italiano = "Su %1 c'è Windows o un altro sistema: Pixellino non lo cancella. Il disco non è cambiato:<br/>chiudi, riapri l'installazione e scegli «Installare a fianco»."
 
 [[frase]]
 contesto = "Calamares::ViewManager"
@@ -422,4 +422,5 @@ italiano = "Info"
 [[frase]]
 contesto = "ResizePartitionJob"
 inglese = "The installer failed to resize partition %1 on disk '%2'."
-italiano = "La partizione %1 (disco %2) non è stata ridotta: forse la barra era rimasta a metà, o a Windows sarebbe rimasto troppo poco spazio libero. Il disco non è cambiato: chiudi, riapri l'installazione e trascina la barra tutta a sinistra."
+# Breve: la finestra d'errore non va a capo e con un testo lungo esce dallo schermo (visto nella VM)
+italiano = "%1 (%2) non è stata ridotta. Il disco non è cambiato:<br/>chiudi, riapri l'installazione e trascina la barra tutta a sinistra."
