@@ -1860,6 +1860,36 @@ class Cartelle(unittest.TestCase):
                 self.assertEqual(gioco.progressi.livello("cartelle"), 13)
                 self.assertEqual(gioco.progressi.stelline("cartelle"), (7, 7))
 
+    def test_in_una_casella_dell_avventura(self):
+        """Nell'avventura il gioco parte da un livello forse mai visto: Pixellino ricorda i comandi e guida
+        sempre il primo giro; finito il livello la casella è superata, e i progressi del gioco non cambiano."""
+        mondo = avventura.leggi_mondi()[0]
+        self.assertIn("cartelle", mondo["giochi"])
+        self.assertEqual(mondo["giochi"][:8], ["regali", "arcobaleno", "colonnina", "labirinto", "suoni",
+                                               "acchiappa", "programma", "lettere"])   # le caselle di prima restano
+        self.assertEqual(set(avventura.DISEGNI), set(avventura.CLASSI))
+        casella = mondo["giochi"].index("cartelle")
+        self.assertEqual([avventura.gioco_della_casella(mondo, casella, stella) for stella in (1, 2, 3)],
+                         [("cartelle", 4), ("cartelle", 9), ("cartelle", 12)])
+        progressi_vuoti()
+        gioco = avventura.CLASSI["cartelle"](comune.Risorse(), VoceFinta(), comune.Frasi(nome="Sofia"), livello=4)
+        gioco.in_casella(casella + 1)
+        voce = gioco.voce
+        self.assertTrue(voce.dette[0].startswith(self.frasi.testo("cartelle-inizio-finestra") + " "
+                                                 + self.frasi.testo("cartelle-finestra-ricorda")))
+        self.assertNotIn(4 - 1, cartelle.GUIDATI)
+        self.assertTrue(gioco.guida_attiva())                  # guidato anche se il livello non ha cose nuove
+        gioco.aggiorna(1.0)                                    # finita la spiegazione, il primo passo
+        self.assertTrue(voce.dette[-1].startswith("Apri la cartella"))
+        gioco.disegna(pygame.display.get_surface())
+        self.assertEqual(gioco.frase_cartello()[:6], "Cerco:")
+        for _ in range(100):
+            if gioco.casella_superata:
+                break
+            self.segui_la_guida(gioco)
+        self.assertTrue(gioco.casella_superata)
+        self.assertEqual(progressi.condivisi().livello("cartelle"), 0)
+
     def test_la_sfida(self):
         gioco, voce = scena(cartelle.Cartelle, caso=random.Random(3), sfida=True)
         self.assertEqual(gioco.livello, cartelle.LIVELLO_SFIDA)

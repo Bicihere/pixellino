@@ -1151,6 +1151,12 @@ quando = "Le cartelle di Pixellino: dopo tre sbagli"
 stato = "detta"
 
 [[frase]]
+id = "cartelle-finestra-ricorda"
+testo = "Per aprire una cartella fai doppio clic; con la freccia Indietro torni dove eri prima."
+quando = "Le cartelle di Pixellino: partendo dal livello 4 (dalla scelta del livello o da una casella dell'avventura), dopo cartelle-inizio-finestra"
+stato = "detta"
+
+[[frase]]
 id = "cartelle-dentro-nuovo"
 testo = "Adesso ci sono cartelle dentro le cartelle! In alto vedi dove sei: tocca un nome per tornare lì."
 quando = "Le cartelle di Pixellino: il primo livello con le cartelle dentro le cartelle (livello 5)"

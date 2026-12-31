@@ -530,6 +530,8 @@ class Cartelle(c.Scena):
                 if self.livello == 2:                         # le cartelle, la prima volta: lo dice già lei
                     intro = []
                 intro.append(self.frasi.testo(FRASI_DEL_LIVELLO[self.livello]))
+            elif self.livello == 3:                           # il solo livello senza una cosa nuova nella finestra
+                intro.append(self.frasi.testo("cartelle-finestra-ricorda"))
         self.nuovo_livello()
         self.nuovo_giro(intro)
 
@@ -714,12 +716,13 @@ class Cartelle(c.Scena):
 
     # --- la guida di Pixellino -------------------------------------------------------------------------
     def guida_attiva(self) -> bool:
-        """Pixellino dice che cosa fare e la freccia lo indica: nel primo giro di un livello con una cosa nuova,
-        se la bambina è ferma da un po', o dopo tre sbagli. Mai nella sfida."""
+        """Pixellino dice che cosa fare e la freccia lo indica: nel primo giro di un livello con una cosa nuova (e
+        sempre nel primo giro di una casella dell'avventura, dove il livello può essere uno mai visto), se la
+        bambina è ferma da un po', o dopo tre sbagli. Mai nella sfida."""
         if self.sfida or self.festa > 0:
             return False
-        return ((self.giro == 0 and self.livello in GUIDATI) or self.tempo - self.ultima_azione >= GUIDA_DOPO_S
-                or self.sbagli >= SBAGLI_PER_AIUTO)
+        primo = self.giro == 0 and (self.livello in GUIDATI or self.casella_avventura is not None)
+        return primo or self.tempo - self.ultima_azione >= GUIDA_DOPO_S or self.sbagli >= SBAGLI_PER_AIUTO
 
     def aiuto(self) -> object | None:
         """Dove indica la freccia, quando la guida c'è."""
