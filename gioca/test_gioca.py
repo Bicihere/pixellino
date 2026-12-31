@@ -27,6 +27,7 @@ import pygame  # noqa: E402
 
 import acchiappa  # noqa: E402
 import arcobaleno  # noqa: E402
+import cartelle  # noqa: E402
 import colonnina  # noqa: E402
 import comune  # noqa: E402
 import esplora  # noqa: E402
@@ -184,7 +185,7 @@ class VoceVera(unittest.TestCase):
 
 
 class SceltaLivello(unittest.TestCase):
-    GIOCHI = (acchiappa.Acchiappa, arcobaleno.Arcobaleno, colonnina.Colonnina, labirinto.Labirinto,
+    GIOCHI = (acchiappa.Acchiappa, arcobaleno.Arcobaleno, cartelle.Cartelle, colonnina.Colonnina, labirinto.Labirinto,
               lettere.Lettere, programma.Programma, regali.Regali, suoni.Suoni)
 
     def test_la_targhetta_si_tocca_solo_con_un_livello_finito(self):
@@ -643,7 +644,7 @@ class Menu(unittest.TestCase):
     def test_ogni_scena_si_disegna(self):
         schermo = pygame.display.get_surface()
         for classe in (gioca.Menu, acchiappa.Acchiappa, lettere.Lettere, labirinto.Labirinto, esplora.Esplora,
-                       arcobaleno.Arcobaleno):
+                       arcobaleno.Arcobaleno, cartelle.Cartelle):
             gioco, _voce = scena(classe)
             for _ in range(5):
                 gioco.aggiorna(0.2)
@@ -656,7 +657,7 @@ class Menu(unittest.TestCase):
             self.assertEqual(comune.pixel(4), 5)                     # 4 * 1,35 arrotondato: intero
             self.assertEqual(comune.Risorse().sfondo("sfondo").get_size(), (1920, 1080))
             for classe in (gioca.Menu, acchiappa.Acchiappa, lettere.Lettere, labirinto.Labirinto, esplora.Esplora,
-                       arcobaleno.Arcobaleno):
+                       arcobaleno.Arcobaleno, cartelle.Cartelle):
                 gioco, _voce = scena(classe)
                 gioco.aggiorna(0.2)
                 gioco.disegna(schermo)
@@ -665,6 +666,14 @@ class Menu(unittest.TestCase):
             self.assertTrue(pygame.Rect(0, 0, 1920, 1080).contains(acchiappa.zona()))
         finally:
             comune.imposta_schermo(1280, 800)
+
+    def test_ogni_gioco_si_installa(self):
+        """Ogni file dei giochi è fra quelli che sistema/installa.sh copia in /opt/pixellino-gioca: un gioco nuovo
+        dimenticato lì non si aprirebbe sul computer della bambina."""
+        installa = (Path(__file__).resolve().parent.parent / "sistema" / "installa.sh").read_text(encoding="utf-8")
+        for file in sorted(Path(__file__).resolve().parent.glob("*.py")):
+            if not file.name.startswith("test_"):
+                self.assertIn(f"../gioca/{file.name}", installa, file.name)
 
     def test_riquadri_sempre_dentro_lo_schermo(self):
         """Con tanti giochi i riquadri vanno su due righe, senza uscire dallo schermo e senza toccarsi."""
@@ -1307,6 +1316,218 @@ class Regali(unittest.TestCase):
                 if not pacco.aperto:
                     self.doppio(gioco, pacco)
         self.assertEqual((gioco.sfida.punti, gioco.progressi.record("regali")), (1, 1))
+        gioco.disegna(pygame.display.get_surface())
+
+
+class Cartelle(unittest.TestCase):
+    def setUp(self):
+        self.frasi = comune.Frasi(nome="Sofia")
+
+    def al_livello(self, numero, seme=1, **opzioni):
+        """Il gioco partito dal livello 'numero' (da 1), come dalla scelta del livello."""
+        progressi_vuoti().livello_completato("cartelle", numero - 1)
+        return scena(cartelle.Cartelle, tieni_progressi=True, caso=random.Random(seme), livello=numero, **opzioni)
+
+    @staticmethod
+    def trascina(gioco, da, a):
+        gioco.gestisci(premi(da))
+        gioco.gestisci(muovi(((da[0] + a[0]) // 2, (da[1] + a[1]) // 2)))
+        gioco.gestisci(muovi(a))
+        gioco.gestisci(lascia(a))
+
+    @staticmethod
+    def cella(gioco, elemento):
+        return next(r for e, r in gioco.icone() if e is elemento)
+
+    def doppio(self, gioco, elemento):
+        centro = gioco.centro_icona(self.cella(gioco, elemento))
+        gioco.gestisci(premi(centro))
+        gioco.gestisci(premi(centro))
+
+    def test_la_curva(self):
+        modi = [cartelle.livello(n).modo for n in range(6)]
+        self.assertEqual(modi, ["scatole", "scatole", "trova", "trova", "trova", "riordina"])
+        self.assertTrue(cartelle.livello(4).dentro and not cartelle.livello(3).dentro)
+        self.assertEqual(cartelle.livello(30), cartelle.livello(5))
+        self.assertEqual(progressi.ultimo_livello("cartelle"), 6)
+        self.assertEqual([cartelle.con_di(p) for p in ("la palla", "il gatto", "l'orsetto")],
+                         ["della palla", "del gatto", "dell'orsetto"])
+        self.assertEqual(cartelle.Cosa("disegno", "aquilone").chi(), "il disegno dell'aquilone")
+        self.assertEqual(cartelle.Cosa("foto", "cane").chi(), "la foto del cane")
+        self.assertEqual(cartelle.Cosa("musica", "pioggia").chi(), "la canzone della pioggia")
+        self.assertEqual(cartelle.Cosa("lettera", "nonno").chi(), "la lettera per il nonno")
+        self.assertEqual([c.nome for c in cartelle.con_i_nomi([cartelle.Cosa("foto", "gatto") for _ in range(3)])],
+                         ["gatto", "gatto 2", "gatto 3"])
+        for seme in range(5):                     # le cartelle in cui cercare: tutto ha la sua figura
+            for numero in (2, 3, 4):
+                radice = cartelle.albero_trova(cartelle.livello(numero), random.Random(seme))
+                cercata = cartelle.da_cercare(radice, None, random.Random(seme))
+                self.assertIn(cercata.tipo, ("disegno", "foto"))
+                self.assertTrue(any(c is cercata for c in radice.tutte()))
+                self.assertLessEqual(max(len(x.dentro) for x in [radice] + [e for e in radice.dentro
+                                         if isinstance(e, cartelle.Cartella)]), 8)
+        radice = cartelle.albero_trova(cartelle.livello(4), random.Random(1))
+        self.assertEqual([x.nome for x in radice.dentro[0].dentro], ["Gatti", "Cani", "Pesci"])
+
+    def test_le_scatole(self):
+        gioco, voce = scena(cartelle.Cartelle, caso=random.Random(2))
+        self.assertEqual(voce.dette[0], self.frasi.testo("cartelle-inizio"))
+        self.assertEqual((len(gioco.scatole), len(gioco.sparse)), (2, 3))
+        campo = pygame.Rect(0, comune.z(130), 1280, 800 - comune.z(130))
+        self.assertTrue(all(campo.contains(c.rett) for c in gioco.sparse))
+        self.assertFalse(any(s.rett.colliderect(c.rett) for s in gioco.scatole for c in gioco.sparse))
+        cosa = gioco.sparse[0]
+        giusta = next(s for s in gioco.scatole if cartelle.va_in(cosa, s))
+        sbagliata = next(s for s in gioco.scatole if s is not giusta)
+        partenza = cosa.rett.copy()
+        self.trascina(gioco, cosa.rett.center, sbagliata.rett.center)       # nella scatola sbagliata: torna fuori
+        self.assertEqual(cosa.rett, partenza)
+        self.assertIn(cosa, gioco.sparse)
+        self.assertEqual(voce.dette[-1], self.frasi.testo(
+            "cartelle-sbagliata-scatola", cosa=cosa.chi().capitalize(), dove=cartelle.TIPI[cosa.tipo][3]))
+        self.trascina(gioco, cosa.rett.center, (cosa.rett.centerx + 100, cosa.rett.centery + 20))   # sul pavimento
+        self.assertEqual(cosa.rett.center, (partenza.centerx + 100, partenza.centery + 20))
+        self.trascina(gioco, cosa.rett.center, sbagliata.rett.center)
+        self.trascina(gioco, cosa.rett.center, sbagliata.rett.center)       # tre sbagli: la scatola giusta salta
+        self.assertTrue(voce.dette[-1].endswith(self.frasi.testo("cartelle-aiuto")))
+        gioco.gestisci(premi(cosa.rett.center))
+        gioco.gestisci(muovi((cosa.rett.centerx + 30, cosa.rett.centery)))
+        self.assertIs(gioco.aiuto(), giusta)
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(lascia((cosa.rett.centerx, cosa.rett.centery)))
+        self.trascina(gioco, cosa.rett.center, giusta.rett.center)
+        self.assertNotIn(cosa, gioco.sparse)
+        self.assertIn(cosa, giusta.dentro)
+        for altra in list(gioco.sparse):
+            scatola = next(s for s in gioco.scatole if cartelle.va_in(altra, s))
+            self.trascina(gioco, altra.rett.center, scatola.rett.center)
+        self.assertEqual(voce.dette[-1], "Bravissima! " + self.frasi.testo("cartelle-in-ordine"))
+        self.assertGreater(gioco.festa, 0)
+        gioco.aggiorna(cartelle.GIRO_FATTO_S + 0.1)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-altre-cose"))
+        for altra in list(gioco.sparse):                                    # il secondo giro: il livello è finito
+            scatola = next(s for s in gioco.scatole if cartelle.va_in(altra, s))
+            self.trascina(gioco, altra.rett.center, scatola.rett.center)
+        self.assertEqual(gioco.progressi.livello("cartelle"), 1)
+        gioco.aggiorna(cartelle.GIRO_FATTO_S + 0.1)
+        self.assertEqual((gioco.livello, len(gioco.scatole), len(gioco.sparse)), (1, 3, 5))
+        gioco.disegna(pygame.display.get_surface())
+
+    def test_cercare_nelle_cartelle(self):
+        gioco, voce = self.al_livello(3, seme=4)
+        self.assertTrue(voce.dette[0].startswith(self.frasi.testo("cartelle-finestra-nuovo")))
+        cercata = gioco.cercata
+        self.assertTrue(voce.dette[0].endswith(self.frasi.testo("cartelle-cerca", cosa=cercata.chi())))
+        giusta = cercata.madre
+        sbagliata = next(e for e in gioco.radice.dentro if e is not giusta)
+        gioco.gestisci(premi(gioco.centro_icona(self.cella(gioco, giusta))))      # un clic solo: sceglie
+        self.assertIs(gioco.selezionato, giusta)
+        gioco.aggiorna(1.0)
+        self.assertIs(gioco.qui, gioco.radice)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-un-clic"))
+        self.doppio(gioco, sbagliata)                                       # due clic veloci: si entra
+        self.assertIs(gioco.qui, sbagliata)
+        gioco.disegna(pygame.display.get_surface())
+        altra = sbagliata.dentro[0]
+        self.doppio(gioco, altra)                                           # aperto il file sbagliato
+        self.assertIsNotNone(gioco.anteprima)
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-non-e-questa", questa=altra.chi(),
+                                                          cosa=cercata.chi()))
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(premi(cartelle.rett_indietro().center))             # la freccia Indietro
+        self.assertIs(gioco.qui, gioco.radice)
+        gioco.gestisci(premi(cartelle.rett_indietro().center))             # nella prima cartella non fa niente
+        self.assertIs(gioco.qui, gioco.radice)
+        self.doppio(gioco, giusta)
+        gioco.aggiorna(0.1)
+        self.doppio(gioco, cercata)
+        self.assertEqual(voce.dette[-1], "Bravissima! " + self.frasi.testo("cartelle-trovata", cosa=cercata.chi()))
+        gioco.aggiorna(cartelle.GIRO_FATTO_S + 0.1)                         # un'altra cosa, nelle stesse cartelle
+        self.assertIsNot(gioco.cercata, cercata)
+        self.assertFalse(gioco.cercata.uguale(cercata))
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-cerca-ancora", cosa=gioco.cercata.chi()))
+        self.assertIs(gioco.qui, giusta)
+        gioco.gestisci(tasto(pygame.K_BACKSPACE))                           # anche con il tasto Cancella indietro
+        self.assertIs(gioco.qui, gioco.radice)
+
+    def test_l_aiuto_e_le_cartelle_dentro(self):
+        gioco, voce = self.al_livello(5, seme=3)
+        self.assertIn(self.frasi.testo("cartelle-dentro-nuovo"), voce.dette[0])
+        cercata = gioco.cercata
+        strada = cercata.madre.percorso()                     # dalla prima cartella fino a quella con la cosa
+        fuori = next(e for e in gioco.radice.dentro if isinstance(e, cartelle.Cartella) and e is not strada[1])
+        for _ in range(3):                                    # tre file sbagliati
+            self.doppio(gioco, fuori)
+            sbagliato = next(x for x in fuori.tutte())
+            while sbagliato not in gioco.qui.dentro:
+                self.doppio(gioco, next(e for e in gioco.qui.dentro if isinstance(e, cartelle.Cartella)
+                                        and sbagliato in list(e.tutte())))
+            gioco.aggiorna(0.1)
+            self.doppio(gioco, sbagliato)
+            gioco.gestisci(premi(gioco.segmenti_percorso()[0][1].center))   # il percorso: si torna all'inizio
+            self.assertIs(gioco.qui, gioco.radice)
+        self.assertGreaterEqual(gioco.sbagli, 3)
+        self.assertIs(gioco.aiuto(), strada[1])               # salta la cartella che porta alla cosa
+        self.doppio(gioco, fuori)
+        self.assertEqual(gioco.aiuto(), "indietro")           # o la freccia, se si è fuori strada
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(premi(cartelle.rett_indietro().center))
+        for cartella in strada[1:]:
+            self.doppio(gioco, cartella)
+            gioco.aggiorna(0.1)
+        self.assertEqual([s[0] for s in gioco.segmenti_percorso()], strada)
+        gioco.disegna(pygame.display.get_surface())
+        self.assertIs(gioco.aiuto(), next(e for e in gioco.qui.dentro if e.uguale(cercata)))
+        self.doppio(gioco, next(e for e in gioco.qui.dentro if e.uguale(cercata)))
+        self.assertTrue(voce.dette[-1].startswith("Bravissima!"))
+
+    def test_mettere_in_ordine_dentro_una_cartella(self):
+        gioco, voce = self.al_livello(6, seme=5)
+        self.assertTrue(voce.dette[0].endswith(self.frasi.testo("cartelle-riordina", cartella="Animali")))
+        self.assertIs(gioco.aiuto(), None)
+        self.doppio(gioco, gioco.da_ordinare)
+        self.assertIs(gioco.qui, gioco.da_ordinare)
+        foto = [e for e in gioco.qui.dentro if isinstance(e, cartelle.Cosa)]
+        self.assertEqual(len(foto), 5)
+        prima = foto[0]
+        giusta = next(e for e in gioco.qui.dentro if isinstance(e, cartelle.Cartella) and cartelle.va_in(prima, e))
+        sbagliata = next(e for e in gioco.qui.dentro if isinstance(e, cartelle.Cartella) and e is not giusta)
+        self.trascina(gioco, gioco.centro_icona(self.cella(gioco, prima)), self.cella(gioco, sbagliata).center)
+        self.assertIs(prima.madre, gioco.da_ordinare)        # nella cartella sbagliata: resta fuori
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-sbagliata", cosa=prima.chi().capitalize(),
+                                                          dove=giusta.nome))
+        da = gioco.centro_icona(self.cella(gioco, prima))   # mentre si trascina, la cartella sotto si apre
+        gioco.gestisci(premi(da))
+        gioco.gestisci(muovi(self.cella(gioco, giusta).center))
+        self.assertIs(gioco.sopra, giusta)
+        gioco.disegna(pygame.display.get_surface())
+        gioco.gestisci(lascia(self.cella(gioco, giusta).center))
+        self.assertIs(prima.madre, giusta)
+        for cosa in foto[1:]:
+            cartella = next(e for e in gioco.qui.dentro if isinstance(e, cartelle.Cartella) and cartelle.va_in(cosa, e))
+            self.trascina(gioco, gioco.centro_icona(self.cella(gioco, cosa)), self.cella(gioco, cartella).center)
+        self.assertEqual(voce.dette[-1], "Bravissima! " + self.frasi.testo("cartelle-in-ordine"))
+        self.assertTrue(all(cartelle.va_in(x, x.madre) for x in gioco.da_ordinare.tutte()))
+
+    def test_la_sfida(self):
+        gioco, voce = scena(cartelle.Cartelle, caso=random.Random(3), sfida=True)
+        self.assertEqual(gioco.livello, cartelle.LIVELLO_SFIDA)
+        self.assertTrue(voce.dette[0].startswith(self.frasi.testo("sfida-inizio") + " " + self.frasi.testo("cartelle-sfida")))
+        cercata = gioco.cercata
+        sbagliato = next(x for x in gioco.radice.tutte() if not x.uguale(cercata))
+        for cartella in sbagliato.madre.percorso()[1:]:
+            self.doppio(gioco, cartella)
+            gioco.aggiorna(0.1)
+        self.doppio(gioco, sbagliato)
+        self.assertEqual(gioco.sfida.cuori, 2)
+        self.assertTrue(voce.dette[-1].endswith(self.frasi.testo("sfida-cuore")))
+        self.assertIsNone(gioco.aiuto())
+        gioco.gestisci(premi(gioco.segmenti_percorso()[0][1].center))
+        for cartella in cercata.madre.percorso()[1:]:
+            self.doppio(gioco, cartella)
+            gioco.aggiorna(0.1)
+        self.doppio(gioco, cercata)
+        self.assertEqual((gioco.sfida.punti, gioco.progressi.record("cartelle")), (1, 1))
         gioco.disegna(pygame.display.get_surface())
 
 

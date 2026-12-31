@@ -60,13 +60,14 @@ del bambino, i progressi e la voce di Pixellino restano sul PC.
 ## I giochi di Pixellino
 
 Sono i giochi originali del progetto, nell'icona **Gioca con Pixellino**. Ognuno ha una serie di livelli, da 12
-a 15, che diventano più difficili poco alla volta.
+a 15, che diventano più difficili poco alla volta (Le cartelle di Pixellino, l'ultimo arrivato, per ora ne ha 6).
 
 | Gioco | Che cosa si fa | Che cosa allena |
 |---|---|---|
 | **Acchiappa Pixellino** | Pixellino compare in punti diversi dello schermo e va cliccato, sempre più piccolo e più veloce, senza cliccare i suoi amici | il mouse: puntare e cliccare |
 | **L'arcobaleno** | tenendo premuto il mouse si disegna una strada per Pixellino, senza toccare alberi, laghi e montagne | il mouse: trascinare con precisione |
 | **I regali di Pixellino** | i pacchi si aprono con il doppio clic; con il tasto destro si guarda dentro | il doppio clic e il tasto destro |
+| **Le cartelle di Pixellino** | si mettono in ordine le cose di Pixellino: prima nelle scatole della cameretta, poi nelle cartelle di una finestra finta, con il doppio clic, la freccia Indietro e le cartelle dentro le cartelle | usare i file e le cartelle del computer |
 | **Premi la lettera** | Pixellino dice una lettera, poi una sillaba, poi una parola, e si scrive sulla tastiera | la tastiera, le lettere, le sillabe |
 | **Labirinto** | con le frecce si porta Pixellino a casa, prendendo chiavi e aprendo porte | le frecce, l'orientamento |
 | **Programma Pixellino** | si mettono in fila le frecce e Pixellino le esegue, poi con le ripetizioni | la logica, i primi passi di programmazione |

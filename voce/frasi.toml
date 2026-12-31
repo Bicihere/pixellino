@@ -351,6 +351,12 @@ quando = "menu: il mouse si ferma sul gioco"
 stato = "detta"
 
 [[frase]]
+id = "gioco-cartelle"
+testo = "Le cartelle di Pixellino!"
+quando = "menu: il mouse si ferma sul gioco"
+stato = "detta"
+
+[[frase]]
 id = "gioco-colonnina"
 testo = "Ricarica la colonnina!"
 quando = "menu: il mouse si ferma sul gioco"
@@ -1064,6 +1070,114 @@ stato = "detta"
 id = "regali-sfida"
 testo = "Trova i regali senza aprire i pacchi sbagliati!"
 quando = "I regali di Pixellino: inizio della sfida, dopo sfida-inizio"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-inizio"
+testo = "Che disordine nella mia cameretta! Prendi una cosa con il mouse, tieni premuto il tasto e portala nella sua scatola. Guarda il disegno sulla scatola!"
+quando = "Le cartelle di Pixellino: inizio, nella cameretta (livelli 1-2)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-inizio-finestra"
+testo = "Ecco le mie cartelle, come nel computer!"
+quando = "Le cartelle di Pixellino: inizio, ripartendo da un livello con la finestra"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-altre-cose"
+testo = "Ecco altre cose da mettere a posto!"
+quando = "Le cartelle di Pixellino: un giro nuovo nella cameretta"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-sbagliata-scatola"
+testo = "{cosa} va nella scatola {dove}!"
+quando = "Le cartelle di Pixellino: una cosa lasciata nella scatola sbagliata, che torna fuori ({cosa}: Il disegno della palla...; {dove}: dei disegni, delle foto, della musica, delle lettere)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-sbagliata"
+testo = "{cosa} va nella cartella {dove}!"
+quando = "Le cartelle di Pixellino: una foto lasciata nella cartella sbagliata ({dove}: Gatti, Cani, Pesci)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-in-ordine"
+testo = "Adesso è tutto in ordine!"
+quando = "Le cartelle di Pixellino: tutte le cose al loro posto, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-finestra-nuovo"
+testo = "Adesso le scatole diventano cartelle, come nel computer! Per aprire una cartella fai doppio clic. Con la freccia Indietro torni dove eri prima."
+quando = "Le cartelle di Pixellino: il primo livello con la finestra (livello 3)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-cerca"
+testo = "Cerco {cosa}! Guarda nelle cartelle: con il doppio clic si aprono le cartelle e anche i file."
+quando = "Le cartelle di Pixellino: il primo giro di un livello in cui si cerca ({cosa}: il disegno della palla, la foto del gatto...)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-cerca-ancora"
+testo = "Adesso cerco {cosa}!"
+quando = "Le cartelle di Pixellino: i giri dopo il primo, quando si cerca"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-trovata"
+testo = "Hai trovato {cosa}!"
+quando = "Le cartelle di Pixellino: aperta la cosa cercata, dopo brava"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-non-e-questa"
+testo = "Questa è {questa}. Io cerco {cosa}!"
+quando = "Le cartelle di Pixellino: aperta una cosa diversa da quella cercata"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-un-clic"
+testo = "Per aprire ci vogliono due clic veloci, senza muovere il mouse!"
+quando = "Le cartelle di Pixellino: un clic solo su una cartella o un file (non più spesso di ogni 8 secondi)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-aiuto"
+testo = "Guarda quello che salta: è lì!"
+quando = "Le cartelle di Pixellino: dopo tre sbagli"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-dentro-nuovo"
+testo = "Adesso ci sono cartelle dentro le cartelle! In alto vedi dove sei: tocca un nome per tornare lì."
+quando = "Le cartelle di Pixellino: il primo livello con le cartelle dentro le cartelle (livello 5)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-riordina-nuovo"
+testo = "Adesso mettiamo in ordine dentro una cartella: apri la cartella, poi trascina ogni foto nella cartella giusta."
+quando = "Le cartelle di Pixellino: il primo livello da mettere in ordine (livello 6)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-riordina"
+testo = "La cartella {cartella} è in disordine: i gatti vanno in Gatti, i cani in Cani e i pesci in Pesci."
+quando = "Le cartelle di Pixellino: inizio di un giro da mettere in ordine ({cartella}: Animali)"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-livello-nuovo"
+testo = "Ecco un altro po' di lavoro!"
+quando = "Le cartelle di Pixellino: un livello nuovo senza cose nuove"
+stato = "detta"
+
+[[frase]]
+id = "cartelle-sfida"
+testo = "Trova le cose che cerco senza aprire quelle sbagliate!"
+quando = "Le cartelle di Pixellino: inizio della sfida, dopo sfida-inizio"
 stato = "detta"
 
 [[frase]]
