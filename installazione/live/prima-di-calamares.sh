@@ -83,8 +83,14 @@ registra "partizione EFI $scelta, sistemi: $(echo "$sistemi" | tr '\n' ';')"
 # Windows tiene l'orologio del PC in ora locale, la chiavetta lo leggeva come UTC: un'ora avanti, e date nel
 # futuro nei registri del sistema installato (seconda prova sul portatile). Dopo l'installazione l'ora la
 # sistema avvio-accanto (adjtime LOCAL).
+# Senza hwclock: nelle VM (e in qualche PC) "hwclock --hctosys" si blocca aspettando l'orologio ("select() to
+# /dev/rtc0 timed out"). L'ora del PC come l'ha letta il kernel (come se fosse UTC) è in since_epoch: quelle ore e
+# quei minuti sono l'ora locale, e date -s li prende così. Rifarlo dà lo stesso risultato.
 if echo "$sistemi" | grep -q '^windows|' && [ -e /run/pixellino/live ]; then
-	hwclock --hctosys --localtime 2>/dev/null && registra "orologio del PC letto in ora locale (Windows)"
+	pc=$(cat /sys/class/rtc/rtc0/since_epoch 2>/dev/null)
+	if [ -n "$pc" ] && ora=$(date -u -d "@$pc" '+%Y-%m-%d %H:%M:%S') && date -s "$ora" >/dev/null 2>&1; then
+		registra "orologio del PC letto in ora locale (Windows): $ora"
+	fi
 fi
 
 altro_debian=$(echo "$sistemi" | sed -n 's/^debian|\([^|]*\)|.*/\1/p' | head -n 1)
