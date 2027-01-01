@@ -6,6 +6,15 @@ in alto. Per pubblicare una versione: aggiungere qui la sezione, fare il commit,
 Un'etichetta non si sposta più dopo che una chiavetta con quella versione è stata usata per installare, o dopo
 averla caricata su GitHub: per una correzione si fa una versione nuova.
 
+## versione-44
+
+- **Gioco nuovo, Le cartelle di Pixellino:** si impara a usare i file e le cartelle del computer, con file e
+  cartelle finti disegnati dal gioco. Prima si trascinano le cose nelle scatole della cameretta, poi si aprono
+  le cartelle con il doppio clic, si torna con Indietro, si copia, si taglia e si incolla, si butta nel cestino
+  e si ripesca, si crea una cartella nuova e le si dà un nome: 13 livelli. Pixellino guida passo passo, una
+  freccia indica dove toccare e il fumetto insegna il nome di ogni comando. Il gioco è anche in una casella
+  dell'avventura.
+
 ## versione-43
 
 - **Togliere Pixellino:** la chiavetta ha la voce nuova **Togli Pixellino dal computer**. Pixellino spiega che
