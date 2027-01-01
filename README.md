@@ -12,9 +12,13 @@
 <a href="installazione/GUIDA.md">Guida all'installazione</a> ·
 <a href="https://ko-fi.com/pixellino">❤️ Sostieni Pixellino</a></p>
 
-https://github.com/user-attachments/assets/9d335f8c-30e2-4543-9b08-79621dff32d0
+<p align="center">
+  <a href="https://youtu.be/fwJAI4RhXQo"><img src="grafica/trailer-youtube.jpg" alt="Guarda il trailer di Pixellino su YouTube" width="640"></a>
+</p>
 
-<p align="center"><a href="https://youtu.be/fwJAI4RhXQo">▶️ Guarda il trailer su YouTube</a></p>
+<h3 align="center"><a href="https://youtu.be/fwJAI4RhXQo">▶️ Guarda il trailer su YouTube</a></h3>
+
+<p align="center">Meno di due minuti per vedere Pixellino e i suoi giochi.</p>
 
 ## Che cos'è Pixellino
 
