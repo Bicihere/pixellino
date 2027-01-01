@@ -103,6 +103,19 @@ def senza_silenzio(x: np.ndarray, frequenza: int, soglia: float = 0.02, margine_
 SEGNO_LINGUA = re.compile(r"\[(it|en)\]")
 PAUSA_FRA_LINGUE_S = 0.15
 
+# Parole inglesi che si usano in italiano: la voce italiana le leggerebbe all'italiana ("file" come "fìle",
+# osservazione del genitore, 1 gennaio 2027); qui si scrivono come si dicono. Vale per i giochi e per i video.
+PRONUNCE = {"file": "fail"}
+PAROLE_DA_PRONUNCIARE = re.compile(r"\b(" + "|".join(PRONUNCE) + r")\b", re.IGNORECASE)
+
+
+def pronuncia(testo: str) -> str:
+    """Il testo italiano come lo deve leggere la voce: "il file nuovo" → "il fail nuovo" (anche "File")."""
+    def giusta(m: re.Match) -> str:
+        detta = PRONUNCE[m.group(1).lower()]
+        return detta.capitalize() if m.group(1)[0].isupper() else detta
+    return PAROLE_DA_PRONUNCIARE.sub(giusta, testo)
+
 
 def pezzi_per_lingua(testo: str) -> list[tuple[str, str]]:
     """I pezzi della frase con la loro lingua: "Ciao [en] hello [it] ciao" → it "Ciao", en "hello", it "ciao"."""
@@ -164,7 +177,7 @@ class VocePixellino:
         lento = SynthesisConfig(length_scale=r.tono * r.velocita * r.lento_inglese)
         frequenza, parti = None, []
         for lingua, pezzo in pezzi_per_lingua(testo) or [("it", testo)]:
-            fatto = self._pezzo_inglese(pezzo, lento) if lingua == "en" else self._sintesi(lingua, pezzo, config)
+            fatto = self._pezzo_inglese(pezzo, lento) if lingua == "en" else self._sintesi(lingua, pronuncia(pezzo), config)
             if fatto is None:
                 continue
             y, sua = fatto

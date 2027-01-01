@@ -3503,6 +3503,8 @@ class Guardiano(unittest.TestCase):
         self.assertEqual(voce_pixellino.pezzi_per_lingua("Ecco! [en] What am I? [it] Scrivi."),
                          [("it", "Ecco!"), ("en", "What am I?"), ("it", "Scrivi.")])
         self.assertEqual(voce_pixellino.pezzi_per_lingua("Solo italiano."), [("it", "Solo italiano.")])
+        self.assertEqual(voce_pixellino.pronuncia("File: il file nuovo, i file, la fila, profile."),
+                         "Fail: il fail nuovo, i fail, la fila, profile.")   # "file" all'inglese
         self.assertEqual(voce_pixellino.Regolazioni().lento_inglese, 2.0)   # l'inglese a metà velocità
         self.assertEqual(voce_pixellino.Regolazioni().pausa_parole_inglese, 0.08)   # a parole staccate
         import numpy
