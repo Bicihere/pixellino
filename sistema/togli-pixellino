@@ -14,6 +14,7 @@ Esito 0: tolto; 3: non tolto, e una finestra l'ha già detto (la schermata torna
 import subprocess
 import sys
 import threading
+import time
 
 import gi
 
@@ -110,6 +111,11 @@ def main() -> int:
                 [("Resto sulla chiavetta", Gtk.ResponseType.CLOSE), ("Riavvia il computer", RIAVVIA)],
                 RIAVVIA) == RIAVVIA:
         subprocess.run(["sh", FINE, "tolto", primo])
+        # fine-installazione parte a sé (systemd-run) e ferma la sessione grafica dopo qualche istante: se si
+        # uscisse subito, la schermata dei giochi («A cosa vuoi giocare?») ricomparirebbe per un secondo prima
+        # della scritta «Togli la chiavetta» (ripresa del video tutorial, versione-44). Si resta qui finché la
+        # sessione si chiude; se per qualche motivo non si chiude, dopo 30 secondi si torna ai giochi come prima.
+        time.sleep(30)
     return 0
 
 

@@ -16,6 +16,8 @@ averla caricata su GitHub: per una correzione si fa una versione nuova.
   dell'avventura.
 - **Aggiorna il sistema** aspetta che Debian finisca i suoi aggiornamenti automatici, invece di dire
   «L'aggiornamento non è riuscito» quando li trovava in corso (succedeva poco dopo l'accensione).
+- Dopo **Togli Pixellino dal computer** non ricompare più per un istante la schermata dei giochi prima della
+  scritta «Togli la chiavetta».
 
 ## versione-43
 
