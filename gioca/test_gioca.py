@@ -395,9 +395,15 @@ class LabirintoCurvaESfida(unittest.TestCase):
                     bloccati = frozenset(p for p, col in gioco.porte.items() if col not in aperte)
                     self.assertIn(chiave, labirinto.raggiungibili(passaggi, (0, 0), bloccati), (seme, numero))
                     aperte.add(colore)
-                if gioco.nuvola_strada:
-                    for a, b in zip(gioco.nuvola_strada, gioco.nuvola_strada[1:]):
-                        self.assertIn(b, passaggi[a])                                # un pezzo di strada
+                if numero >= 12:                  # la nuvola: una fila dritta che attraversa la strada giusta
+                    fila = gioco.nuvola_strada
+                    self.assertGreaterEqual(len(fila), 3, (seme, numero))
+                    passi = {(b[0] - a[0], b[1] - a[1]) for a, b in zip(fila, fila[1:])}
+                    self.assertEqual(len(passi), 1)
+                    self.assertIn(passi.pop(), [(1, 0), (0, 1)])
+                    giusta = labirinto.strada(passaggi, (0, 0), gioco.casetta)
+                    self.assertTrue(set(fila) & set(giusta))
+                    self.assertFalse(set(fila) & {(0, 0), gioco.casetta, *gioco.chiavi})
         progressi_vuoti()
 
     def vai(self, gioco, meta, si_ferma_alla_porta=False):
@@ -433,10 +439,38 @@ class LabirintoCurvaESfida(unittest.TestCase):
         gioco.casella = vicina
         self.assertFalse(gioco.muovi((nuvola[0] - vicina[0], nuvola[1] - vicina[1])))
         self.assertEqual(voce.dette[-1], gioco.frasi.testo("labirinto-nuvola-ferma"))
-        for _ in range(20):                                                    # si sposta, mai su Pixellino
+        for _ in range(3):                                                     # si sposta e la lascia libera
             gioco.aggiorna(labirinto.NUVOLA_PASSO_S)
-            self.assertNotEqual(gioco.nuvola, gioco.casella)
+        self.assertNotEqual(gioco.nuvola, nuvola)
+        self.assertTrue(gioco.muovi((nuvola[0] - vicina[0], nuvola[1] - vicina[1])))
+        gioco.casella = nuvola                          # può passare sopra Pixellino, che da sotto esce
+        visitate = set()
+        for _ in range(12):
+            gioco.aggiorna(labirinto.NUVOLA_PASSO_S)
+            visitate.add(gioco.nuvola)
+        self.assertEqual(visitate, set(gioco.nuvola_strada))
         gioco.disegna(pygame.display.get_surface())
+
+    def test_aspettando_la_nuvola_si_arriva_sempre(self):
+        """Chi segue la strada e, contro la nuvola o una porta, aspetta, arriva sempre a casa (prima la nuvola
+        andava lungo un corridoio senza entrare nella casella di Pixellino, e lo bloccava per sempre)."""
+        for seme in range(25):
+            for numero in (12, 13, 14):
+                progressi_vuoti().livello_completato("labirinto", numero)
+                gioco, _voce = scena(labirinto.Labirinto, tieni_progressi=True, caso=random.Random(seme))
+                for _ in range(3000):                                              # al massimo 5 minuti
+                    if gioco.arrivato > 0:
+                        break
+                    chiuse = frozenset(p for p, col in gioco.porte.items() if col not in gioco.prese)
+                    vicine = labirinto.raggiungibili(gioco.passaggi, gioco.casella, chiuse)
+                    chiavi = [k for k in gioco.chiavi if k in vicine]
+                    meta = min(chiavi, key=lambda k: len(labirinto.strada(gioco.passaggi, gioco.casella, k))) \
+                        if chiavi else gioco.casetta
+                    passo = labirinto.strada(gioco.passaggi, gioco.casella, meta)[1]
+                    gioco.muovi((passo[0] - gioco.casella[0], passo[1] - gioco.casella[1]))
+                    gioco.aggiorna(0.1)
+                self.assertGreater(gioco.arrivato, 0, (seme, numero))
+        progressi_vuoti()
 
     def test_la_sfida_al_buio(self):
         gioco, voce = scena(labirinto.Labirinto, caso=random.Random(5), sfida=True)
