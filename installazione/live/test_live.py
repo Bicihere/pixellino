@@ -749,6 +749,18 @@ json.dump(s, open({str(stato)!r}, "w"))
         subprocess.run(["sh", "-n", str(self.SCRIPT)], check=True)
         subprocess.run(["python3", "-m", "py_compile", str(PROGETTO / "sistema" / "togli-pixellino")], check=True)
 
+    def test_nel_menu_della_chiavetta_si_vedono_tutte_e_quattro_le_voci(self):
+        # crea-live.sh allarga il riquadro del menu del tema comune (pensato per tre voci): la riga sed deve
+        # trovare davvero le due misure
+        riga = next(r for r in (QUI / "crea-live.sh").read_text().splitlines() if r.startswith("sed -e '/^+ boot_menu"))
+        espressione = riga.split("'")[1]
+        tema = subprocess.run(["sed", "-e", espressione, str(PROGETTO / "grafica" / "tema-grub" / "theme-comune.txt")],
+                              capture_output=True, text=True, check=True).stdout
+        menu = tema.split("+ boot_menu {")[1].split("}")[0]
+        self.assertIn("  top = 29%", menu)
+        self.assertIn("  height = 40%", menu)
+        self.assertEqual((QUI / "grub.cfg").read_text().count("menuentry "), 4)
+
 
 if __name__ == "__main__":
     unittest.main()

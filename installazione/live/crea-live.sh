@@ -164,7 +164,11 @@ cp "$L/grub.cfg" "$ISO/boot/grub/grub.cfg"
 echo 'source /boot/grub/grub.cfg' >"$ISO/boot/grub/x86_64-efi/grub.cfg"
 cp "$FUORI/unicode.pf2" "$ISO/boot/grub/font.pf2"
 TEMA=$LAVORO/grafica/tema-grub
-cat "$TEMA/theme-comune.txt" "$L/theme-live.txt" >"$ISO/boot/grub/theme/pixellino/theme.txt"
+# Il menu della chiavetta live ha quattro voci (anche «Togli Pixellino dal computer»): nel riquadro del tema
+# comune, pensato per tre, la quarta restava nascosta e si vedeva solo scorrendo (prova nella VM, 1° gennaio).
+# Qui il riquadro parte un po' più in alto ed è più alto, fino al conto alla rovescia (70%).
+sed -e '/^+ boot_menu {/,/^}/{s/^  top = 34%/  top = 29%/;s/^  height = 34%/  height = 40%/}' "$TEMA/theme-comune.txt" |
+	cat - "$L/theme-live.txt" >"$ISO/boot/grub/theme/pixellino/theme.txt"
 cp "$TEMA"/*.png "$TEMA"/*.pf2 "$ISO/boot/grub/theme/pixellino/"
 
 # La partizione EFI dentro la ISO (efi.img): shim, GRUB e il segno per trovare la chiavetta
