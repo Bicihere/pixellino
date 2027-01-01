@@ -374,6 +374,10 @@ class Colonnina(c.Scena):
         self.voce.dici(self.frasi.testo(id_frase, risposta=str(numero), arrivi=str(self.carica)))
 
     # --- eventi e tempo --------------------------------------------------------------------------------
+    def spazio(self) -> bool:
+        """La barra spaziatrice qui la usa già il gioco (ripete la domanda): il tasto arriva a gestisci()."""
+        return False
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if self.fine or self.festa > 0 or self.mostra > 0:

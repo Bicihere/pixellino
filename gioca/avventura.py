@@ -305,6 +305,10 @@ class Avventura(c.Scena):
             self.voce.dici(self.frase_della_casella())
 
     # --- eventi e tempo ---------------------------------------------------------------------------------
+    def guida_da_ripetere(self) -> str | None:
+        """La barra spaziatrice: dove si gioca adesso (prima entrava nella casella, come Invio)."""
+        return self.frase_della_casella()
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if self.fine:
@@ -321,7 +325,7 @@ class Avventura(c.Scena):
                 self.apri()                                      # la casella, o Pixellino che ci sta sopra
             elif any(self.rett_casella(i).collidepoint(evento.pos) for i in range(len(self.mondo["caselle"]))):
                 self.voce.dici(self.frase_della_casella())       # un'altra casella: dove si gioca adesso
-        elif evento.type == pygame.KEYDOWN and evento.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+        elif evento.type == pygame.KEYDOWN and evento.key in (pygame.K_RETURN, pygame.K_KP_ENTER):
             if self.completato():                                # la stella nuova, o l'ultima
                 self.parti(min(self.progressi.stelle() + 1, progressi.STELLE_AVVENTURA))
             else:

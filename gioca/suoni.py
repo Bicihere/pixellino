@@ -215,6 +215,10 @@ class Suoni(c.Scena):
             self.nuova_parola()
 
     # --- eventi e tempo --------------------------------------------------------------------------------
+    def guida_da_ripetere(self) -> str | None:
+        """La barra spaziatrice: Pixellino rilegge la frase con il buco."""
+        return self.parola.frase if getattr(self, "parola", None) else super().guida_da_ripetere()
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if self.fine or self.stato != "scegli":

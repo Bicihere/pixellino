@@ -29,7 +29,9 @@ I livelli in cui si scrive sono in fondo (servono le lettere della tastiera, dop
 
 **Pixellino guida** (richiesta del genitore, 31 dicembre): la funzione passo() sa sempre qual è la prossima
 cosa da fare. Nel primo giro di ogni livello con una cosa nuova Pixellino lo dice a voce passo dopo passo e una
-freccia indica dove toccare; negli altri giri lo fa se la bambina resta ferma (GUIDA_DOPO_S) o dopo tre sbagli.
+freccia indica dove toccare (al livello 3, il primo in cui si entra nelle cartelle, in tutti i giri); negli altri
+giri spiega subito i passi che nel livello non aveva ancora spiegato (Indietro), il resto se la bambina resta
+ferma (GUIDA_DOPO_S) o dopo tre sbagli. Con la barra spaziatrice Pixellino ripete che cosa fare e il passo.
 Il fumetto sopra Pixellino scrive sempre il nome del comando che si sta usando (Drag & drop, Doppio clic, Copia,
 Ctrl + V...), così la bambina impara anche le parole.
 
@@ -124,7 +126,12 @@ FRASI_DEL_LIVELLO = {2: "cartelle-finestra-nuovo", 4: "cartelle-dentro-nuovo", 5
                      12: "cartelle-rinomina-nuovo"}
 """Quello che spiega Pixellino all'inizio di un livello con una cosa nuova (contato da 0)."""
 GUIDATI = {0} | set(FRASI_DEL_LIVELLO)
-"""I livelli in cui il primo giro è guidato passo passo: il primo e quelli con una cosa nuova."""
+"""I livelli in cui il primo giro è guidato passo passo: il primo e quelli con una cosa nuova. Negli altri giri
+di questi livelli Pixellino spiega subito solo i passi che nel livello non ha ancora spiegato (Indietro, che al
+livello 3 serve dal secondo giro), il resto se la bambina resta ferma o sbaglia."""
+GUIDATI_SEMPRE = {2}
+"""I livelli guidati passo passo in tutti i giri: il livello 3, il primo in cui si entra nelle cartelle (il
+genitore, 1 gennaio 2027: dal secondo giro Pixellino aspettava troppo prima di spiegare)."""
 
 DRAG = ("Drag & drop", "trascina e lascia")
 TERMINI = {
@@ -522,6 +529,7 @@ class Cartelle(c.Scena):
         self.primo_drag = False         # il primo drag and drop: Pixellino lo chiama per nome
         self.cercata: Cosa | None = None
         self.mouse = (0, 0)
+        self._spiegate: tuple[int, set] = (self.livello, set())   # le frasi della guida già dette nel livello
         if self.sfida:
             intro = [self.frasi.testo("sfida-inizio"), self.frasi.testo("cartelle-sfida")]
         else:
@@ -575,6 +583,7 @@ class Cartelle(c.Scena):
         self.frasi_dette: set = set()
         self.ferma_detta = False
         self.detti_una_volta: set = set()               # le spiegazioni da dire una volta per giro
+        self.nuove_nel_giro: set = set()                # i passi spiegati per la prima volta in questo giro
         parti = list(prima or [])
         if self.d.modo == "scatole":
             self.prepara_scatole()
@@ -587,10 +596,11 @@ class Cartelle(c.Scena):
             self.compito = prepara_compito(self.livello, self.giro, self.caso)
             self.qui = self.radice
             parti.append(self.frase_compito())
-        passo = self.passo() if self.guida_attiva() else None
-        if passo:                                       # il primo passo, in coda alla spiegazione
+        passo = self.passo()
+        if passo and self.guida_attiva(passo):          # il primo passo, in coda alla spiegazione
             parti.append(self.frasi.testo(passo.frase, **passo.valori))
             self.frasi_dette.add(passo.chiave())
+            self.spiegato(passo)
         self.voce.dici(" ".join(p for p in parti if p))
 
     def frase_compito(self) -> str:
@@ -715,21 +725,39 @@ class Cartelle(c.Scena):
         return next((e for e in sottocartelle(self.radice) if e.nome == self.compito.nome), None)
 
     # --- la guida di Pixellino -------------------------------------------------------------------------
-    def guida_attiva(self) -> bool:
+    def spiegate(self) -> set:
+        """Le frasi della guida già dette in questo livello (si ricomincia cambiando livello)."""
+        if self._spiegate[0] != self.livello:
+            self._spiegate = (self.livello, set())
+        return self._spiegate[1]
+
+    def spiegato(self, passo: Passo) -> None:
+        """Pixellino ha detto il passo: se nel livello era nuovo, resta guidato (la freccia) per tutto il giro."""
+        if passo.frase not in self.spiegate():
+            self.spiegate().add(passo.frase)
+            self.nuove_nel_giro.add(passo.frase)
+
+    def guida_attiva(self, passo: Passo | None = None) -> bool:
         """Pixellino dice che cosa fare e la freccia lo indica: nel primo giro di un livello con una cosa nuova (e
-        sempre nel primo giro di una casella dell'avventura, dove il livello può essere uno mai visto), se la
-        bambina è ferma da un po', o dopo tre sbagli. Mai nella sfida."""
+        sempre nel primo giro di una casella dell'avventura, dove il livello può essere uno mai visto), in tutti i
+        giri dei livelli GUIDATI_SEMPRE, in quei livelli anche per un passo che non ha ancora spiegato (passo: se
+        manca, quello di adesso), se la bambina è ferma da un po', o dopo tre sbagli. Mai nella sfida."""
         if self.sfida or self.festa > 0:
             return False
-        primo = self.giro == 0 and (self.livello in GUIDATI or self.casella_avventura is not None)
-        return primo or self.tempo - self.ultima_azione >= GUIDA_DOPO_S or self.sbagli >= SBAGLI_PER_AIUTO
+        guidato = self.livello in GUIDATI or self.casella_avventura is not None
+        if guidato and (self.giro == 0 or self.livello in GUIDATI_SEMPRE):
+            return True
+        if self.tempo - self.ultima_azione >= GUIDA_DOPO_S or self.sbagli >= SBAGLI_PER_AIUTO:
+            return True
+        passo = passo or self.passo()
+        if not guidato or passo is None:
+            return False
+        return passo.frase not in self.spiegate() or passo.frase in self.nuove_nel_giro
 
     def aiuto(self) -> object | None:
         """Dove indica la freccia, quando la guida c'è."""
-        if not self.guida_attiva():
-            return None
         passo = self.passo()
-        return passo.bersaglio if passo else None
+        return passo.bersaglio if passo and self.guida_attiva(passo) else None
 
     def verso(self, meta: Cartella) -> Passo | None:
         """Per arrivare nella cartella 'meta': aprire la prossima cartella della strada, o tornare indietro."""
@@ -899,14 +927,15 @@ class Cartelle(c.Scena):
     def guida(self) -> None:
         """Pixellino dice il passo nuovo (una volta per giro, o di nuovo se la bambina resta ferma), quando ha
         finito di parlare e il mouse è fermo da un momento."""
-        if not self.guida_attiva() or self.voce.sta_parlando() or self.tempo - self.ultimo_evento < PAUSA_GUIDA_S:
+        if self.voce.sta_parlando() or self.tempo - self.ultimo_evento < PAUSA_GUIDA_S:
             return
         passo = self.passo()
-        if passo is None:
+        if passo is None or not self.guida_attiva(passo):
             return
         ferma = self.tempo - self.ultima_azione >= GUIDA_DOPO_S
         if passo.chiave() not in self.frasi_dette or (ferma and not self.ferma_detta):
             self.frasi_dette.add(passo.chiave())
+            self.spiegato(passo)
             self.ferma_detta = self.ferma_detta or ferma
             self.voce.dici(self.frasi.testo(passo.frase, **passo.valori))
 
@@ -982,6 +1011,25 @@ class Cartelle(c.Scena):
         return self.rett_icona(cella) if cella else None
 
     # --- il mouse e la tastiera ------------------------------------------------------------------------
+    def guida_da_ripetere(self) -> str | None:
+        """La barra spaziatrice: che cosa si deve fare (la cosa da cercare, o il compito) e il passo di adesso,
+        come nella guida (niente passo nella sfida)."""
+        if self.festa > 0:
+            return super().guida_da_ripetere()
+        if self.d.modo == "scatole":
+            compito = ""
+        elif self.d.modo == "trova":
+            compito = self.frasi.testo("cartelle-cerca-ancora", cosa=self.cercata.chi())
+        else:
+            compito = self.frase_compito()
+        passo = None if self.sfida else self.passo()
+        parti = [compito, self.frasi.testo(passo.frase, **passo.valori) if passo else ""]
+        return " ".join(p for p in parti if p) or super().guida_da_ripetere()
+
+    def spazio(self) -> bool:
+        """Mentre si scrive il nome di una cartella lo spazio è una lettera."""
+        return self.modifica is None and super().spazio()
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         if evento.type in (pygame.MOUSEBUTTONDOWN, pygame.KEYDOWN):
             self.ultima_azione = self.ultimo_evento = self.tempo

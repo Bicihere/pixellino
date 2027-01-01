@@ -355,6 +355,8 @@ class Navigazione:
         scena = self.scena
         if scena.casella_superata:                 # la festa della casella: si torna alla mappa
             return
+        if evento.type == pygame.KEYDOWN and evento.key == pygame.K_SPACE and scena.spazio():
+            return                                 # la barra spaziatrice: Pixellino ripete la sua guida
         if not scena.tocca_targhetta(evento):      # la targhetta del livello apre la scelta del livello
             scena.gestisci(evento)
 

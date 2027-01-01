@@ -340,6 +340,13 @@ class Programma(c.Scena):
         self.voce.dici(" ".join(p for p in parti if p))
 
     # --- eventi e tempo --------------------------------------------------------------------------------
+    def guida_da_ripetere(self) -> str:
+        """La barra spaziatrice: come si fa il programma, e la cosa nuova del livello se c'è."""
+        if self.sfida:
+            return self.frasi.testo("programma-sfida")
+        nuova = FRASI_DEL_LIVELLO.get(self.livello)
+        return " ".join(self.frasi.testo(f) for f in ("programma-inizio", nuova) if f)
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if self.fine or self.stato != "scrivi":

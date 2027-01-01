@@ -9,7 +9,8 @@ destra, raccogliendo i cuoricini. Ogni labirinto è nuovo e ha sempre una strada
 - livelli 13-15: una nuvola attraversa la strada, avanti e indietro: dove c'è lei non si passa, si aspetta che
   si sposti. Va di traverso alla strada giusta (vola sopra i muri) e può passare sopra Pixellino, così nessuna
   casella resta chiusa per sempre (1 gennaio 2027: prima andava lungo la strada e non entrava nella casella di
-  Pixellino, e in un corridoio non si superava più).
+  Pixellino, e in un corridoio non si superava più). Sopra la strada si ferma NUVOLA_SOSTA_S secondi: si passa
+  solo quando si sposta, per poco (sempre il 1 gennaio: senza fermarsi non era un ostacolo).
 
 Nel gioco normale non si perde mai. Con tutte le stelline si apre la **sfida** (comune.Sfida): il labirinto
 del livello 15 al buio, con la luce solo intorno a Pixellino, tutti i cuoricini da raccogliere prima della
@@ -34,6 +35,9 @@ LIVELLO_SFIDA = 14
 """La sfida è il labirinto del livello 15 (contato da 0)."""
 NUVOLA_PASSO_S = 0.75
 """Ogni quanto la nuvola si sposta di una casella."""
+NUVOLA_SOSTA_S = 2.5
+"""Quanto resta la nuvola sopra la strada giusta, prima di spostarsi: è un ostacolo vero, si passa solo nel
+momento in cui si sposta (il genitore, 1 gennaio 2027: passando di lì senza fermarsi non bloccava quasi mai)."""
 AVVISO_S = 2.5
 """Gli avvisi (porta chiusa, nuvola) non si ripetono più spesso di così."""
 
@@ -231,7 +235,10 @@ class Labirinto(c.Scena):
         self.cuori = set(self.caso.sample(libere, min(len(libere), d.cuori)))
         self.prese: set[str] = set()           # i colori delle chiavi prese
         self.nuvola_strada = self._strada_della_nuvola(speciali) if d.nuvola else []
-        self.nuvola_indice, self.nuvola_verso, self.nuvola_tempo = 0, 1, 0.0
+        giusta = set(strada(self.passaggi, (0, 0), self.casetta)) if self.nuvola_strada else set()
+        self.nuvola_ferma = [i for i, k in enumerate(self.nuvola_strada) if k in giusta]   # sopra la strada
+        self.nuvola_indice = self.nuvola_ferma[0] if self.nuvola_ferma else 0               # parte da lì
+        self.nuvola_verso, self.nuvola_tempo = 1, 0.0
         self.iniziale = (set(self.cuori), dict(self.chiavi))
         self.casella = (0, 0)
         self.disegnata = [0.0, 0.0]               # dove si vede Pixellino (scivola verso la casella)
@@ -285,7 +292,8 @@ class Labirinto(c.Scena):
         self.casella = (0, 0)
         self.disegnata = [0.0, 0.0]
         self.passi_rimasti = self.passi_concessi
-        self.nuvola_indice, self.nuvola_verso = 0, 1
+        self.nuvola_indice = self.nuvola_ferma[0] if self.nuvola_ferma else 0
+        self.nuvola_verso, self.nuvola_tempo = 1, 0.0
 
     @property
     def nuvola(self) -> tuple[int, int] | None:
@@ -356,6 +364,13 @@ class Labirinto(c.Scena):
             self.voce.dici(self.frasi.testo("labirinto-passi-finiti") + " " + self.frasi.testo("sfida-cuore"))
             self.riprova()
 
+    def guida_da_ripetere(self) -> str:
+        """La barra spaziatrice: che cosa si fa, e la cosa nuova del livello (porta, nuvola) se c'è."""
+        if self.sfida:
+            return self.frasi.testo("labirinto-buio")
+        nuova = FRASI_DEL_LIVELLO.get(self.livello + 1)
+        return " ".join(self.frasi.testo(f) for f in ("labirinto-inizio", nuova) if f)
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)                   # tasto casa ed Esc
         if evento.type == pygame.KEYDOWN and evento.key in DIREZIONI:
@@ -377,7 +392,8 @@ class Labirinto(c.Scena):
             self.disegnata[i] += (meta - self.disegnata[i]) * min(1.0, secondi * 14)
         if self.nuvola_strada:
             self.nuvola_tempo += secondi
-            if self.nuvola_tempo >= NUVOLA_PASSO_S:
+            ferma = NUVOLA_SOSTA_S if self.nuvola_indice in self.nuvola_ferma else NUVOLA_PASSO_S
+            if self.nuvola_tempo >= ferma:
                 self.nuvola_tempo = 0.0
                 self._sposta_nuvola()
         if self.arrivato > 0:

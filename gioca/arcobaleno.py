@@ -666,6 +666,13 @@ class Arcobaleno(c.Scena):
         scrivi_senza_premere(self.file_impostazioni, self.senza_premere)
         self.voce.dici(self.frasi.testo("arcobaleno-facile-si" if self.senza_premere else "arcobaleno-facile-no"))
 
+    def guida_da_ripetere(self) -> str:
+        """La barra spaziatrice: come si disegna l'arcobaleno, e la cosa nuova del livello se c'è."""
+        if self.sfida:
+            return self.frasi.testo("arcobaleno-sfida")
+        nuova = FRASI_DEL_LIVELLO.get(self.livello)
+        return " ".join(self.frasi.testo(f) for f in (self.frase("arcobaleno-inizio"), nuova) if f)
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if self.fine:

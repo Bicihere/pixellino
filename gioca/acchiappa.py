@@ -158,6 +158,10 @@ class Acchiappa(c.Scena):
                     break
 
     # --- i clic ----------------------------------------------------------------------------------------
+    def guida_da_ripetere(self) -> str:
+        """La barra spaziatrice: che cosa si fa."""
+        return self.frasi.testo("acchiappa-inizio")
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if evento.type != pygame.MOUSEBUTTONDOWN or evento.button != 1 or self.fine:

@@ -455,6 +455,23 @@ class VoceMuta:
         pass
 
 
+class VoceCheRicorda:
+    """La voce vista da una schermata: come quella vera, ma ricorda l'ultima frase detta (per la barra
+    spaziatrice, Scena.guida_da_ripetere)."""
+
+    def __init__(self, vera):
+        self._vera = vera
+        self.ultima = ""
+
+    def dici(self, testo: str) -> None:
+        if testo:
+            self.ultima = testo
+        self._vera.dici(testo)
+
+    def __getattr__(self, nome):
+        return getattr(self._vera, nome)
+
+
 class ProgressiCasella:
     """I progressi visti da un gioco partito da una casella dell'avventura: si leggono quelli veri, ma niente
     si scrive (la modalità avventura è separata da "Scegli il gioco", deciso con il genitore il 28 dicembre). Un
@@ -488,7 +505,7 @@ class Scena:
     """Una schermata dei giochi (menu o gioco). 'fine' diventa True quando si torna indietro."""
 
     def __init__(self, risorse: Risorse, voce: Voce, frasi: Frasi):
-        self.risorse, self.voce, self.frasi = risorse, voce, frasi
+        self.risorse, self.voce, self.frasi = risorse, VoceCheRicorda(voce), frasi
         self.fine = False
         self.casa = TastoCasa()
         self.premio = Premio()
@@ -608,6 +625,23 @@ class Scena:
     def gestisci(self, evento: pygame.event.Event) -> None:
         if self.casa.premuto(evento) or (evento.type == pygame.KEYDOWN and evento.key == pygame.K_ESCAPE):
             self.fine = True
+
+    def guida_da_ripetere(self) -> str | None:
+        """Che cosa ridice Pixellino con la barra spaziatrice: la guida di quello che si sta facendo. I giochi
+        che sanno dirla meglio (che cosa cercare, la domanda, il passo da fare) la cambiano; qui è l'ultima frase
+        detta in questa schermata."""
+        return getattr(self.voce, "ultima", "") or None
+
+    def spazio(self) -> bool:
+        """La barra spaziatrice, in tutti i giochi (il genitore, 1 gennaio 2027): Pixellino ripete la sua guida.
+        Mentre parla non ricomincia (premendola tante volte non ripartirebbe di continuo). True se lo spazio è
+        servito a questo; i giochi in cui lo spazio serve ad altro (per scrivere, o perché ripetono già a modo
+        loro) restituiscono False e il tasto arriva a gestisci()."""
+        if not self.voce.sta_parlando():
+            testo = self.guida_da_ripetere()
+            if testo:
+                self.voce.dici(testo)
+        return True
 
     def aggiorna(self, secondi: float) -> None:
         pass

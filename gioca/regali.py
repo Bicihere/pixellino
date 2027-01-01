@@ -314,6 +314,10 @@ class Regali(c.Scena):
                 return i
         return None
 
+    def guida_da_ripetere(self) -> str | None:
+        """La barra spaziatrice: che cosa si cerca nei pacchi (o, finito il giro, l'ultima frase)."""
+        return self.frase_cerca() if self.cercati else super().guida_da_ripetere()
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if self.fine or self.festa > 0 or evento.type != pygame.MOUSEBUTTONDOWN:

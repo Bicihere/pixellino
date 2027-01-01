@@ -440,17 +440,32 @@ class LabirintoCurvaESfida(unittest.TestCase):
         gioco.casella = vicina
         self.assertFalse(gioco.muovi((nuvola[0] - vicina[0], nuvola[1] - vicina[1])))
         self.assertEqual(voce.dette[-1], gioco.frasi.testo("labirinto-nuvola-ferma"))
-        for _ in range(3):                                                     # si sposta e la lascia libera
-            gioco.aggiorna(labirinto.NUVOLA_PASSO_S)
+        self.assertIn(nuvola, labirinto.strada(gioco.passaggi, (0, 0), gioco.casetta))   # parte sopra la strada
+        gioco.aggiorna(labirinto.NUVOLA_SOSTA_S - 0.1)                        # e ci resta un po'
+        self.assertEqual(gioco.nuvola, nuvola)
+        gioco.aggiorna(0.2)                                                    # poi si sposta e la lascia libera
         self.assertNotEqual(gioco.nuvola, nuvola)
         self.assertTrue(gioco.muovi((nuvola[0] - vicina[0], nuvola[1] - vicina[1])))
         gioco.casella = nuvola                          # può passare sopra Pixellino, che da sotto esce
         visitate = set()
-        for _ in range(12):
-            gioco.aggiorna(labirinto.NUVOLA_PASSO_S)
+        for _ in range(60):
+            gioco.aggiorna(0.25)
             visitate.add(gioco.nuvola)
         self.assertEqual(visitate, set(gioco.nuvola_strada))
         gioco.disegna(pygame.display.get_surface())
+
+    def test_la_nuvola_e_un_ostacolo_vero(self):
+        """Il genitore, 1 gennaio 2027: passando di lì la nuvola non bloccava quasi mai. Sopra la strada giusta
+        ci sta almeno metà del tempo."""
+        for seme in range(20):
+            progressi_vuoti().livello_completato("labirinto", 12)
+            gioco, _voce = scena(labirinto.Labirinto, tieni_progressi=True, caso=random.Random(seme))
+            giusta = set(labirinto.strada(gioco.passaggi, (0, 0), gioco.casetta))
+            sopra = 0
+            for _ in range(400):                                              # 40 secondi
+                gioco.aggiorna(0.1)
+                sopra += gioco.nuvola in giusta
+            self.assertGreaterEqual(sopra, 200, seme)
 
     def test_aspettando_la_nuvola_si_arriva_sempre(self):
         """Chi segue la strada e, contro la nuvola o una porta, aspetta, arriva sempre a casa (prima la nuvola
@@ -1534,13 +1549,48 @@ class Cartelle(unittest.TestCase):
         self.assertEqual(voce.dette[-1], "Bravissima! " + self.frasi.testo("cartelle-trovata", cosa=cercata.chi()))
         self.festa_finita(gioco)                              # un'altra cosa, nelle stesse cartelle
         self.assertFalse(gioco.cercata.uguale(cercata))
-        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-cerca-ancora", cosa=gioco.cercata.chi()))
-        self.assertIs(gioco.qui, giusta)
-        self.assertIsNone(gioco.aiuto())
-        gioco.aggiorna(cartelle.GUIDA_DOPO_S + 0.1)           # ferma da un po': la guida torna
-        self.assertIsNotNone(gioco.aiuto())
+        self.assertIs(gioco.qui, giusta)                      # il livello 3 è guidato anche nei giri dopo:
+        passo = gioco.passo()                                 # il primo passo subito, senza aspettare
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-cerca-ancora", cosa=gioco.cercata.chi()) + " "
+                         + self.frasi.testo(passo.frase, **passo.valori))
+        self.assertIs(gioco.aiuto(), passo.bersaglio)
         gioco.gestisci(tasto(pygame.K_BACKSPACE))             # anche con il tasto Backspace si torna indietro
         self.assertIs(gioco.qui, gioco.radice)
+
+    def giro_senza_sbagli(self, gioco):
+        """Fa il giro seguendo i passi di Pixellino, senza sbagli, fino al giro dopo."""
+        giro = gioco.giro
+        for _ in range(12):
+            if gioco.giro != giro or gioco.festa > 0 or gioco.anteprima is not None:
+                for _ in range(20):                           # l'anteprima, poi la festa, poi il giro nuovo
+                    if gioco.giro != giro and gioco.festa == 0:
+                        return
+                    gioco.aggiorna(0.5)
+                self.fail("la festa non finisce")
+            passo = gioco.passo()
+            if passo.bersaglio == "indietro":
+                gioco.gestisci(premi(cartelle.rett_indietro().center))
+            else:
+                self.doppio(gioco, passo.bersaglio)
+            gioco.aggiorna(cartelle.PAUSA_GUIDA_S + 0.1)      # il tempo di dire il passo dopo
+        self.fail("il giro non finisce")
+
+    def test_un_passo_mai_spiegato_si_spiega_subito(self):
+        """Nei livelli con una cosa nuova, dopo il primo giro, un passo che Pixellino non ha ancora spiegato nel
+        livello (qui Indietro, al livello 5) lo spiega subito; quelli già spiegati aspettano che la bambina resti
+        ferma."""
+        provati = 0
+        for seme in range(30):
+            gioco, voce = self.al_livello(5, seme=seme)
+            self.giro_senza_sbagli(gioco)
+            passo = gioco.passo()
+            if passo.frase == "cartelle-guida-indietro":
+                self.assertTrue(voce.dette[-1].endswith(self.frasi.testo("cartelle-guida-indietro")), seme)
+                self.assertEqual(gioco.aiuto(), "indietro")
+                provati += 1
+            else:                                              # un passo già spiegato: aspetta
+                self.assertIsNone(gioco.aiuto(), seme)
+        self.assertGreater(provati, 0)
 
     def test_l_aiuto_e_le_cartelle_dentro(self):
         gioco, voce = self.al_livello(5, seme=3)
@@ -1717,9 +1767,8 @@ class Cartelle(unittest.TestCase):
         k = gioco.compito
         self.assertEqual(k.tipo, "ripesca")
         persa = k.elemento
-        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-ripesca", cosa=persa.chi().capitalize()))
-        gioco.aggiorna(cartelle.GUIDA_DOPO_S + 0.1)
-        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-guida-apri-cestino"))
+        self.assertEqual(voce.dette[-1], self.frasi.testo("cartelle-ripesca", cosa=persa.chi().capitalize()) + " "
+                         + self.frasi.testo("cartelle-guida-apri-cestino"))   # mai spiegato: subito
         self.doppio(gioco, k.cestino())
         self.assertEqual(gioco.voci_menu(persa), [("Ripristina", True)])
         self.menu(gioco, persa, "Ripristina")
@@ -3606,3 +3655,55 @@ class ProgressiDelGenitore(unittest.TestCase):
         self.assertIn("completato", d("Il regno incantato", 12, 12, 0, 3, True))
         self.assertIn("stelle conquistate: 2 su 3. Stella 3", d("Il regno incantato", 4, 12, 0, 3, False, 2, 3))
 
+
+
+class BarraSpaziatrice(unittest.TestCase):
+    """La barra spaziatrice, in tutti i giochi: Pixellino ripete la sua guida (il genitore, 1 gennaio 2027)."""
+
+    def setUp(self):
+        self.frasi = comune.Frasi(nome="Sofia")
+
+    def spazio(self, gioco, voce):
+        """Lo spazio come arriva dal programma dei giochi (gioca.Navigazione): la frase detta, o None."""
+        prima = len(voce.dette)
+        gioca.Navigazione(gioco, gioco.risorse, voce, self.frasi).evento(tasto(pygame.K_SPACE, " "))
+        return voce.dette[-1] if len(voce.dette) > prima else None
+
+    def test_ogni_gioco_ripete_la_sua_guida(self):
+        for classe, attesa in ((acchiappa.Acchiappa, "acchiappa-inizio"), (labirinto.Labirinto, "labirinto-inizio"),
+                               (arcobaleno.Arcobaleno, None), (programma.Programma, "programma-inizio"),
+                               (regali.Regali, None), (suoni.Suoni, None), (esplora.Esplora, "esplora-inizio"),
+                               (avventura.Avventura, None), (gioca.Menu, "gioca-benvenuto")):
+            gioco, voce = scena(classe, caso=random.Random(2)) if classe not in (avventura.Avventura, gioca.Menu) \
+                else scena(classe)
+            detta = self.spazio(gioco, voce)
+            self.assertTrue(detta, classe.__name__)
+            if attesa:
+                self.assertTrue(detta.startswith(self.frasi.testo(attesa)), (classe.__name__, detta))
+        gioco, voce = scena(suoni.Suoni, caso=random.Random(2))
+        self.assertEqual(self.spazio(gioco, voce), gioco.parola.frase)      # la frase con il buco
+        gioco, voce = scena(avventura.Avventura)
+        self.assertEqual(self.spazio(gioco, voce), gioco.frase_della_casella())   # non entra più nella casella
+        self.assertIs(gioco.prossima, None)
+
+    def test_mentre_parla_non_ricomincia(self):
+        gioco, voce = scena(acchiappa.Acchiappa, caso=random.Random(2))
+        voce.parla = True
+        self.assertIsNone(self.spazio(gioco, voce))
+
+    def test_dove_lo_spazio_serve_al_gioco(self):
+        gioco, voce = scena(colonnina.Colonnina, caso=random.Random(2))
+        self.assertEqual(self.spazio(gioco, voce), gioco.domanda())       # lo ripete la Colonnina, a modo suo
+        self.assertFalse(gioco.spazio())
+        gioco, voce = scena(lettere.Lettere, caso=random.Random(2))
+        self.assertFalse(gioco.spazio())
+
+    def test_le_cartelle_ripetono_il_compito_e_il_passo(self):
+        progressi_vuoti().livello_completato("cartelle", 2)
+        gioco, voce = scena(cartelle.Cartelle, tieni_progressi=True, caso=random.Random(4), livello=3)
+        passo = gioco.passo()
+        self.assertEqual(self.spazio(gioco, voce),
+                         self.frasi.testo("cartelle-cerca-ancora", cosa=gioco.cercata.chi()) + " "
+                         + self.frasi.testo(passo.frase, **passo.valori))
+        gioco.modifica = cartelle.Modifica(gioco.radice.dentro[0], "Gatti")   # mentre si scrive un nome
+        self.assertFalse(gioco.spazio())

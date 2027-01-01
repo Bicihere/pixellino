@@ -216,6 +216,10 @@ class Lettere(c.Scena):
         nome = NOMI.get(self.atteso().lower(), self.atteso())
         self.voce.dici(self.frasi.testo("lettera-sbagliata", lettera=nome))
 
+    def spazio(self) -> bool:
+        """La barra spaziatrice qui la usa già il gioco (ripete la consegna, o scrive lo spazio quando tocca a lui): il tasto arriva a gestisci()."""
+        return False
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if evento.type != pygame.KEYDOWN:

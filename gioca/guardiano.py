@@ -236,6 +236,10 @@ class Guardiano(c.Scena):
         self.voce.dici(self.frasi.testo("guardiano-soluzione", risposta=self.risposta_detta()))
 
     # --- eventi e tempo ---------------------------------------------------------------------------------
+    def spazio(self) -> bool:
+        """La barra spaziatrice qui la usa già il gioco (ripete l'indovinello): il tasto arriva a gestisci()."""
+        return False
+
     def gestisci(self, evento: pygame.event.Event) -> None:
         super().gestisci(evento)
         if self.fine:
