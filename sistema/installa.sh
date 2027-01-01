@@ -51,11 +51,29 @@ if [ -n "$IN_AVVIO$IMMAGINE" ] && [ ! -e "$POLICY" ]; then
 	trap togli_policy EXIT
 fi
 
+# Debian fa da solo i suoi aggiornamenti (apt-daily, unattended-upgrades), spesso poco dopo l'accensione, proprio
+# quando il genitore tocca "Aggiorna il sistema": apt si fermava con "Impossibile impostare il blocco" e
+# l'aggiornamento risultava non riuscito (prova dell'aggiornamento alla versione-44). Si aspetta che finiscano,
+# al massimo 10 minuti (sono servizi oneshot: mentre lavorano sono "activating"); in più apt aspetta il blocco.
+aspetta_apt() {
+	[ -z "$IMMAGINE" ] || return 0
+	n=0
+	while [ "$n" -lt 120 ] && systemctl show -p ActiveState --value apt-daily.service apt-daily-upgrade.service \
+		2>/dev/null | grep -q -x -e activating -e active -e deactivating; do
+		[ "$n" -gt 0 ] || echo "Aspetto che finiscano gli aggiornamenti automatici di Debian..."
+		n=$((n + 1))
+		sleep 5
+	done
+}
+APT_ATTESA="-o DPkg::Lock::Timeout=600"
+
+aspetta_apt
 apt-get update
 # shellcheck disable=SC2086 # l'elenco va diviso in parole
-apt-get install -y $PACCHETTI
+apt-get $APT_ATTESA install -y $PACCHETTI
 # Voce femminile italiana; i pacchetti raccomandati non servono
-apt-get install -y --no-install-recommends festival festvox-italp16k
+# shellcheck disable=SC2086
+apt-get $APT_ATTESA install -y --no-install-recommends festival festvox-italp16k
 
 if [ -n "$IN_AVVIO" ]; then
 	togli_policy
@@ -351,4 +369,7 @@ versione=$(git -C .. describe --tags --exact-match --match 'versione-*' 2>/dev/n
 install -d -m 755 /etc/giochi
 echo "$versione" >/etc/giochi/versione
 
+# aggiorna-sistema, dopo questo script, fa "apt-get upgrade": quello delle versioni fino alla 43 non aspetta il
+# blocco, quindi si aspetta qui che Debian abbia finito i suoi aggiornamenti
+aspetta_apt
 echo "Fatto. Per applicare: sudo systemctl restart lightdm (oppure riavvia)."
