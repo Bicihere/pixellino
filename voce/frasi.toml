@@ -3,7 +3,7 @@
 # possono correggere qui. Campi:
 #   id      come la schermata trova la frase, unico
 #   testo   cosa dice Pixellino (con la punteggiatura che serve all'intonazione); {nome} diventa il nome
-#           di chi gioca, o sparisce se non c'è; [pausa] è un silenzio di mezzo secondo (per staccare
+#           di chi gioca, o sparisce se non c'è; [pausa] è un silenzio di 3 decimi di secondo (per staccare
 #           la lettera da dire: voce_pixellino.py), [en] ... [it] un pezzo in inglese
 #   quando  in che momento lo dice
 #   stato   detta  = la schermata la dice

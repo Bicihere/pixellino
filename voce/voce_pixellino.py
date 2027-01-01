@@ -104,7 +104,7 @@ def senza_silenzio(x: np.ndarray, frequenza: int, soglia: float = 0.02, margine_
 
 SEGNO_LINGUA = re.compile(r"\[(it|en|pausa)\]")
 PAUSA_FRA_LINGUE_S = 0.15
-PAUSA_MARCATA_S = 0.5
+PAUSA_MARCATA_S = 0.3
 """Il silenzio di "[pausa]"."""
 
 # Parole inglesi che si usano in italiano: la voce italiana le leggerebbe all'italiana ("file" come "fìle",
