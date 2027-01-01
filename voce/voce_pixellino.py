@@ -15,6 +15,8 @@ Le frasi possono avere pezzi in inglese (gli indovinelli in inglese del guardian
 "Ecco un indovinello in inglese! [en] What am I? [it] Scrivi la risposta." Ogni pezzo si dice con la sua voce
 (l'inglese con una voce inglese di Piper, se c'è; se no con quella italiana) e i pezzi diventano un suono solo,
 con lo stesso effetto: una frase nuova interrompe quella in corso, quindi non si possono mandare separati.
+Allo stesso modo "[pausa]" è un silenzio di PAUSA_MARCATA_S: "Premi la lettera [pausa] bi!" (il genitore, 1
+gennaio 2027: la lettera detta attaccata alla frase si perdeva).
 """
 
 from __future__ import annotations
@@ -100,8 +102,10 @@ def senza_silenzio(x: np.ndarray, frequenza: int, soglia: float = 0.02, margine_
     return x[max(0, forte[0] - margine):forte[-1] + 1 + margine]
 
 
-SEGNO_LINGUA = re.compile(r"\[(it|en)\]")
+SEGNO_LINGUA = re.compile(r"\[(it|en|pausa)\]")
 PAUSA_FRA_LINGUE_S = 0.15
+PAUSA_MARCATA_S = 0.5
+"""Il silenzio di "[pausa]"."""
 
 # Parole inglesi che si usano in italiano: la voce italiana le leggerebbe all'italiana ("file" come "fìle",
 # osservazione del genitore, 1 gennaio 2027); qui si scrivono come si dicono. Vale per i giochi e per i video.
@@ -118,10 +122,13 @@ def pronuncia(testo: str) -> str:
 
 
 def pezzi_per_lingua(testo: str) -> list[tuple[str, str]]:
-    """I pezzi della frase con la loro lingua: "Ciao [en] hello [it] ciao" → it "Ciao", en "hello", it "ciao"."""
+    """I pezzi della frase con la loro lingua: "Ciao [en] hello [it] ciao" → it "Ciao", en "hello", it "ciao".
+    "[pausa]" diventa il pezzo ("pausa", "") e la lingua resta quella di prima."""
     pezzi, lingua = [], "it"
     for k, parte in enumerate(SEGNO_LINGUA.split(testo)):
-        if k % 2:
+        if k % 2 and parte == "pausa":
+            pezzi.append(("pausa", ""))
+        elif k % 2:
             lingua = parte
         elif parte.strip():
             pezzi.append((lingua, parte.strip()))
@@ -176,7 +183,11 @@ class VocePixellino:
         config = SynthesisConfig(length_scale=r.tono * r.velocita)
         lento = SynthesisConfig(length_scale=r.tono * r.velocita * r.lento_inglese)
         frequenza, parti = None, []
+        pausa = False
         for lingua, pezzo in pezzi_per_lingua(testo) or [("it", testo)]:
+            if lingua == "pausa":
+                pausa = True
+                continue
             fatto = self._pezzo_inglese(pezzo, lento) if lingua == "en" else self._sintesi(lingua, pronuncia(pezzo), config)
             if fatto is None:
                 continue
@@ -186,7 +197,8 @@ class VocePixellino:
             elif sua != frequenza:                 # voci con frequenze diverse: tutto alla prima
                 y = np.interp(np.arange(0, len(y), sua / frequenza), np.arange(len(y)), y)
             if parti:
-                parti.append(np.zeros(int(frequenza * PAUSA_FRA_LINGUE_S)))
+                parti.append(np.zeros(int(frequenza * (PAUSA_MARCATA_S if pausa else PAUSA_FRA_LINGUE_S))))
+            pausa = False
             parti.append(y)
         x = np.concatenate(parti)
         x = alza_tono(x, r.tono)

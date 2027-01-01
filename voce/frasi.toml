@@ -3,7 +3,8 @@
 # possono correggere qui. Campi:
 #   id      come la schermata trova la frase, unico
 #   testo   cosa dice Pixellino (con la punteggiatura che serve all'intonazione); {nome} diventa il nome
-#           di chi gioca, o sparisce se non c'è
+#           di chi gioca, o sparisce se non c'è; [pausa] è un silenzio di mezzo secondo (per staccare
+#           la lettera da dire: voce_pixellino.py), [en] ... [it] un pezzo in inglese
 #   quando  in che momento lo dice
 #   stato   detta  = la schermata la dice
 #           futura = per i mini giochi o altre idee non ancora fatte
@@ -570,13 +571,13 @@ stato = "detta"
 
 [[frase]]
 id = "premi-lettera"
-testo = "Premi la lettera {lettera}!"
+testo = "Premi la lettera [pausa] {lettera}!"
 quando = "Premi la lettera: compare una lettera nuova ({lettera} è il suo nome: a, bi, ci...); con lo spazio si risente"
 stato = "detta"
 
 [[frase]]
 id = "lettera-sbagliata"
-testo = "Quasi! Cerca la lettera {lettera}."
+testo = "Quasi! Cerca la lettera [pausa] {lettera}."
 quando = "Premi la lettera: tasto sbagliato"
 stato = "detta"
 
@@ -638,7 +639,7 @@ stato = "detta"
 
 [[frase]]
 id = "scrivi-sillaba"
-testo = "Scrivi la sillaba {sillaba}!"
+testo = "Scrivi la sillaba [pausa] {sillaba}!"
 quando = "Premi la lettera: la sillaba da scrivere"
 stato = "detta"
 

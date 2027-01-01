@@ -15,6 +15,8 @@ averla caricata su GitHub: per una correzione si fa una versione nuova.
   in tutti i giri, non solo nel primo: Pixellino spiega subito, senza aspettare che la bambina resti ferma
   (dal secondo giro serve Indietro, che prima spiegava solo dopo 8 secondi). Negli altri livelli con una cosa
   nuova, un passo mai spiegato (come aprire il cestino per ripescare) lo spiega subito.
+- **Premi la lettera:** Pixellino fa una piccola pausa prima della lettera («Premi la lettera… bi!»), così la
+  lettera non si perde attaccata alla frase; lo stesso con le sillabe.
 - **Labirinto, livelli 13-15:** la nuvola si ferma sopra la strada per due secondi e mezzo e si sposta solo per
   poco: adesso è un ostacolo vero, bisogna aspettare il momento giusto per passare.
 

@@ -87,7 +87,7 @@ def tearDownModule():
 class Frasi(unittest.TestCase):
     def test_segnaposto_e_nome(self):
         frasi = comune.Frasi(nome="Sofia")
-        self.assertEqual(frasi.testo("premi-lettera", lettera="bi"), "Premi la lettera bi!")
+        self.assertEqual(frasi.testo("premi-lettera", lettera="bi"), "Premi la lettera [pausa] bi!")
         self.assertEqual(frasi.testo("brava"), "Bravissima!")
         self.assertEqual(frasi.testo("frase-che-non-esiste"), "")
 
@@ -95,7 +95,7 @@ class Frasi(unittest.TestCase):
         frasi = comune.Frasi(nome="Luca", maschile=True)
         self.assertEqual(frasi.testo("brava"), "Bravissimo!")
         self.assertEqual(frasi.testo("bentornata"), "Bentornato Luca! Vuoi fare un altro gioco?")
-        self.assertEqual(frasi.testo("premi-lettera", lettera="bi"), "Premi la lettera bi!")  # uguale per tutti
+        self.assertEqual(frasi.testo("premi-lettera", lettera="bi"), "Premi la lettera [pausa] bi!")  # uguale per tutti
 
     def test_il_genere_dal_file_o_dalla_variabile(self):
         with tempfile.TemporaryDirectory() as cartella:
@@ -3586,6 +3586,9 @@ class Guardiano(unittest.TestCase):
         self.assertEqual(voce_pixellino.pezzi_per_lingua("Ecco! [en] What am I? [it] Scrivi."),
                          [("it", "Ecco!"), ("en", "What am I?"), ("it", "Scrivi.")])
         self.assertEqual(voce_pixellino.pezzi_per_lingua("Solo italiano."), [("it", "Solo italiano.")])
+        self.assertEqual(voce_pixellino.pezzi_per_lingua("Premi la lettera [pausa] bi!"),   # la lettera staccata
+                         [("it", "Premi la lettera"), ("pausa", ""), ("it", "bi!")])
+        self.assertEqual(voce_pixellino.pezzi_per_lingua("[en] one [pausa] two"), [("en", "one"), ("pausa", ""), ("en", "two")])
         self.assertEqual(voce_pixellino.pronuncia("File: il file nuovo, i file, la fila, profile."),
                          "Fail: il fail nuovo, i fail, la fila, profile.")   # "file" all'inglese
         self.assertEqual(voce_pixellino.Regolazioni().lento_inglese, 2.0)   # l'inglese a metà velocità
