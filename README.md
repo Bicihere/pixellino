@@ -110,10 +110,10 @@ registrazioni di Cori Samuel per [LibriVox](https://librivox.org).
 
 ## Che cosa serve
 
-- un PC a 64 bit con **20 GB liberi** sul disco (bastano 15) e almeno 3 GB di memoria;
-- **internet** durante l'installazione, che scarica i giochi: con il cavo di rete o con il Wi-Fi;
-- una **chiavetta USB** da almeno 1 GB, che verrà cancellata;
-- circa un'ora.
+- un PC a 64 bit con almeno 3 GB di memoria e **30 GB liberi** sul disco: Pixellino se ne prende 20, e al
+  sistema che c'è già ne restano sempre almeno 10 liberi;
+- una **chiavetta USB** da almeno 4 GB, che verrà cancellata;
+- circa mezz'ora. Internet non serve: sulla chiavetta c'è già tutto.
 
 Pixellino non si può installare accanto a Debian o ai sistemi che si avviano dalla stessa cartella (LMDE,
 MX Linux): l'installazione se ne accorge e si ferma senza cambiare nulla.
@@ -130,19 +130,18 @@ La guida completa, passo per passo e con le soluzioni ai problemi più comuni, �
 1. **Scarica il file** `pixellino-versione-N.iso` dalla pagina
    **[Releases](https://github.com/Bicihere/pixellino/releases/latest)** di questo progetto, nella sezione
    "Assets" (non "Source code", che è il codice).
-2. **Fai spazio sul disco:** riduci di 20 GB la partizione del sistema che c'è già. Su Windows si fa da
-   Gestione disco, su Linux con GParted da una chiavetta live. Prima fai una copia dei documenti importanti.
-   Su Windows procurati anche la chiave di ripristino di BitLocker e spegni l'avvio rapido.
-3. **Prepara la chiavetta:** scrivi il file sulla chiavetta così com'è, con "Scrittura immagine USB" su Linux
-   Mint o con Rufus su Windows (modalità DD).
-4. **Installa:** avvia il PC dalla chiavetta (la voce con "UEFI" nel nome) e scegli **Installa Pixellino**.
-   Dopo un breve promemoria, l'installazione chiede solo dove metterlo (**"Installa Pixellino accanto a
-   ..."**) e la password del genitore. Il nome utente del genitore è sempre `genitore`, già scelto nella
-   schermata di accesso.
-5. **Primo avvio:** parte da sola una procedura guidata che chiede chi giocherà (un bambino o una bambina)
-   e il suo nome, i minuti di gioco
-   (feriali e fine settimana), l'orario e una password per le impostazioni di "Esercizi". Poi installa i giochi
-   in circa mezz'ora e riavvia.
+2. **Prima di cominciare:** fai una copia dei documenti importanti. Accanto a Windows togli BitLocker, se
+   c'è, e spegni l'avvio rapido (la guida spiega come).
+3. **Prepara la chiavetta:** scrivi il file sulla chiavetta così com'è, con **Rufus** da Windows (modalità DD)
+   o con **Balena Etcher** da Mac o da Linux.
+4. **Prova o installa:** avvia il PC dalla chiavetta (la voce con "UEFI" nel nome). Con **Prova Pixellino** i
+   giochi partono dalla chiavetta, senza installare niente; **Installa Pixellino** apre l'installazione.
+   Scegli **Installare a fianco**, tocca la partizione del tuo sistema e trascina la barra tutta a sinistra:
+   Pixellino si prende 20 GB e il resto resta al tuo sistema. Poi la password del genitore, e in un quarto
+   d'ora è installato. Alla fine togli la chiavetta e premi Invio.
+5. **Primo avvio:** Pixellino chiede, con il mouse, chi giocherà (un bambino o una bambina) e il suo nome, i
+   minuti di gioco (feriali e fine settimana), l'orario e una password per le impostazioni di "Esercizi".
+   Poi mostra il codice di recupero e riavvia.
 
 Da quel momento, a ogni accensione compare il menu dei sistemi: per i giochi si sceglie **Pixellino**,
 altrimenti dopo 10 secondi parte il sistema di sempre.
@@ -208,16 +207,23 @@ documenti importanti.
 <details>
 <summary><b>Il mio PC va bene?</b></summary>
 
-Serve un PC a 64 bit, fisso o portatile, con almeno 3 GB di memoria e 20 GB liberi sul disco. Non serve un PC
+Serve un PC a 64 bit, fisso o portatile, con almeno 3 GB di memoria e 30 GB liberi sul disco. Non serve un PC
 potente: Pixellino è un buon modo per dare nuova vita a un computer vecchio. Sui Mac non è stato provato.
 
 </details>
 <details>
 <summary><b>Serve internet?</b></summary>
 
-Solo al genitore: durante l'installazione, per scaricare i giochi, e poi per gli aggiornamenti; va bene il
-cavo di rete o il Wi-Fi. I programmi del
-bambino, invece, non possono collegarsi a internet in nessun caso.
+Solo al genitore, per gli aggiornamenti: va bene il cavo di rete o il Wi-Fi. L'installazione non ne ha
+bisogno, perché sulla chiavetta c'è già tutto. I programmi del bambino, invece, non possono collegarsi a
+internet in nessun caso.
+
+</details>
+<details>
+<summary><b>Posso provarlo prima di installarlo?</b></summary>
+
+Sì: avvia il PC dalla chiavetta e scegli **Prova Pixellino**. I giochi partono dalla chiavetta, senza toccare
+il disco; niente viene salvato. Se piace, il pulsante **Installa Pixellino** in alto a destra lo installa.
 
 </details>
 <details>

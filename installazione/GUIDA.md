@@ -13,88 +13,85 @@ senza cambiare nulla.
 Servono:
 
 - il computer, acceso almeno una volta con il suo sistema di sempre;
-- internet, con il cavo di rete o con il Wi-Fi (l'installazione scarica i giochi): il cavo, se c'è, è più
-  semplice e veloce;
-- una chiavetta USB da almeno 1 GB (verrà cancellata) e il file `pixellino-versione-N.iso`, che si scarica
-  dalla pagina [Releases](https://github.com/Bicihere/pixellino/releases/latest) di Pixellino, nella sezione
-  "Assets" (non "Source code", che è il codice);
-- circa un'ora.
+- una chiavetta USB da almeno 4 GB (verrà cancellata) e il file `pixellino-versione-N.iso` (circa 1,4 GB),
+  che si scarica dalla pagina [Releases](https://github.com/Bicihere/pixellino/releases/latest) di Pixellino,
+  nella sezione "Assets" (non "Source code", che è il codice);
+- circa mezz'ora. **Internet non serve:** sulla chiavetta c'è già tutto, giochi compresi.
 
-## 1. Fare spazio sul disco (una volta sola)
+## 1. Prima di cominciare
 
-Servono **20 GB liberi** sul disco dell'altro sistema (bastano anche 15; sotto i 10 l'installazione si
-ferma). Pixellino appena installato ne occupa circa 4: il resto è margine per gli aggiornamenti, i giochi
-nuovi e i disegni. Lo spazio si ottiene riducendo la partizione dell'altro sistema.
+Pixellino si fa spazio da solo, durante l'installazione: riduce la partizione del sistema che c'è già e si
+prende **20 GB** (non di più). All'altro sistema restano sempre almeno **10 GB liberi**: se non li ha,
+l'installazione non lo riduce e si ferma senza cambiare nulla. In tutto servono quindi almeno **30 GB
+liberi** nel sistema di sempre. Non serve preparare lo spazio prima.
 
-Prima, fai una copia dei documenti importanti: ridurre una partizione è sicuro, ma non a rischio zero.
-Non creare nessuna partizione nello spazio liberato: ci pensa l'installazione.
+Fai una copia dei documenti importanti: ridurre una partizione è sicuro, ma non a rischio zero.
 
-### Accanto a Windows
+**Accanto a Windows**, due cose da fare in Windows, una volta sola:
 
 1. **BitLocker:** se Windows è cifrato con BitLocker (succede da solo su molti portatili con Windows 11),
-   procurati prima la **chiave di ripristino**: si trova nel tuo account Microsoft, alla pagina
-   `https://aka.ms/myrecoverykey`. Scrivila su un foglio. Pixellino non tocca Windows, ma è meglio averla.
+   l'installazione non può ridurlo. Procurati la **chiave di ripristino** (è nel tuo account Microsoft,
+   alla pagina `https://aka.ms/myrecoverykey`: scrivila su un foglio), poi togli la cifratura:
+   Impostazioni → Privacy e sicurezza → **Crittografia dispositivo** → disattiva (oppure "Gestisci
+   BitLocker" nel Pannello di controllo → Disattiva BitLocker) e aspetta che finisca.
 2. **Avvio rapido:** spegnilo, perché con l'avvio rapido Windows non si spegne davvero e lascia il disco
    occupato. Pannello di controllo → Opzioni risparmio energia → "Specifica comportamento dei pulsanti di
    alimentazione" → "Modifica le impostazioni attualmente non disponibili" → togli la spunta a
-   **Attiva avvio rapido** → Salva.
-3. **Ridurre la partizione:** tasto destro sul pulsante Start → **Gestione disco**. Tasto destro sulla
-   partizione `C:` → **Riduci volume**. Come "quantità di spazio da ridurre" scrivi `20480` (sono 20 GB) e
-   clicca **Riduci**. Compare un pezzo nero "Non allocato": è lo spazio per Pixellino.
+   **Attiva avvio rapido** → Salva. Poi spegni Windows normalmente.
 
-### Accanto a Linux (Mint, Ubuntu, Fedora...)
-
-La partizione non si può ridurre mentre il sistema è in uso: si usa **GParted** da una chiavetta "live"
-(per esempio quella di Linux Mint o di Ubuntu).
-
-1. Avvia il computer dalla chiavetta live e scegli di provare il sistema senza installarlo.
-2. Apri GParted e seleziona la partizione grande del sistema (di solito `ext4` o `btrfs`).
-3. Tasto destro → **Ridimensiona/Sposta**. Riducila in modo da lasciare 20 GB liberi **dopo** di lei.
-4. Clicca la ✓ verde per applicare e aspetta la fine.
+**Accanto a Linux** (Mint, Ubuntu e simili) non c'è niente da preparare. Con i sistemi che usano `btrfs`
+(per esempio Fedora) i limiti dei 20 GB e dei 10 GB liberi non valgono: la barra va regolata a occhio,
+lasciando all'altro sistema un buon margine.
 
 ## 2. Preparare la chiavetta di Pixellino
 
 Il file `pixellino-versione-N.iso` va scritto **così com'è** sulla chiavetta (non copiato come un file):
 
-- **da Linux Mint:** tasto destro sul file → **Apri con "Scrittura immagine USB"**, scegli la chiavetta e
-  clicca **Scrivi**;
 - **da Windows:** con il programma gratuito **Rufus**: scegli la chiavetta e il file, clicca **Avvia** e,
-  alla domanda, scegli **Scrivi in modalità immagine DD**.
+  se lo chiede, scegli **Scrivi in modalità immagine DD**;
+- **da Mac o da Linux:** con il programma gratuito **Balena Etcher**: scegli il file, la chiavetta e
+  **Flash**; da Linux Mint va bene anche il tasto destro sul file → **Apri con "Scrittura immagine USB"**.
 
 Non usare chiavette **Ventoy**: con il Secure Boot acceso chiedono di registrare una chiave e spesso non
 partono. La chiavetta scritta così parte anche con il Secure Boot acceso: non serve spegnerlo.
 
-## 3. Installare Pixellino
+## 3. Provare e installare Pixellino
 
 1. Con la chiavetta inserita, accendi il computer e apri il **menu di avvio del PC** (di solito si preme
    F12, F11, F8 o Esc subito all'accensione: dipende dalla marca). Scegli la chiavetta, **quella con "UEFI"
-   nel nome** se compare due volte. Se scegli l'altra, l'installazione se ne accorge, lo dice e riavvia.
-2. Compare il menu di Pixellino: scegli **Installa Pixellino** (la voce "solo testo" serve solo se la
-   grafica non si vede bene).
-3. Lingua, tastiera e programmi sono già impostati. Con il cavo la rete si imposta da sola; senza cavo
-   l'installatore mostra le reti Wi-Fi: scegli la tua e scrivi la sua password (di solito è sotto il
-   router). Prima delle partizioni compare un breve
-   promemoria: premi **Continua**. Poi l'installatore chiede
-   solo due cose:
-   - **Metodo di partizionamento:** la prima voce è **"Installa Pixellino accanto a ..."**, con il nome del
-     sistema che c'è già e lo spazio libero trovato: sceglila. Nel riepilogo controlla che le partizioni
-     nuove siano nello spazio libero (circa 20 GB) e che quelle dell'altro sistema restino come sono, poi
-     conferma. Se lo spazio libero non basta, la voce lo dice: sceglila e il computer si spegne senza
-     cambiare nulla.
-   - **La password del genitore**, due volte. Il nome utente è sempre **genitore**.
-4. Alla fine compare **"Installazione completata"**: **togli la chiavetta**, poi premi **Continua**.
+   nel nome** se compare due volte.
+2. Compare il menu di Pixellino:
+   - **Prova Pixellino** apre i giochi dalla chiavetta, senza installare niente: il bambino può provarli
+     subito (niente viene salvato). In alto a destra c'è il pulsante **Installa Pixellino**;
+   - **Installa Pixellino** apre subito l'installazione;
+   - la voce "grafica semplice" serve solo se lo schermo non si vede bene.
+3. L'installazione ha poche pagine; si va avanti con **Avanti**:
+   - **Benvenuto** e un breve **promemoria**.
+   - **Partizioni:** per tenere il sistema di sempre scegli **Installare a fianco**. Nella barra
+     **Corrente** tocca la partizione del sistema (con Windows è la più grande, con la scritta **NTFS**).
+     Compare la barra **Dopo**: trascina la linea che divide i due colori **tutta a sinistra**, finché
+     non si ferma: a Pixellino vanno 20 GB, il resto resta all'altro sistema. Se premi Avanti senza
+     trascinarla, l'installazione si ferma prima di cambiare il disco, e si riprova.
+     **Sostituire una partizione** serve solo per reinstallare Pixellino (le partizioni di Windows e degli
+     altri sistemi non si possono cancellare). **Cancellare disco** solo se il computer sarà soltanto per
+     Pixellino: quello che c'è sul disco si perde.
+   - **La password del genitore**, due volte. Il nome del genitore è già scritto.
+   - **Riepilogo:** controlla che la partizione del tuo sistema venga solo ridotta, poi **Installa** e
+     **Installa ora**. La copia dura circa un quarto d'ora.
+4. Alla fine compare **"Tutto fatto."**: tocca **Fatto**. Quando lo schermo lo dice, **togli la
+   chiavetta**, poi premi **Invio**: il computer si riavvia.
 
-## 4. Primo avvio: la procedura guidata
+## 4. Primo avvio: le domande di Pixellino
 
-Al riavvio parte da sola la procedura guidata, con finestre azzurre. Si usano le frecce, il tasto Tab e
-Invio.
+Al riavvio parte Pixellino con alcune domande. Si risponde con il mouse:
 
-1. Benvenuto: premi Invio **una volta** e aspetta il controllo della connessione a internet.
-2. Rispondi alle domande: chi giocherà (un bambino o una bambina: Pixellino userà le parole giuste) e il suo
-   nome, minuti di gioco al giorno (feriali e fine settimana), da che ora a che ora può giocare, password per
-   le impostazioni di "Esercizi" (serve a te, non a chi gioca).
-3. Nel riepilogo scegli **Installa**. Servono circa mezz'ora e internet: non spegnere il computer.
-4. Alla fine compare "Fatto!" e il computer si riavvia.
+1. chi giocherà (un bambino o una bambina: Pixellino userà le parole giuste) e il suo nome;
+2. quanti minuti al giorno può giocare, dal lunedì al venerdì e nel fine settimana;
+3. da che ora a che ora;
+4. una password per le impostazioni di "Esercizi" (serve a te, non a chi gioca);
+5. il riepilogo: **Prepara Pixellino** (basta un minuto, senza internet);
+6. il **codice di recupero** (serve se dimentichi la password: vedi "Uso di tutti i giorni"): scrivilo su
+   un foglio, spunta la casella e premi **Avanti**; poi **Riavvia il computer**.
 
 Da quel momento, a ogni accensione compare il **menu dei sistemi**: è il menu di tutto il computer, su
 fondo scuro, e solo la prima riga, **Pixellino**, è colorata con il suo disegno. Se non tocchi niente, dopo
@@ -103,11 +100,11 @@ fondo scuro, e solo la prima riga, **Pixellino**, è colorata con il suo disegno
 più; accanto a Windows, Fedora e agli altri è il menu di Pixellino.
 
 **Windows con BitLocker** fa eccezione: avviato dal menu di Pixellino chiederebbe la chiave di ripristino.
-Per questo all'accensione parte Windows come prima, e per i giochi si apre il menu di avvio del PC (F12,
-F11, F8 o Esc subito all'accensione) e si sceglie **Pixellino**. Per avere invece il menu a ogni accensione:
-in Windows togli la cifratura (Impostazioni → Privacy e sicurezza → **Crittografia dispositivo**, oppure
-"Gestisci BitLocker" nel Pannello di controllo → Disattiva) e aspetta che finisca; poi entra in Pixellino
-come genitore, apri il Terminale e scrivi `sudo sh /opt/sistema-bambini/installazione/avvio-accanto`.
+Se BitLocker è acceso (per esempio riacceso dopo l'installazione), all'accensione parte Windows come prima,
+e per i giochi si apre il menu di avvio del PC (F12, F11, F8 o Esc subito all'accensione) e si sceglie
+**Pixellino**. Per avere di nuovo il menu a ogni accensione: in Windows togli la cifratura (vedi sopra) e
+aspetta che finisca; poi entra in Pixellino come genitore, apri il Terminale e scrivi
+`sudo sh /opt/sistema-bambini/installazione/avvio-accanto`.
 
 > **Attenzione se accendi BitLocker dopo aver installato Pixellino.** Pixellino controlla BitLocker a ogni
 > sua accensione: se lo trova, da quel momento lascia partire Windows da solo e Pixellino si sceglie dal
@@ -117,7 +114,7 @@ come genitore, apri il Terminale e scrivi `sudo sh /opt/sistema-bambini/installa
 > dei giochi e spegni; da lì in poi Windows parte da solo. Tieni comunque la chiave a portata di mano (è
 > nel tuo account Microsoft, `https://aka.ms/myrecoverykey`).
 
-Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima accensione riparte da capo.
+Se qualcosa va storto Pixellino lo dice: alla prossima accensione le domande ripartono da capo.
 
 ## Uso di tutti i giorni
 
@@ -186,11 +183,12 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
 | Accanto a Windows: all'accensione parte subito Windows, senza il menu | Un grande aggiornamento di Windows si è rimesso al primo posto. Apri il menu di avvio del PC (F12, F11, F8 o Esc), scegli **Pixellino**, entra come genitore e nel Terminale scrivi `sudo sh /opt/sistema-bambini/installazione/avvio-accanto`: il menu torna |
 | Windows chiede la chiave di ripristino di BitLocker | Succede se BitLocker è stato acceso dopo Pixellino e Windows è partito dal menu di Pixellino. Scrivi la chiave (è nel tuo account Microsoft, `https://aka.ms/myrecoverykey`): Windows riparte. Poi riaccendi e scegli **Pixellino**: si accorge da solo di BitLocker e da lì in poi Windows parte senza menu (Pixellino dal menu di avvio del PC) |
 | L'ora di Windows è sbagliata di un'ora o due | Da Pixellino, come genitore, nel Terminale: `sudo timedatectl set-local-rtc 1`; poi in Windows correggi l'ora una volta |
-| L'installazione dice "La chiavetta è partita nel modo sbagliato" | Al riavvio, nel menu di avvio del PC scegli la voce della chiavetta con "UEFI" nel nome |
+| L'installazione dice "La chiavetta è partita nel modo sbagliato" | Spegni, riaccendi e nel menu di avvio del PC scegli la voce della chiavetta con "UEFI" nel nome |
+| Nella pagina Partizioni la partizione di Windows non si può ridurre, o l'installazione si ferma dicendo "non è stata ridotta" | La barra non era tutta a sinistra: chiudi, riapri l'installazione e trascinala fino in fondo. Se succede ancora: Windows ha meno di 10 GB liberi (libera spazio in Windows), è cifrato con BitLocker o ha l'avvio rapido acceso (vedi "Prima di cominciare"). Il disco non è cambiato |
+| L'installazione dice "c'è Windows o un altro sistema: Pixellino non lo cancella" | Hai scelto "Sostituire una partizione" su Windows o su un altro sistema: riapri l'installazione e scegli **Installare a fianco**. Il disco non è cambiato |
 | L'installazione dice "C'è già un sistema della famiglia Debian" | Pixellino non può stare accanto a Debian o ai derivati che si avviano dalla sua stessa cartella (LMDE, MX Linux...): non è cambiato nulla |
-| Dopo l'installazione riparte l'installatore | La chiavetta è ancora inserita: spegni, togli la chiavetta, riaccendi |
-| La procedura guidata dice che non c'è internet | Controlla il cavo di rete, o che il router del Wi-Fi scelto nell'installazione sia acceso, e scegli "Riprova" |
-| La procedura guidata si ferma con un errore | Riaccendi il computer: la procedura riparte da capo |
+| Dopo l'installazione riparte la chiavetta ("Pixellino è già installato") | La chiavetta è ancora inserita: scegli **No**, spegni, togli la chiavetta e riaccendi |
+| Le domande del primo avvio si fermano con un errore | Riaccendi il computer: le domande ripartono da capo |
 | Ho dimenticato la password del genitore | Dalla schermata dei giochi premi **Ctrl+Alt+G** → **Ho dimenticato la password** e usa il codice di recupero (vedi "Uso di tutti i giorni"). Se sei già nella schermata di accesso: in alto a destra il simbolo di spegnimento → **Riavvia**, e ripartono i giochi |
 | Ho dimenticato la password e ho perso anche il codice di recupero | Serve un altro sistema Linux: quello che c'è accanto a Pixellino (Mint, Ubuntu...) o una chiavetta "live" di Linux Mint (scegli "Prova Linux Mint"). Apri il Terminale e scrivi `lsblk -f`: la partizione di Pixellino è quella `ext4` di circa 20 GB creata con l'installazione (per esempio `/dev/sda5`). Poi `sudo mount /dev/sda5 /mnt`, `sudo chroot /mnt passwd genitore` (scrivi due volte la password nuova), `sudo umount /mnt` e riavvia. Da Pixellino crea poi un codice di recupero nuovo |
 | Voglio cambiare il nome o scegliere bambino/bambina | Entra come genitore e apri **Bambini**: **Cambia** accanto al nome. Pixellino usa il nome e le parole nuove dalla prossima volta che si apre la schermata dei giochi (**Torna ai giochi**) |
@@ -203,8 +201,9 @@ Se qualcosa va storto la procedura lo dice e spegne il computer: alla prossima a
 
 1. Sull'altro sistema: `sudo rm -rf /etc/grub.d/09_pixellino /etc/grub.d/15_pixellino /etc/default/grub.d/90_pixellino.cfg /boot/grub/themes/pixellino`
    e poi `sudo update-grub`.
-2. Da una chiavetta live, con GParted: cancella le partizioni di Pixellino (la `ext4` e la `linux-swap`
-   create nello spazio liberato) e, se vuoi, riallarga quella dell'altro sistema.
+2. Da una chiavetta live, con GParted: cancella la partizione di Pixellino (la `ext4` con il nome
+   "Pixellino", e la `linux-swap` se c'è, nei Pixellino installati prima della versione-42) e, se vuoi,
+   riallarga quella dell'altro sistema.
 3. Sull'altro sistema: `sudo rm -r /boot/efi/EFI/debian`, poi `sudo efibootmgr` per vedere le voci di avvio
    e `sudo efibootmgr -b NUMERO -B` per cancellare quella che si chiama `Pixellino`.
 

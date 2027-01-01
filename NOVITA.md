@@ -8,14 +8,22 @@ averla caricata su GitHub: per una correzione si fa una versione nuova.
 
 ## versione-42
 
+- **Una chiavetta nuova:** con **Prova Pixellino** i giochi partono dalla chiavetta, senza installare niente.
+  L'installazione non ha più bisogno di internet e dura circa un quarto d'ora: Pixellino si fa spazio da
+  solo accanto al sistema di sempre (al massimo 20 GB, e all'altro sistema restano sempre almeno 10 GB
+  liberi), e le domande del primo avvio si fanno con il mouse.
 - **Wi-Fi:** sulla scrivania c'è l'icona nuova **Wi-Fi**: mostra le reti qui vicino, si sceglie quella di casa
   e si scrive la password; il computer la ricorda e si ricollega da solo. I bambini restano comunque senza
   internet. La rete che c'era (cavo o Wi-Fi scelto nell'installazione) passa al nuovo sistema da sola: **dopo
   l'aggiornamento riavvia il computer**.
-- **La chiavetta di installazione** funziona anche senza cavo: mostra le reti Wi-Fi e chiede la password.
-- **Correzioni:** in **Tempo di gioco**, scegliendo un altro bambino, "Oggi" poteva mostrare per un momento i
-  numeri del bambino di prima; qui le novità si leggono senza i segni di formattazione; un gioco che si apre
-  piano dice di aspettare.
+- **Accesso del genitore:** nella schermata di accesso **Genitore** è già scelto: basta la password.
+- **Ctrl+Alt+G** con un gioco aperto: il gioco non si riduce più a icona e la domanda compare subito.
+- **Menu di accensione:** niente più riquadro nero quando parte un sistema. Accanto a Windows, se un giorno
+  la partizione di Pixellino viene cancellata, all'accensione parte Windows invece di una schermata nera.
+- **Correzioni:** il nome del bambino prende la maiuscola ("luca" diventa "Luca"); con 0 minuti la schermata
+  dice "niente giochi"; il puntatore del mouse è una freccia anche fuori dalle finestre; in **Tempo di
+  gioco**, scegliendo un altro bambino, "Oggi" poteva mostrare per un momento i numeri del bambino di prima;
+  qui le novità si leggono senza i segni di formattazione; un gioco che si apre piano dice di aspettare.
 
 ## versione-41
 

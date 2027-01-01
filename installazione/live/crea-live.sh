@@ -181,6 +181,15 @@ for f in isolinux.bin ldlinux.c32 libcom32.c32 libutil.c32 vesamenu.c32; do cp "
 cp "$L/isolinux.cfg" "$ISO/isolinux/isolinux.cfg"
 cp "$LAVORO/grafica/splash.png" "$ISO/isolinux/splash.png"
 
+# --- La cartella /pixellino, che si vede aprendo la chiavetta da un altro sistema: configura-menu-altro.sh
+# con il tema accanto (il messaggio "Fatto, manca un passo!" della procedura guidata dice di lanciarlo da lì,
+# sull'altro sistema, quando Pixellino non è riuscito ad aggiungersi al suo menu) e la guida
+mkdir -p "$ISO/pixellino"
+for f in configura-menu-altro.sh GUIDA.md; do
+	git -C "$REPO" show "$RIF:installazione/$f" >"$ISO/pixellino/$f"
+done
+cp -r "$TEMA" "$ISO/pixellino/tema-grub"
+
 # --- La ISO ibrida: si scrive così com'è su una chiavetta, parte con UEFI e con il BIOS ----------------
 rm -f "$USCITA"
 xorriso -as mkisofs -quiet -r -J -joliet-long -V PIXELLINO -o "$USCITA" \
