@@ -14,6 +14,8 @@ averla caricata su GitHub: per una correzione si fa una versione nuova.
   e si ripesca, si crea una cartella nuova e le si dà un nome: 13 livelli. Pixellino guida passo passo, una
   freccia indica dove toccare e il fumetto insegna il nome di ogni comando. Il gioco è anche in una casella
   dell'avventura.
+- **Aggiorna il sistema** aspetta che Debian finisca i suoi aggiornamenti automatici, invece di dire
+  «L'aggiornamento non è riuscito» quando li trovava in corso (succedeva poco dopo l'accensione).
 
 ## versione-43
 
