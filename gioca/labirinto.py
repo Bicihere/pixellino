@@ -6,7 +6,10 @@ destra, raccogliendo i cuoricini. Ogni labirinto è nuovo e ha sempre una strada
 - livelli 7-9: la porta divide il labirinto in due parti, e la casetta è nella seconda: la chiave è nella
   prima, quindi si va prima alla chiave, poi alla porta, poi alla casetta (idea del genitore);
 - livelli 10-12: tre parti e due porte, rossa e blu, ognuna con la sua chiave;
-- livelli 13-15: una nuvola che va avanti e indietro lungo la strada: si aspetta che passi.
+- livelli 13-15: una nuvola attraversa la strada, avanti e indietro: dove c'è lei non si passa, si aspetta che
+  si sposti. Va di traverso alla strada giusta (vola sopra i muri) e può passare sopra Pixellino, così nessuna
+  casella resta chiusa per sempre (1 gennaio 2027: prima andava lungo la strada e non entrava nella casella di
+  Pixellino, e in un corridoio non si superava più).
 
 Nel gioco normale non si perde mai. Con tutte le stelline si apre la **sfida** (comune.Sfida): il labirinto
 del livello 15 al buio, con la luce solo intorno a Pixellino, tutti i cuoricini da raccogliere prima della
@@ -227,13 +230,7 @@ class Labirinto(c.Scena):
         libere = [k for k in self.passaggi if k not in speciali]
         self.cuori = set(self.caso.sample(libere, min(len(libere), d.cuori)))
         self.prese: set[str] = set()           # i colori delle chiavi prese
-        self.nuvola_strada: list[tuple[int, int]] = []
-        if d.nuvola:
-            giusta = strada(self.passaggi, (0, 0), self.casetta)
-            centro = [k for k in giusta[len(giusta) // 3: 2 * len(giusta) // 3] if k not in speciali]
-            if len(centro) >= 4:
-                inizio = self.caso.randrange(len(centro) - 3)
-                self.nuvola_strada = centro[inizio:inizio + 4]
+        self.nuvola_strada = self._strada_della_nuvola(speciali) if d.nuvola else []
         self.nuvola_indice, self.nuvola_verso, self.nuvola_tempo = 0, 1, 0.0
         self.iniziale = (set(self.cuori), dict(self.chiavi))
         self.casella = (0, 0)
@@ -249,6 +246,37 @@ class Labirinto(c.Scena):
         z = zona()
         self.lato = min(z.width // self.colonne, z.height // self.righe)
         self.origine = (z.centerx - self.lato * self.colonne // 2, z.centery - self.lato * self.righe // 2)
+
+    def _strada_della_nuvola(self, speciali: set) -> list[tuple[int, int]]:
+        """Le caselle su cui va avanti e indietro la nuvola: una fila di traverso alla strada giusta, che la
+        incrocia a metà strada. La nuvola vola sopra i muri, e la fila non tocca la partenza, la casetta e le
+        chiavi. La casella incrociata sta dentro la fila, non in fondo: la nuvola ci passa due volte a ogni giro
+        e poi la lascia libera. Si preferisce, in quest'ordine: una fila di 4 che incrocia la strada una volta
+        sola dove va dritta; una fila di 4 qualsiasi; una fila di 3."""
+        giusta = strada(self.passaggi, (0, 0), self.casetta)
+        sulla_strada = set(giusta)
+        scelte: list[list] = [[], [], []]
+        for i in range(max(1, len(giusta) // 3), min(len(giusta) - 1, 2 * len(giusta) // 3 + 1)):
+            prima, k, dopo = giusta[i - 1], giusta[i], giusta[i + 1]
+            if k in speciali:
+                continue
+            dx, dy = k[0] - prima[0], k[1] - prima[1]
+            dritta = (dopo[0] - k[0], dopo[1] - k[1]) == (dx, dy)
+            ax, ay = abs(dy), abs(dx)                           # di traverso a dove arriva la strada
+            for lunga, prime in ((4, (1, 2)), (3, (1,))):       # quante caselle ha k prima di sé nella fila
+                for spostamento in prime:
+                    fila = [(k[0] + (j - spostamento) * ax, k[1] + (j - spostamento) * ay) for j in range(lunga)]
+                    if not all(0 <= x < self.colonne and 0 <= y < self.righe for x, y in fila) \
+                            or any(f in speciali for f in fila):
+                        continue
+                    if lunga == 3:
+                        scelte[2].append(fila)
+                    elif dritta and all(f == k or f not in sulla_strada for f in fila):
+                        scelte[0].append(fila)
+                    else:
+                        scelte[1].append(fila)
+        migliori = next((f for f in scelte if f), [])
+        return self.caso.choice(migliori) if migliori else []
 
     def riprova(self) -> None:
         """Sfida: lo stesso labirinto da capo (cuoricini e chiavi al loro posto, i passi di nuovo tutti)."""
@@ -362,14 +390,12 @@ class Labirinto(c.Scena):
                 self.voce.dici(self.frasi.testo(frase or "labirinto-livello"))
 
     def _sposta_nuvola(self) -> None:
-        """Avanti e indietro lungo il suo pezzo di strada; non entra nella casella di Pixellino."""
+        """Avanti e indietro lungo la sua fila, anche sopra Pixellino (vola): così non chiude mai una casella per
+        sempre, e da sotto la nuvola Pixellino può uscire."""
         prossimo = self.nuvola_indice + self.nuvola_verso
         if not 0 <= prossimo < len(self.nuvola_strada):
             self.nuvola_verso = -self.nuvola_verso
             prossimo = self.nuvola_indice + self.nuvola_verso
-        if self.nuvola_strada[prossimo] == self.casella:
-            self.nuvola_verso = -self.nuvola_verso
-            return
         self.nuvola_indice = prossimo
 
     # --- il disegno ------------------------------------------------------------------------------------
@@ -409,12 +435,12 @@ class Labirinto(c.Scena):
             schermo.blit(cuore, cuore.get_rect(center=self._centro(casella)))
         casetta = self.risorse.sprite("casetta", self._grandezza("casetta", 0.8))
         schermo.blit(casetta, casetta.get_rect(center=self._centro(self.casetta)))
-        if self.nuvola is not None:
-            nuvola = self.risorse.sprite("nuvola", self._grandezza("nuvola", 0.9))
-            schermo.blit(nuvola, nuvola.get_rect(center=self._centro(self.nuvola)))
         pixellino = self.risorse.sprite(f"pixellino-{self._posa()}", self._grandezza("pixellino-normale", 0.85),
                                         self.verso)
         schermo.blit(pixellino, pixellino.get_rect(center=self._centro(self.disegnata)))
+        if self.nuvola is not None:                  # sopra Pixellino: vola
+            nuvola = self.risorse.sprite("nuvola", self._grandezza("nuvola", 0.9))
+            schermo.blit(nuvola, nuvola.get_rect(center=self._centro(self.nuvola)))
         if self.sfida:
             self._buio(schermo)
         self._testata(schermo)
