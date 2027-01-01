@@ -6,6 +6,13 @@ in alto. Per pubblicare una versione: aggiungere qui la sezione, fare il commit,
 Un'etichetta non si sposta più dopo che una chiavetta con quella versione è stata usata per installare, o dopo
 averla caricata su GitHub: per una correzione si fa una versione nuova.
 
+## versione-45
+
+- **Labirinto, livelli 13-15:** la nuvola attraversa la strada invece di andarci lungo, e passa anche sopra
+  Pixellino: aspettando si va sempre avanti (prima in certi labirinti chiudeva il corridoio per sempre e non
+  si arrivava alla casetta).
+- Pixellino dice **file** all'inglese, come si dice davvero, e non più come si scrive.
+
 ## versione-44
 
 - **Gioco nuovo, Le cartelle di Pixellino:** si impara a usare i file e le cartelle del computer, con file e
