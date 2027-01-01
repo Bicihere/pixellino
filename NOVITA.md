@@ -6,6 +6,14 @@ in alto. Per pubblicare una versione: aggiungere qui la sezione, fare il commit,
 Un'etichetta non si sposta più dopo che una chiavetta con quella versione è stata usata per installare, o dopo
 averla caricata su GitHub: per una correzione si fa una versione nuova.
 
+## versione-43
+
+- **Togliere Pixellino:** la chiavetta ha la voce nuova **Togli Pixellino dal computer**. Pixellino spiega che
+  cosa farà e chiede due volte se sei sicuro; poi toglie la sua voce dal menu di avvio del PC, rimette al
+  primo posto il sistema di sempre (Windows, Linux Mint o Ubuntu, senza più la riga «Pixellino») e cancella
+  la sua partizione, lasciando lo spazio libero. Il sistema di sempre non viene toccato. Serve la chiavetta
+  della versione-43: quella vecchia va rifatta.
+
 ## versione-42
 
 - **Una chiavetta nuova:** con **Prova Pixellino** i giochi partono dalla chiavetta, senza installare niente.

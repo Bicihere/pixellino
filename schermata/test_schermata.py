@@ -530,6 +530,22 @@ class Live(unittest.TestCase):
             attendi(lambda: apri.called, 1)
         apri.assert_called_once()
 
+    def test_con_la_voce_togli_del_menu_si_apre_togli_pixellino(self, _parla):
+        with mock.patch.object(s, "TOGLI_SUBITO", mock.Mock(exists=lambda: True)), \
+                mock.patch.object(s, "INSTALLA_SUBITO", mock.Mock(exists=lambda: False)):
+            schermata = s.Schermata([], False, 1280, bambini=[], account="bambina", live=True)
+            schermata.show_all()
+            processo = mock.Mock()
+            with mock.patch.object(s.Gio.Subprocess, "new", return_value=processo) as nuovo:
+                attendi(lambda: nuovo.called, 1)
+        self.assertEqual(nuovo.call_args.args[0], s.TOGLI)
+        self.assertEqual(schermata.get_visible_child_name(), "attesa")
+        fatto = processo.communicate_utf8_async.call_args.args[2]
+        processo.communicate_utf8_finish.return_value = (True, "", "")
+        processo.get_exit_status.return_value = 3
+        fatto(processo, None)
+        self.assertEqual(schermata.get_visible_child_name(), "giochi")      # le finestre hanno già detto tutto
+
 
 class FuoriOrario(unittest.TestCase):
     """Fuori dall'orario permesso la pagina dice perché non si gioca (richiesta del genitore, 28 dicembre)."""

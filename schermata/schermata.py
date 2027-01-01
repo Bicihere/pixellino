@@ -68,6 +68,10 @@ INSTALLA_SUBITO = Path("/run/pixellino/installa-subito")
 """Dalla chiavetta, con la voce "Installa Pixellino" del menu: l'installatore si apre subito."""
 INSTALLA = ["pkexec", "/usr/local/sbin/installa-pixellino"]
 """Apre l'installatore (Calamares) dalla chiavetta live (regola polkit scritta da sistema/pixellino-live)."""
+TOGLI_SUBITO = Path("/run/pixellino/togli-subito")
+"""C'è con la voce «Togli Pixellino dal computer» del menu della chiavetta: si apre subito togli-pixellino."""
+TOGLI = ["pkexec", "/usr/local/sbin/togli-pixellino"]
+"""Toglie Pixellino dal computer, dalla chiavetta live (versione-43; regola polkit di sistema/pixellino-live)."""
 COLORI_BAMBINI = {"bambino": "#C9E4FF", "bambina": "#FFD6E0"}
 """I riquadri di "Chi gioca?": azzurro per i bambini, rosa per le bambine; ognuno si riconosce dal nome."""
 
@@ -986,6 +990,8 @@ class Schermata(Gtk.Stack):
             )
             if INSTALLA_SUBITO.exists():
                 GLib.idle_add(lambda: self._apri_installatore() and False)
+            elif TOGLI_SUBITO.exists():
+                GLib.idle_add(lambda: self._apri_togli() and False)
         self.add_named(
             colonna(
                 etichetta("🙈", "disegno"),
@@ -1106,6 +1112,32 @@ class Schermata(Gtk.Stack):
                 self.torna()
             else:
                 self._installatore_fallito(errori or "")
+        processo.communicate_utf8_async(None, None, fatto)
+
+    def _apri_togli(self) -> None:
+        """Apre togli-pixellino (le sue finestre stanno sopra la schermata, che intanto dice di aspettare). Chiuse
+        le finestre si torna ai giochi: quello che è successo l'hanno già detto loro."""
+        self._attesa.set_text("Togli Pixellino dal computer: un momento…")
+        self.set_visible_child_name("attesa")
+        if self._prova:
+            print("Prova: qui si aprirebbe togli-pixellino.")
+            GLib.timeout_add_seconds(2, lambda: self.torna() and False)
+            return
+        try:
+            processo = Gio.Subprocess.new(TOGLI, Gio.SubprocessFlags.STDERR_PIPE)
+        except GLib.Error as errore:
+            print(f"Togli Pixellino: non si apre: {errore.message}", file=sys.stderr)
+            self.torna()
+            return
+
+        def fatto(processo, risultato) -> None:
+            try:
+                _ok, _uscita, errori = processo.communicate_utf8_finish(risultato)
+            except GLib.Error as errore:
+                errori = errore.message
+            if processo.get_exit_status() not in (0, 3, 126):
+                print(f"Togli Pixellino: {(errori or '').strip()}", file=sys.stderr)
+            self.torna()
         processo.communicate_utf8_async(None, None, fatto)
 
     def _installatore_fallito(self, errore: str) -> None:

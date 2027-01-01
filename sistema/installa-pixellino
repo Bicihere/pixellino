@@ -11,24 +11,32 @@ if pgrep -x calamares >/dev/null; then exit 0; fi
 
 perche=$(sh "$REPO/installazione/live/prima-di-calamares.sh")
 esito=$?
-# Pixellino c'è già (esito 11): la chiavetta è rimasta dentro, o si vuole reinstallare. "No" è già scelto.
+# Pixellino c'è già (esito 11): la chiavetta è rimasta dentro, o si vuole reinstallare, o toglierlo (versione-43:
+# togli-pixellino, con le sue domande). "No" è già scelto.
 if [ "$esito" = 11 ]; then
-	if python3 -I -c '
+	python3 -I -c '
 import sys, gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 d = Gtk.MessageDialog(message_type=Gtk.MessageType.QUESTION, text="Pixellino è già installato")
-d.format_secondary_text(sys.argv[1])
+d.format_secondary_text(sys.argv[1] + " Per toglierlo dal computer e rimettere l\x27avvio di prima: «Togli Pixellino».")
+d.add_button("Togli Pixellino", Gtk.ResponseType.REJECT)
 d.add_button("No, non installare", Gtk.ResponseType.NO)
 d.add_button("Sì, installa di nuovo", Gtk.ResponseType.YES)
 d.set_default_response(Gtk.ResponseType.NO)
 d.set_keep_above(True)
-sys.exit(0 if d.run() == Gtk.ResponseType.YES else 1)' "$perche"; then
+r = d.run()
+sys.exit({Gtk.ResponseType.YES: 0, Gtk.ResponseType.REJECT: 2}.get(r, 1))' "$perche"
+	case $? in
+	0)
 		perche=$(PIXELLINO_REINSTALLA=1 sh "$REPO/installazione/live/prima-di-calamares.sh")
-		esito=$?
-	else
-		exit 3          # "No": la schermata torna ai giochi senza dire niente
-	fi
+		esito=$? ;;
+	2)
+		/usr/local/sbin/togli-pixellino
+		exit 3 ;;       # le finestre di togli-pixellino hanno già detto com'è andata
+	*)
+		exit 3 ;;       # "No": la schermata torna ai giochi senza dire niente
+	esac
 fi
 if [ "$esito" != 0 ]; then
 	python3 -I -c '

@@ -1,6 +1,8 @@
 #!/bin/sh
 # Dopo "Fatto" in Calamares (finished.conf, restartNowCommand, come root): una schermata dice di togliere la
 # chiavetta e aspetta Invio, poi il computer si riavvia.
+#     sh fine-installazione               dopo l'installazione ("parte Pixellino")
+#     sh fine-installazione tolto NOME    dopo aver tolto Pixellino (sistema/togli-pixellino: "parte NOME")
 #
 # Prima il computer si riavviava subito, e "togli la chiavetta quando lo schermo diventa nero" lasciava pochi
 # secondi: chi non faceva in tempo ripartiva dalla chiavetta (terza prova sul portatile, 31 dicembre). Il
@@ -15,7 +17,15 @@ T=/dev/tty8
 # Fuori dalla sessione grafica (un'unità di systemd a parte): fermando la schermata di accesso si chiudono la
 # sessione e Calamares, e con loro questo script, se fosse rimasto lì.
 if [ "${1:-}" != --unita ]; then
-	exec systemd-run --unit=pixellino-fine --collect --no-block /bin/sh "$0" --unita
+	exec systemd-run --unit=pixellino-fine --collect --no-block /bin/sh "$0" --unita "$@"
+fi
+shift
+if [ "${1:-}" = tolto ]; then
+	prima="Pixellino è stato tolto."
+	dopo="il computer si riavvia e parte ${2:-il sistema di sempre}."
+else
+	prima="Pixellino è installato."
+	dopo="il computer si riavvia e parte Pixellino."
 fi
 
 mkdir -p "$D"
@@ -23,15 +33,14 @@ mkdir -p "$D"
 mountpoint -q "$D" || mount -t tmpfs -o size=16m,mode=700 pixellino-fine "$D"
 cp -L /lib64/ld-linux-x86-64.so.2 /usr/lib/x86_64-linux-gnu/libc.so.6 /usr/lib/x86_64-linux-gnu/libresolv.so.2 \
 	/usr/bin/busybox "$D/"
+printf '\n\n\n   %s\n\n   Togli la chiavetta, poi premi Invio:\n   %s\n\n   ' "$prima" "$dopo" >"$D/scritta"
 cat >"$D/fine.sh" <<'FINE'
 # Da qui in poi niente dalla chiavetta: solo busybox e le sue librerie in /run/pixellino-fine
 B="/run/pixellino-fine/ld-linux-x86-64.so.2 --library-path /run/pixellino-fine /run/pixellino-fine/busybox"
 $B dmesg -n 1                        # i messaggi del kernel (la chiavetta tolta) non coprono la scritta
 exec </dev/tty8 >/dev/tty8 2>&1
 $B clear
-printf '\n\n\n   Pixellino è installato.\n\n'
-printf '   Togli la chiavetta, poi premi Invio:\n'
-printf '   il computer si riavvia e parte Pixellino.\n\n   '
+$B cat /run/pixellino-fine/scritta
 read riga
 $B sync
 $B reboot -f

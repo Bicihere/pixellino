@@ -1,0 +1,117 @@
+#!/usr/bin/python3 -I
+"""Toglie Pixellino dal computer, dalla chiavetta live (versione-43): le finestre con le domande.
+
+Lo lancia la schermata dei giochi con pkexec (azione net.pixellino.togli), come root: con la voce «Togli
+Pixellino dal computer» del menu della chiavetta, o dalla domanda «Pixellino è già installato»
+dell'installazione (installa-pixellino). Il lavoro lo fa installazione/live/togli-pixellino.sh:
+  1. "controlla": che cosa c'è sul computer. Se non si può togliere, una finestra dice perché;
+  2. due domande, con «No» già scelto: prima che cosa succede, poi «Sei sicuro?»;
+  3. "togli", con una finestra di attesa;
+  4. com'è andata. Se è andata, «Riavvia»: la scritta «Togli la chiavetta, poi premi Invio» e il riavvio
+     (fine-installazione, come dopo l'installazione).
+Esito 0: tolto; 3: non tolto, e una finestra l'ha già detto (la schermata torna ai giochi senza aggiungere altro).
+"""
+import subprocess
+import sys
+import threading
+
+import gi
+
+gi.require_version("Gtk", "3.0")
+from gi.repository import GLib, Gtk  # noqa: E402
+
+REPO = "/opt/sistema-bambini"
+SCRIPT = f"{REPO}/installazione/live/togli-pixellino.sh"
+FINE = f"{REPO}/installazione/live/fine-installazione"
+
+
+def esegui(azione: str) -> tuple[int, str]:
+    r = subprocess.run(["sh", SCRIPT, azione], capture_output=True, text=True)
+    sys.stderr.write(r.stderr)
+    return r.returncode, r.stdout.strip()
+
+
+def finestra(tipo: Gtk.MessageType, titolo: str, testo: str, pulsanti: list[tuple[str, Gtk.ResponseType]],
+             predefinito: Gtk.ResponseType, pericoloso: Gtk.ResponseType | None = None) -> Gtk.ResponseType:
+    d = Gtk.MessageDialog(message_type=tipo, text=titolo)
+    d.format_secondary_text(testo)
+    for etichetta, risposta in pulsanti:
+        pulsante = d.add_button(etichetta, risposta)
+        if risposta == pericoloso:
+            pulsante.get_style_context().add_class("destructive-action")
+    d.set_default_response(predefinito)
+    d.set_keep_above(True)
+    d.set_position(Gtk.WindowPosition.CENTER)
+    risposta = d.run()
+    d.destroy()
+    return risposta
+
+
+def con_attesa(testo: str, lavoro):
+    """Esegue lavoro() in un altro filo, con una finestra che dice di aspettare; restituisce il suo risultato."""
+    w = Gtk.Window(title="Pixellino")
+    w.set_keep_above(True)
+    w.set_position(Gtk.WindowPosition.CENTER)
+    w.set_deletable(False)
+    w.set_resizable(False)
+    scatola = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=16, margin=32)
+    girella = Gtk.Spinner()
+    girella.start()
+    girella.set_size_request(48, 48)
+    etichetta = Gtk.Label(label=testo)
+    etichetta.set_line_wrap(True)
+    etichetta.set_max_width_chars(50)
+    scatola.pack_start(girella, False, False, 0)
+    scatola.pack_start(etichetta, False, False, 0)
+    w.add(scatola)
+    w.connect("delete-event", lambda *_: True)      # non si chiude a metà
+    w.show_all()
+    risultato = []
+
+    def filo():
+        risultato.append(lavoro())
+        GLib.idle_add(Gtk.main_quit)
+
+    threading.Thread(target=filo, daemon=True).start()
+    Gtk.main()
+    w.destroy()
+    while Gtk.events_pending():
+        Gtk.main_iteration()
+    return risultato[0]
+
+
+def main() -> int:
+    esito, testo = con_attesa("Cerco Pixellino sul computer: un momento…", lambda: esegui("controlla"))
+    if esito != 0:
+        finestra(Gtk.MessageType.INFO, "Pixellino non si può togliere", testo or "Un controllo non è andato.",
+                 [("OK", Gtk.ResponseType.OK)], Gtk.ResponseType.OK)
+        return 3
+    NO, SI = Gtk.ResponseType.NO, Gtk.ResponseType.YES
+    if finestra(Gtk.MessageType.QUESTION, "Vuoi togliere Pixellino da questo computer?", testo,
+                [("No, lascia tutto com'è", NO), ("Sì, togli Pixellino", SI)], NO, SI) != SI:
+        return 3
+    if finestra(Gtk.MessageType.WARNING, "Sei sicuro?",
+                "La partizione di Pixellino verrà cancellata per sempre, con i giochi salvati, i tempi e le "
+                "password. Se c'è qualcosa da conservare, fermati qui.",
+                [("No, fermati", NO), ("Sì, cancella Pixellino", SI)], NO, SI) != SI:
+        return 3
+    esito, testo = con_attesa("Tolgo Pixellino: un momento, non spegnere il computer…", lambda: esegui("togli"))
+    primo = ""
+    righe = testo.splitlines()
+    if righe and righe[-1].startswith("primo="):
+        primo = righe.pop()[len("primo="):]
+    testo = "\n".join(righe).strip()
+    if esito != 0:
+        finestra(Gtk.MessageType.ERROR, "Pixellino non è stato tolto del tutto", testo or "Un passo non è andato.",
+                 [("OK", Gtk.ResponseType.OK)], Gtk.ResponseType.OK)
+        return 3
+    RIAVVIA = Gtk.ResponseType.ACCEPT
+    if finestra(Gtk.MessageType.INFO, "Fatto: Pixellino è stato tolto", testo,
+                [("Resto sulla chiavetta", Gtk.ResponseType.CLOSE), ("Riavvia il computer", RIAVVIA)],
+                RIAVVIA) == RIAVVIA:
+        subprocess.run(["sh", FINE, "tolto", primo])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

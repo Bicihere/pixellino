@@ -19,7 +19,16 @@
 }
 + label {
   left = 10%
-  top = 88%
+  top = 84%
+  width = 80%
+  align = "left"
+  font = "DejaVu Sans Regular 18"
+  color = "#2b2d42"
+  text = "Togli: toglie Pixellino dal computer e rimette l'avvio di prima."
+}
++ label {
+  left = 10%
+  top = 91%
   width = 80%
   align = "left"
   font = "DejaVu Sans Regular 18"

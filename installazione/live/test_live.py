@@ -169,7 +169,8 @@ class TestProveSulPortatile(unittest.TestCase):
                 self.assertTrue(parola in ("", "$B", "exec", "printf", "read") or
                                 parola.startswith('B="/run/pixellino-fine/'))
         self.assertIn("reboot -f", dopo)
-        self.assertIn("Togli la chiavetta, poi premi Invio", dopo)
+        self.assertIn("Togli la chiavetta, poi premi Invio", script)
+        self.assertIn("Pixellino è stato tolto.", script)              # anche dopo togli-pixellino
 
 
 class TestTraduzioneCalamares(unittest.TestCase):
@@ -462,6 +463,291 @@ smonta() {{ rm "$1" && mkdir "$1"; }}
     def test_sfdisk_senza_delete_passa_tutto(self):
         r = self.sfdisk("--force", "--part-type", "/dev/sda", "3", "ef")
         self.assertEqual(r.stdout.strip(), "VERO --force --part-type /dev/sda 3 ef")
+
+
+class TestTogliPixellino(unittest.TestCase):
+    """togli-pixellino.sh (versione-43): toglie Pixellino e rimette l'avvio di prima. Dischi, partizione EFI e menu
+    di avvio del PC finti: i programmi che cambiano qualcosa (efibootmgr, wipefs, sfdisk, mount, chroot) sono
+    finti e scrivono nel registro quello che farebbero."""
+
+    SCRIPT = QUI / "togli-pixellino.sh"
+    ESP = "c12a7328-f81f-11d2-ba4b-00a0c93ec93b"
+
+    def setUp(self):
+        import tempfile
+        self.cartella = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.cartella)
+        self.sys = self.cartella / "sys"
+        (self.sys / "firmware" / "efi").mkdir(parents=True)
+        self.dentro = self.cartella / "dentro"
+        self.registro = self.cartella / "registro"
+        self.registro.write_text("")
+        self.prop: dict[str, dict[str, str]] = {}
+        self.efi = {"ordine": [], "voci": {}}
+        (self.cartella / "tmp").mkdir()
+        (self.cartella / "live").write_text("")
+        self.bin = self.cartella / "bin"
+        self.bin.mkdir()
+
+    # --- il computer finto ---
+
+    def partizione(self, n: int, tipo: str, uuid: str, gib: int = 20, esp: bool = False) -> Path:
+        d = self.sys / "block" / "sda"
+        (d / f"sda{n}").mkdir(parents=True, exist_ok=True)
+        (d / "removable").write_text("0\n")
+        (d / "size").write_text("167772160\n")
+        (d / f"sda{n}" / "partition").write_text(f"{n}\n")
+        (d / f"sda{n}" / "size").write_text(f"{gib * 2097152}\n")
+        self.prop[f"/dev/sda{n}"] = {"ID_FS_TYPE": tipo, "ID_FS_UUID": uuid, "ID_PART_ENTRY_UUID": f"pp{n}",
+                                     "ID_PART_ENTRY_TYPE": self.ESP if esp else ""}
+        cartella = self.dentro / f"sda{n}"
+        cartella.mkdir(parents=True, exist_ok=True)
+        return cartella
+
+    def scrivi(self, base: Path, percorso: str, testo: str = "") -> None:
+        file = base / percorso
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(testo)
+
+    def voce(self, numero: str, nome: str, partizione: int, percorso: str) -> None:
+        self.efi["voci"][numero] = [nome, f"HD({partizione},GPT,PP{partizione},0x800,0x32000)/{percorso}"]
+        self.efi["ordine"].append(numero)
+
+    def pixellino(self, n: int = 4, efi: str = "AAAA-BBBB", swap: str = "") -> Path:
+        p = self.partizione(n, "ext4", f"u{n}")
+        self.scrivi(p, "etc/os-release", 'NAME="Debian GNU/Linux"\nID=debian\n')
+        (p / "opt" / "sistema-bambini").mkdir(parents=True)
+        fstab = f"UUID=u{n} / ext4 errors=remount-ro 0 1\nUUID={efi} /boot/efi vfat umask=0077 0 1\n"
+        if swap:
+            fstab += f"# swap was on /dev/sda5 during installation\nUUID={swap} none            swap    sw              0       0\n"
+        self.scrivi(p, "etc/fstab", fstab)
+        return p
+
+    def efi_con(self, *cartelle: str, debian_cerca: str = "u4") -> Path:
+        e = self.partizione(1, "vfat", "AAAA-BBBB", 1, esp=True)
+        for c in cartelle:
+            self.scrivi(e, c)
+        if debian_cerca:
+            self.scrivi(e, "EFI/debian/shimx64.efi")
+            self.scrivi(e, "EFI/debian/grub.cfg", f"search.fs_uuid {debian_cerca} root hd0,gpt4\nset prefix=($root)'/boot/grub'\n")
+        return e
+
+    def windows(self) -> Path:
+        self.efi_con("EFI/Microsoft/Boot/bootmgfw.efi")
+        self.partizione(2, "", "")
+        return self.partizione(3, "ntfs", "W3", 40)
+
+    def mint(self, n: int = 2) -> Path:
+        m = self.partizione(n, "ext4", f"m{n}", 40)
+        self.scrivi(m, "etc/os-release", 'NAME="Linux Mint"\nID=linuxmint\nID_LIKE="ubuntu debian"\n')
+        self.scrivi(m, "etc/fstab", f"UUID=m{n} / ext4 errors=remount-ro 0 1\nUUID=AAAA-BBBB /boot/efi vfat umask=0077 0 1\n")
+        self.scrivi(m, "usr/sbin/update-grub")
+        self.scrivi(m, "etc/grub.d/10_linux")
+        return m
+
+    def esegui(self, azione: str, live: bool = True) -> subprocess.CompletedProcess:
+        import json
+        stato = self.cartella / "efi.json"
+        stato.write_text(json.dumps(self.efi))
+        casi = " ".join(f'"{p}:{k}") echo "{v}" ;;' for p, d in self.prop.items() for k, v in d.items())
+        riconosci = self.cartella / "riconosci-finto.sh"
+        riconosci.write_text(f"""SYS={self.sys}
+. {QUI.parent / "riconosci.sh"}
+proprieta() {{ case "$1:$2" in {casi} esac; }}
+bitlocker() {{ return 1; }}
+monta() {{ [ -d "{self.dentro}/${{1#/dev/}}" ] || return 1; rmdir "$2" && ln -s "{self.dentro}/${{1#/dev/}}" "$2"; }}
+smonta() {{ rm "$1" && mkdir "$1"; }}
+""")
+        registra = f'echo "$(basename "$0") $*" >>{self.registro}\n'
+        finti = {
+            "mount": registra + f'case "$1" in -*) exit 0 ;; esac\nd="{self.dentro}/${{1#/dev/}}"\n'
+                              '[ -d "$d" ] || exit 1\nrmdir "$2" && ln -s "$d" "$2"\n',
+            "umount": registra + 'for a; do u=$a; done\nif [ -L "$u" ]; then rm "$u" && mkdir "$u"; fi\n',
+            "wipefs": registra, "sfdisk": registra, "chroot": registra, "swapoff": "", "udevadm": "",
+            "logger": "", "pgrep": "exit 1\n",
+        }
+        for nome, testo in finti.items():
+            file = self.bin / nome
+            file.write_text("#!/bin/sh\n" + testo)
+            file.chmod(0o755)
+        efibootmgr = self.bin / "efibootmgr"
+        efibootmgr.write_text(f"""#!/usr/bin/env python3
+import json, sys
+s = json.load(open({str(stato)!r}))
+a = sys.argv[1:]
+if any(x in a for x in ("-B", "-o", "-c")):
+    open({str(self.registro)!r}, "a").write("efibootmgr " + " ".join(a) + "\\n")
+if "-B" in a:
+    n = a[a.index("-b") + 1].upper()
+    del s["voci"][n]
+    s["ordine"] = [x for x in s["ordine"] if x != n]
+elif "-o" in a:
+    s["ordine"] = a[a.index("-o") + 1].upper().split(",")
+elif "-c" in a:
+    n = "%04X" % (max([int(x, 16) for x in s["voci"]] + [-1]) + 1)
+    p = a[a.index("-p") + 1]
+    s["voci"][n] = [a[a.index("-L") + 1], "HD(%s,GPT,PP%s,0x800,0x32000)/%s" % (p, p, a[a.index("-l") + 1])]
+    s["ordine"].insert(0, n)
+else:
+    print("BootCurrent: 0001")
+    print("BootOrder: " + ",".join(s["ordine"]))
+    for n, (nome, percorso) in sorted(s["voci"].items()):
+        print("Boot%s* %s\\t%s" % (n, nome, percorso))
+json.dump(s, open({str(stato)!r}, "w"))
+""")
+        efibootmgr.chmod(0o755)
+        import os
+        r = subprocess.run(["sh", str(self.SCRIPT), azione], capture_output=True, text=True,
+                           env={"PATH": f"{self.bin}:{os.environ['PATH']}", "TMPDIR": str(self.cartella / "tmp"),
+                                "PIXELLINO_RICONOSCI": str(riconosci),
+                                "PIXELLINO_LIVE": str(self.cartella / ("live" if live else "non-c-e"))})
+        self.efi = json.loads(stato.read_text())
+        return r
+
+    def azioni(self) -> list[str]:
+        return self.registro.read_text().splitlines()
+
+    # --- le prove ---
+
+    def test_accanto_a_windows(self):
+        self.windows()
+        self.pixellino()
+        self.voce("0000", "Windows Boot Manager", 1, r"\EFI\Microsoft\Boot\bootmgfw.efi")
+        self.voce("0001", "UEFI QEMU DVD-ROM", 9, "")
+        self.voce("0002", "Pixellino", 1, r"\EFI\debian\shimx64.efi")
+        self.efi["ordine"] = ["0002", "0000", "0001"]
+        r = self.esegui("controlla")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("Pixellino è sulla partizione /dev/sda4, 20 GB. Sul computer c'è anche Windows.", r.stdout)
+        self.assertIn("all'accensione parte di nuovo Windows", r.stdout)
+        self.assertEqual(self.azioni(), [])                                   # "controlla" non cambia niente
+        self.assertTrue((self.dentro / "sda1" / "EFI" / "debian").exists())
+        r = self.esegui("togli")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.efi["ordine"], ["0000", "0001"])
+        self.assertNotIn("0002", self.efi["voci"])
+        self.assertFalse((self.dentro / "sda1" / "EFI" / "debian").exists())
+        self.assertTrue((self.dentro / "sda1" / "EFI" / "Microsoft" / "Boot" / "bootmgfw.efi").exists())
+        azioni = self.azioni()
+        self.assertIn("wipefs -q -a /dev/sda4", azioni)
+        self.assertIn("sfdisk -q --force --delete /dev/sda 4", azioni)
+        self.assertLess(azioni.index("efibootmgr -q -b 0002 -B"), azioni.index("wipefs -q -a /dev/sda4"))
+        self.assertFalse([a for a in azioni if "sda3" in a or "sda1" in a.split()[-1:]])
+        self.assertIn("Estendi volume", r.stdout)
+        self.assertTrue(r.stdout.strip().endswith("primo=Windows"))
+
+    def test_accanto_a_mint_toglie_la_riga_dal_suo_menu(self):
+        self.efi_con("EFI/ubuntu/shimx64.efi", debian_cerca="u3")
+        m = self.mint()
+        self.scrivi(m, "etc/grub.d/09_pixellino")
+        self.scrivi(m, "etc/default/grub.d/90_pixellino.cfg")
+        self.scrivi(m, "boot/grub/themes/pixellino/theme.txt")
+        self.pixellino(3)
+        self.voce("0000", "ubuntu", 1, r"\EFI\ubuntu\shimx64.efi")
+        self.voce("0001", "Pixellino", 1, r"\EFI\debian\shimx64.efi")
+        r = self.esegui("controlla")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("torna il menu di Linux Mint, senza la riga «Pixellino»", r.stdout)
+        r = self.esegui("togli")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.efi["ordine"], ["0000"])
+        for resta_no in ("etc/grub.d/09_pixellino", "etc/default/grub.d/90_pixellino.cfg", "boot/grub/themes/pixellino"):
+            self.assertFalse((m / resta_no).exists(), resta_no)
+        self.assertTrue((m / "etc" / "grub.d" / "10_linux").exists())
+        azioni = self.azioni()
+        aggiorna = [i for i, a in enumerate(azioni) if a.startswith("chroot ") and "update-grub" in a]
+        self.assertTrue(aggiorna, azioni)
+        # dopo la cancellazione: prima os-prober di Mint avrebbe trovato Pixellino
+        self.assertGreater(aggiorna[0], azioni.index("sfdisk -q --force --delete /dev/sda 3"))
+        self.assertIn("GParted", r.stdout)
+        self.assertNotIn("può essere rimasta", r.stdout)
+
+    def test_la_voce_di_windows_persa_si_rifa(self):
+        self.windows()
+        self.pixellino()
+        self.voce("0002", "Pixellino", 1, r"\EFI\debian\shimx64.efi")
+        r = self.esegui("togli")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIn(r"efibootmgr -q -c -d /dev/sda -p 1 -L Windows -l \EFI\Microsoft\Boot\bootmgfw.efi", self.azioni())
+        self.assertEqual([self.efi["voci"][n][0] for n in self.efi["ordine"]], ["Windows"])
+
+    def test_la_swap_delle_versioni_vecchie_e_la_voce_debian(self):
+        self.windows()
+        self.pixellino(swap="s5")
+        self.partizione(5, "swap", "s5", 1)
+        self.voce("0000", "Windows Boot Manager", 1, r"\EFI\Microsoft\Boot\bootmgfw.efi")
+        self.voce("0003", "debian", 1, r"\EFI\debian\grubx64.efi")
+        r = self.esegui("controlla")
+        self.assertIn("(e la sua partizione di swap, /dev/sda5), 21 GB", r.stdout)
+        r = self.esegui("togli")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        azioni = [a for a in self.azioni() if a.startswith("sfdisk")]
+        self.assertEqual(azioni, ["sfdisk -q --force --delete /dev/sda 5", "sfdisk -q --force --delete /dev/sda 4"])
+        self.assertEqual(self.efi["ordine"], ["0000"])
+
+    def test_la_swap_usata_anche_da_mint_resta(self):
+        self.efi_con("EFI/ubuntu/shimx64.efi", debian_cerca="u3")
+        m = self.mint()
+        self.scrivi(m, "etc/fstab", "UUID=m2 / ext4 defaults 0 1\nUUID=s5 none swap sw 0 0\n")
+        self.pixellino(3, swap="s5")
+        self.partizione(5, "swap", "s5", 1)
+        self.voce("0000", "ubuntu", 1, r"\EFI\ubuntu\shimx64.efi")
+        r = self.esegui("togli")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse([a for a in self.azioni() if "sda5" in a or "/dev/sda 5" in a])
+
+    def test_efi_debian_di_un_altro_sistema_resta(self):
+        self.windows()
+        self.pixellino()
+        altro = self.partizione(6, "ext4", "d6")           # una partizione che esiste, senza Pixellino
+        self.scrivi(altro, "dati")
+        self.efi_con("EFI/Microsoft/Boot/bootmgfw.efi", debian_cerca="d6")
+        self.voce("0000", "Windows Boot Manager", 1, r"\EFI\Microsoft\Boot\bootmgfw.efi")
+        r = self.esegui("togli")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue((self.dentro / "sda1" / "EFI" / "debian" / "grub.cfg").exists())
+
+    def test_pixellino_da_solo_non_si_toglie(self):
+        self.efi_con()
+        self.pixellino()
+        self.voce("0002", "Pixellino", 1, r"\EFI\debian\shimx64.efi")
+        r = self.esegui("togli")
+        self.assertEqual(r.returncode, 10)
+        self.assertIn("l'unico sistema", r.stdout)
+        self.assertEqual(self.azioni(), [])
+
+    def test_senza_pixellino_o_fuori_dalla_chiavetta(self):
+        self.windows()
+        r = self.esegui("controlla")
+        self.assertEqual(r.returncode, 10)
+        self.assertIn("non è installato", r.stdout)
+        self.pixellino()
+        r = self.esegui("togli", live=False)
+        self.assertEqual(r.returncode, 10)
+        self.assertIn("solo dalla sua chiavetta", r.stdout)
+        self.assertEqual(self.azioni(), [])
+
+    def test_chiavetta_partita_in_modalita_bios(self):
+        self.windows()
+        self.pixellino()
+        (self.sys / "firmware" / "efi").rmdir()
+        r = self.esegui("togli")
+        self.assertEqual(r.returncode, 10)
+        self.assertIn("UEFI", r.stdout)
+        self.assertEqual(self.azioni(), [])
+
+    def test_i_pezzi_della_chiavetta(self):
+        self.assertIn("pixellino.togli", (QUI / "grub.cfg").read_text())
+        self.assertIn("pixellino.togli", (QUI / "isolinux.cfg").read_text())
+        self.assertIn("menu rows 4", (QUI / "isolinux.cfg").read_text())
+        live = (PROGETTO / "sistema" / "pixellino-live").read_text()
+        self.assertIn("togli-subito", live)
+        self.assertIn('"net.pixellino.togli"', live)
+        installa = (PROGETTO / "sistema" / "installa.sh").read_text()
+        self.assertIn("install -D -m 755 togli-pixellino /usr/local/sbin/togli-pixellino", installa)
+        self.assertIn("net.pixellino.togli.policy", installa)
+        subprocess.run(["sh", "-n", str(self.SCRIPT)], check=True)
+        subprocess.run(["python3", "-m", "py_compile", str(PROGETTO / "sistema" / "togli-pixellino")], check=True)
 
 
 if __name__ == "__main__":

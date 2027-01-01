@@ -197,6 +197,26 @@ Se qualcosa va storto Pixellino lo dice: alla prossima accensione le domande rip
 
 ## Togliere Pixellino
 
+**Con la chiavetta di Pixellino** (dalla versione-43; una chiavetta più vecchia va rifatta, come al passo 2):
+
+1. Accendi il computer dalla chiavetta, come per installare, e nel menu scegli **Togli Pixellino dal
+   computer**.
+2. Pixellino cerca dove è installato e spiega che cosa farà. Rispondi **Sì, togli Pixellino**, poi di nuovo
+   **Sì** alla domanda «Sei sicuro?»: la partizione di Pixellino viene cancellata con i giochi salvati, i
+   tempi e le password, e non si torna indietro.
+3. Pixellino toglie la sua voce dal menu di avvio del PC e rimette al primo posto il sistema di sempre
+   (Windows, oppure Linux Mint o Ubuntu, dal cui menu sparisce la riga «Pixellino»). Poi cancella la sua
+   partizione: lo spazio resta libero sul disco. Il sistema di sempre e i suoi file non vengono toccati.
+4. Tocca **Riavvia il computer**, togli la chiavetta e premi Invio: parte il sistema di sempre.
+5. Per ridare lo spazio al sistema di sempre: in Windows, tasto destro sul pulsante Start → **Gestione
+   disco** → tasto destro su `C:` → **Estendi volume**. In Linux, allarga la sua partizione con GParted.
+
+Se Pixellino è l'unico sistema del computer non si toglie così: il computer non partirebbe più. Basta
+installare l'altro sistema scegliendo di usare tutto il disco. Anche sui computer che si accendono in modalità
+BIOS (di qualche anno fa) servono i passi a mano qui sotto.
+
+### A mano
+
 **Accanto a Linux Mint o Ubuntu:**
 
 1. Sull'altro sistema: `sudo rm -rf /etc/grub.d/09_pixellino /etc/grub.d/15_pixellino /etc/default/grub.d/90_pixellino.cfg /boot/grub/themes/pixellino`

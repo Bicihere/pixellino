@@ -170,6 +170,9 @@ install -D -m 755 pixellino-live /usr/local/sbin/pixellino-live
 install -D -m 644 pixellino-live.service /etc/systemd/system/pixellino-live.service
 install -D -m 755 installa-pixellino /usr/local/sbin/installa-pixellino
 install -D -m 644 net.pixellino.installa.policy /usr/share/polkit-1/actions/net.pixellino.installa.policy
+# "Togli Pixellino dal computer" (versione-43): anche questo solo dalla chiavetta
+install -D -m 755 togli-pixellino /usr/local/sbin/togli-pixellino
+install -D -m 644 net.pixellino.togli.policy /usr/share/polkit-1/actions/net.pixellino.togli.policy
 ricarica
 systemctl enable pixellino-live.service
 

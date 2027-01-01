@@ -272,8 +272,9 @@ correzioni) si installano dalla scrivania del genitore con **Aggiorna il sistema
 <details>
 <summary><b>E se poi voglio toglierlo?</b></summary>
 
-Si può togliere in qualsiasi momento: le istruzioni sono in fondo alla
-[guida di installazione](installazione/GUIDA.md#togliere-pixellino). Il sistema di sempre resta com'è.
+Si può togliere in qualsiasi momento: si accende il computer dalla chiavetta di Pixellino e si sceglie
+**Togli Pixellino dal computer**. Pixellino cancella la sua partizione e rimette l'avvio di prima; il sistema di
+sempre resta com'è. I dettagli sono in fondo alla [guida di installazione](installazione/GUIDA.md#togliere-pixellino).
 
 </details>
 <details>
