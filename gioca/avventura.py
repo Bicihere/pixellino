@@ -31,6 +31,7 @@ import progressi
 from acchiappa import Acchiappa
 from guardiano import ARCOBALENO, Guardiano
 from arcobaleno import Arcobaleno
+from cartelle import Cartelle
 from colonnina import Colonnina
 from labirinto import Labirinto
 from lettere import Lettere
@@ -41,10 +42,11 @@ from suoni import Suoni
 FILE_MONDI = c.QUI / "avventura.toml"
 QUALE = {1: "prima", 2: "seconda", 3: "terza"}
 """La stella detta da Pixellino: "la seconda stella"."""
-CLASSI = {"acchiappa": Acchiappa, "arcobaleno": Arcobaleno, "colonnina": Colonnina, "labirinto": Labirinto,
-          "lettere": Lettere, "programma": Programma, "regali": Regali, "suoni": Suoni}
+CLASSI = {"acchiappa": Acchiappa, "arcobaleno": Arcobaleno, "cartelle": Cartelle, "colonnina": Colonnina,
+          "labirinto": Labirinto, "lettere": Lettere, "programma": Programma, "regali": Regali, "suoni": Suoni}
 """I giochi che possono stare in una casella (tutti quelli di Pixellino tranne Esplora l'Italia)."""
-DISEGNI = {"acchiappa": "pixellino-salto", "arcobaleno": "presa", "colonnina": "pila", "labirinto": "casetta",
+DISEGNI = {"acchiappa": "pixellino-salto", "arcobaleno": "presa", "cartelle": "cartella", "colonnina": "pila",
+           "labirinto": "casetta",
            "lettere": "A", "programma": "freccia", "regali": "pacco-rosso", "suoni": "Gn"}
 """Il disegno del gioco sulla casella (lo stesso del menu, più piccolo): la bambina vede che cosa l'aspetta."""
 GRANDEZZA = 3

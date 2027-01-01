@@ -1200,6 +1200,167 @@ GIOCATTOLI_FINI = {"palla": palla, "orsetto": orsetto, "macchinina": macchinina,
          "paperella": paperella, "fiore": fiore, "chiave": chiave, "stellina": stellina, "cuore": cuore}
 
 
+# --- Le cartelle di Pixellino -----------------------------------------------------------------------
+# Come i regali: forme calcolate, il contorno solo fuori, luce in alto a sinistra e ombra in basso a destra.
+# Le icone dei file (foglio, foto) hanno lo spazio vuoto per la figurina, che il gioco disegna sopra.
+CARTONE = ("#d9a066", "#ebbd8a", "#b07a46")
+GIALLO_SCURO = ("#e0a526", "#f0c060", "#c28a1e")
+CIELO_FOTO = ("#bde0fe", "#e6f3ff", "#8ec5f5")
+
+def scatola():
+    """La scatola di cartone aperta, vista davanti (34 x 30): i primi livelli, nella cameretta. Davanti il
+    cartellino bianco, dove il gioco disegna che cosa ci va."""
+    g = Griglia(34, 30)
+    dipingi(g, rett_pieno(4, 6, 29, 10), ("#8a5a2e", "#8a5a2e", "#6e4622"), ombra=0, luce=0)   # l'interno
+    dipingi(g, poligono([(4, 10), (1, 3), (10, 5), (12, 10)]), CARTONE, ombra=1)               # le alette
+    dipingi(g, poligono([(30, 10), (33, 3), (24, 5), (22, 10)]), CARTONE, ombra=1)
+    dipingi(g, rett_pieno(2, 10, 31, 28), CARTONE)
+    for x in range(3, 31):                                                                     # lo scotch
+        g.punto(x, 11, "#c99a68")
+    dipingi(g, rett_pieno(7, 14, 26, 26), BIANCHI, ombra=1)                                    # il cartellino
+    return finisci(g)
+
+def cartella(aperta=False):
+    """La cartella gialla (32 x 26), con la linguetta. Aperta (quando ci passa sopra una cosa trascinata) il
+    davanti si piega in avanti e si vede il dentro."""
+    g = Griglia(32, 26)
+    dipingi(g, rett_pieno(1, 1, 12, 5) - {(1, 1), (12, 1)}, GIALLO_SCURO, ombra=0)
+    dipingi(g, rett_pieno(1, 4, 30, 23), GIALLO_SCURO, ombra=1)
+    if aperta:
+        dipingi(g, rett_pieno(3, 6, 28, 12), BIANCHI, ombra=0, luce=0)                         # un foglio dentro
+        fronte = poligono([(5, 11), (31.5, 11), (29, 24.5), (1, 24.5)])
+    else:
+        fronte = rett_pieno(1, 7, 30, 23)
+    dipingi(g, fronte, GIALLO)
+    return finisci(g)
+
+def foglio():
+    """Il file di un disegno (26 x 30): un foglio bianco con l'angolo piegato; il disegno lo mette il gioco."""
+    g = Griglia(26, 30)
+    forma = poligono([(1, 1), (18, 1), (24.5, 7.5), (24.5, 28.5), (1, 28.5)])
+    dipingi(g, forma, BIANCHI)
+    dipingi(g, poligono([(18, 1), (18, 7.5), (24.5, 7.5)]), ("#d7dbe6", "#d7dbe6", "#b8bccb"), ombra=0, luce=0)
+    return finisci(g)
+
+def foto():
+    """Il file di una foto (28 x 28): la cornice bianca e dentro il cielo, il prato sotto; la figura la mette
+    il gioco."""
+    g = Griglia(28, 28)
+    dipingi(g, rett_pieno(1, 1, 26, 26), BIANCHI)
+    dipingi(g, rett_pieno(4, 4, 23, 19), CIELO_FOTO, ombra=0, luce=0)
+    dipingi(g, rett_pieno(4, 17, 23, 19), VERDE, ombra=0, luce=0)
+    for x in range(4, 24):
+        g.punto(x, 3, "#b8bccb")
+        g.punto(x, 20, "#e6e9f0")
+    for y in range(3, 21):
+        g.punto(3, y, "#b8bccb")
+    return finisci(g)
+
+def nota():
+    """Il file di una canzone (26 x 28): due note legate, viola."""
+    g = Griglia(26, 28)
+    gambi = rett_pieno(9, 4, 10, 21) | rett_pieno(21, 2, 22, 19)
+    trave = poligono([(9, 4.5), (23, 0.5), (23, 5.5), (9, 9.5)])
+    teste = ellisse(6.5, 22, 4.2, 3.4) | ellisse(18.5, 20, 4.2, 3.4)
+    dipingi(g, gambi | trave | teste, VIOLA)
+    return finisci(g)
+
+def busta():
+    """Il file di una lettera (30 x 22): la busta bianca chiusa, con il francobollo."""
+    g = Griglia(30, 22)
+    dipingi(g, rett_pieno(1, 1, 28, 20), BIANCHI)
+    for x, y in ((x, y) for x in range(1, 29) for y in range(1, 21)):
+        if abs(y - 1 - (x - 1) * 0.5) < 0.6 and x <= 15 or abs(y - 1 - (28 - x) * 0.5) < 0.6 and x >= 14:
+            g.punto(x, y, "#b8bccb")                                                           # la piega
+    dipingi(g, rett_pieno(21, 3, 26, 8), ROSA, ombra=1)                                        # il francobollo
+    return finisci(g)
+
+def gatto():
+    """La testa di un gatto (26 x 24), arancione, per le foto."""
+    g = Griglia(26, 24)
+    orecchie = poligono([(3, 1), (11, 6), (4, 11)]) | poligono([(23, 1), (15, 6), (22, 11)])
+    dipingi(g, orecchie, ARANCIO, ombra=1)
+    dipingi(g, poligono([(5, 4), (9, 7), (5.5, 9)]) | poligono([(21, 4), (17, 7), (20.5, 9)]), ROSA, ombra=0, luce=0)
+    dipingi(g, ellisse(13, 14, 10, 8.5), ARANCIO)
+    dipingi(g, ellisse(13, 18, 4.5, 3), ("#ffe4d1", "#ffffff", "#f2c7a8"), ombra=1, luce=0)
+    for x, y in ((8, 12), (8, 13), (18, 12), (18, 13)):
+        g.punto(x, y, CONTORNO)
+    g.punto(12, 16, ROSSO[2]); g.punto(13, 16, ROSSO[2])
+    for x in (12, 14):
+        g.punto(x, 18, CONTORNO)
+    g.punto(13, 17, CONTORNO)
+    finisci(g)
+    for y in (15, 18):                                                     # i baffi, dopo il contorno: sottili
+        for x in (0, 1, 2):
+            g.punto(x, y, CONTORNO)
+            g.punto(25 - x, y, CONTORNO)
+    return g
+
+def cane():
+    """La testa di un cane (28 x 24), marrone chiaro con le orecchie scure che pendono, per le foto."""
+    g = Griglia(28, 24)
+    dipingi(g, ellisse(14, 12, 9, 9.5), CHIARO)
+    orecchie = ellisse(4.5, 11, 3.5, 7.5) | ellisse(23.5, 11, 3.5, 7.5)
+    dipingi(g, orecchie, MARRONE)
+    dipingi(g, ellisse(14, 17, 5, 4), ("#fff3e6", "#ffffff", "#f0d9bf"), ombra=1, luce=0)
+    dipingi(g, ellisse(14, 15, 2, 1.4), GRIGIO, ombra=0)
+    for x, y in ((10, 10), (10, 11), (18, 10), (18, 11)):
+        g.punto(x, y, CONTORNO)
+    for x in (13, 14):
+        g.punto(x, 17, CONTORNO)
+    for x, y in ((12, 18), (15, 18)):
+        g.punto(x, y, CONTORNO)
+    dipingi(g, rett_pieno(13, 19, 14, 21), ROSA, ombra=0, luce=0)                              # la lingua
+    return finisci(g)
+
+def pesce():
+    """Un pesciolino azzurro (28 x 20), di lato, per le foto."""
+    g = Griglia(28, 20)
+    coda = poligono([(1, 3), (8, 10), (1, 17)])
+    corpo = ellisse(16, 10, 10, 7)
+    dipingi(g, coda | corpo, AZZURRO, contorno_forma=coda | corpo)
+    dipingi(g, poligono([(12, 3.5), (17, 0.5), (19, 4)]), AZZURRO, ombra=0)                    # la pinna
+    for y in range(5, 16):
+        g.punto(11, y, "#2a9ec4")
+    g.punto(21, 8, CONTORNO); g.punto(21, 9, CONTORNO); g.punto(22, 8, BIANCO)
+    for x in (23, 24):
+        g.punto(x, 12, CONTORNO)
+    return finisci(g)
+
+def cestino(pieno=False):
+    """Il cestino (28 x 32): azzurro, con le righe; pieno, ne escono i fogli appallottolati."""
+    g = Griglia(28, 32)
+    if pieno:
+        for cx, cy, r in ((9, 7, 4), (17, 6, 4.5), (13, 4, 3.5)):
+            dipingi(g, disco(cx, cy, r), BIANCHI, ombra=1)
+    corpo = poligono([(3, 10), (25, 10), (22.5, 30.5), (5.5, 30.5)])
+    dipingi(g, corpo, AZZURRO)
+    for x in (9, 14, 19):
+        for y in range(13, 29):
+            g.punto(x, y, "#2a9ec4")
+    dipingi(g, rett_pieno(1, 8, 26, 10), ("#2a9ec4", "#4cc9f0", "#1f7fa0"), ombra=0)          # il bordo
+    return finisci(g)
+
+def scarabocchio():
+    """Uno scarabocchio (24 x 24): righe storte di tre colori, per il disegno da buttare nel cestino."""
+    g = Griglia(24, 24)
+    caso = random.Random(5)
+    for colore in ("#ef476f", "#4361ee", "#3f9a47"):
+        x, y = caso.uniform(3, 20), caso.uniform(3, 20)
+        for _ in range(7):
+            nx, ny = min(21, max(2, x + caso.uniform(-12, 12))), min(21, max(2, y + caso.uniform(-12, 12)))
+            linea(g, round(x), round(y), round(nx), round(ny), colore)      # due volte: un tratto di pennarello
+            linea(g, round(x) + 1, round(y), round(nx) + 1, round(ny), colore)
+            x, y = nx, ny
+    return g
+
+CARTELLE_FINI = {"scatola": scatola, "cartella": cartella, "cartella-aperta": lambda: cartella(aperta=True),
+                 "foglio": foglio, "foto": foto, "nota": nota, "busta": busta,
+                 "gatto": gatto, "cane": cane, "pesce": pesce,
+                 "cestino": cestino, "cestino-pieno": lambda: cestino(pieno=True), "scarabocchio": scarabocchio}
+"""I disegni delle Cartelle di Pixellino (gioca/cartelle.py)."""
+
+
 # --- La modalità avventura: il castello (la mappa la disegna grafica/mappa_avventura.py) ---------------
 CASTELLO = [
     "...R.........R.........R....",
@@ -1597,6 +1758,8 @@ def scrivi_giochi(cartella):
         immagine(figura(forma, dict(colori, K=CONTORNO)), 1).save(cartella / f"{nome}-1.png")
     for nome, disegno in GIOCATTOLI_FINI.items():   # quelli dei regali, a pixel piccoli
         immagine(disegno(), 1).save(cartella / f"regalo-{nome}-1.png")
+    for nome, disegno in CARTELLE_FINI.items():     # le cartelle di Pixellino
+        immagine(disegno(), 1).save(cartella / f"{nome}-1.png")
     immagine(figura(FRECCIA, {"K": CONTORNO, "Y": "#ffd166"}), 1).save(cartella / "freccia-1.png")
     # la modalità avventura: il castello (sul pulsante dell'inizio); le mappe le fa grafica/mappa_avventura.py
     immagine(figura(CASTELLO, {"K": CONTORNO, "W": "#e9e4f2", "D": "#bdb5d1", "B": "#7a5230", "R": "#ef476f"}),

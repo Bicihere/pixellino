@@ -77,6 +77,14 @@ GIOCHI: dict[str, tuple[str, tuple[Tappa, ...]]] = {
         (9, "gli elfetti che spostano i pacchi"),
         (12, "leggere che cosa cercare"),
         (15, "i pacchi nei pacchi"))),
+    "cartelle": ("computer", tappe_ai_livelli(
+        (2, "mettere ogni cosa nella sua scatola"),
+        (4, "aprire le cartelle e tornare indietro"),
+        (6, "le cartelle dentro le cartelle"),
+        (8, "copia, taglia e incolla"),
+        (10, "il cestino e tanti file insieme"),
+        (11, "Ctrl+C, Ctrl+X e Ctrl+V"),
+        (13, "la cartella nuova e Rinomina"))),
     "programma": ("logica", tappe_ai_livelli(
         (3, "le curve"),
         (6, "gli ostacoli"),
@@ -119,6 +127,7 @@ SFIDE: dict[str, tuple[str, tuple[int, ...]]] = {
     "arcobaleno": ("prati", (2, 5, 10)),
     "esplora": ("risposte", (10, 25, 50)),
     "regali": ("regali", (5, 15, 30)),
+    "cartelle": ("cose", (5, 15, 30)),
     "colonnina": ("conti", (5, 15, 30)),
     "programma": ("programmi", (3, 8, 15)),
     "suoni": ("parole", (5, 15, 30)),

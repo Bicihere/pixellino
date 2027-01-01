@@ -27,6 +27,7 @@ from acchiappa import Acchiappa  # noqa: E402
 from arcobaleno import Arcobaleno  # noqa: E402
 from avventura import Avventura, leggi_mondi  # noqa: E402
 from guardiano import Guardiano  # noqa: E402
+from cartelle import Cartelle  # noqa: E402
 from colonnina import Colonnina  # noqa: E402
 from comune import Frasi, Risorse, Scena, Voce, scrivi  # noqa: E402
 from esplora import Esplora  # noqa: E402
@@ -44,6 +45,7 @@ GIOCHI = [
     ("gioco-esplora", (255, 236, 179), ("italia", 4), Esplora),
     ("gioco-arcobaleno", (225, 200, 240), ("presa", 6), Arcobaleno),
     ("gioco-regali", (255, 214, 196), ("pacco-rosso", 4), Regali),
+    ("gioco-cartelle", (255, 240, 190), ("cartella", 5), Cartelle),
     ("gioco-programma", (200, 225, 255), ("freccia", 12), Programma),
     ("gioco-colonnina", (196, 240, 214), ("pila", 7), Colonnina),
     ("gioco-suoni", (255, 226, 160), "Gn", Suoni),
@@ -317,7 +319,7 @@ class SceltaModo(Scena):
 
 
 SCENE = {"inizio": Inizio, "menu": Menu, "avventura": Avventura, "acchiappa": Acchiappa, "lettere": Lettere, "labirinto": Labirinto, "esplora": Esplora,
-         "arcobaleno": Arcobaleno, "regali": Regali,
+         "arcobaleno": Arcobaleno, "regali": Regali, "cartelle": Cartelle,
          "colonnina": Colonnina, "suoni": Suoni, "programma": Programma,
          # il guardiano del mondo 1 da solo, per provarlo senza fare tutte le caselle
          "guardiano": lambda risorse, voce, frasi: Guardiano(risorse, voce, frasi, leggi_mondi()[0], 1)}

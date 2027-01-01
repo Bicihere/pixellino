@@ -5,7 +5,8 @@
 #   giochi    l'ordine fisso dei giochi nelle caselle (si ricomincia dall'inizio quando finisce)
 #   livelli   per ogni stella dell'avventura, da che livello a che livello vanno i giochi, dalla prima
 #             all'ultima casella (difficoltà fissa, slegata da "Scegli il gioco": deciso con il genitore il 28
-#             dicembre). Un gioco con meno livelli si ferma al suo ultimo (Colonnina e Suoni ne hanno 12).
+#             dicembre). Un gioco con meno livelli si ferma al suo ultimo (Colonnina e Suoni ne hanno 12, Le
+#             cartelle 13).
 #             Le stelle (genitore, 28 dicembre): la prima volta i livelli 1-5; finita l'avventura si conquista
 #             la prima stella e si può tentare la seconda (5-10), poi la terza (10-15), o rigiocarne una già presa.
 #   sentiero  i punti della strada, in ordine, dal villaggio al castello (la strada disegnata è una curva morbida
@@ -23,7 +24,7 @@
 [[mondo]]
 nome = "Il regno incantato"
 mappa = "mappa-regno"
-giochi = ["regali", "arcobaleno", "colonnina", "labirinto", "suoni", "acchiappa", "programma", "lettere"]
+giochi = ["regali", "arcobaleno", "colonnina", "labirinto", "suoni", "acchiappa", "programma", "lettere", "cartelle"]
 livelli = [[1, 5], [5, 10], [10, 15]]
 sentiero = [
     [220, 790], [300, 840], [390, 904], [480, 910], [580, 864], [670, 790], [680, 700], [630, 620], [660, 536],

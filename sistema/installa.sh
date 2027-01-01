@@ -95,7 +95,7 @@ install -m 644 ../voce/frasi.toml /opt/schermata/                          # le 
 install -d -m 755 /opt/pixellino-gioca/grafica
 install -m 644 ../gioca/comune.py ../gioca/gioca.py ../gioca/acchiappa.py ../gioca/lettere.py \
 	../gioca/labirinto.py ../gioca/esplora.py ../gioca/arcobaleno.py ../gioca/progressi.py \
-	../gioca/regali.py ../gioca/programma.py ../gioca/colonnina.py ../gioca/suoni.py ../gioca/avventura.py \
+	../gioca/regali.py ../gioca/cartelle.py ../gioca/programma.py ../gioca/colonnina.py ../gioca/suoni.py ../gioca/avventura.py \
 	../gioca/avventura.toml ../gioca/guardiano.py ../gioca/indovinelli.toml /opt/pixellino-gioca/
 # Esplora l'Italia: la carta (preparata da gioca/dati/prepara-italia.py) e le parole di Pixellino
 install -m 644 ../gioca/italia.json ../gioca/luoghi.toml ../gioca/cartoline.toml ../gioca/citta.toml \
