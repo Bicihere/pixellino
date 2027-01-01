@@ -26,7 +26,8 @@ Pixellino è un progetto nato per **insegnare a usare il computer ai bambini, da
 
 Si installa su un PC di casa, accanto al sistema che c'è già (Windows, Linux Mint, Ubuntu...). All'accensione
 si sceglie se avviare il sistema di sempre o Pixellino. Pixellino apre una schermata con poche icone grandi,
-dove il bambino trova solo i suoi giochi. Pixellino, il personaggio, lo saluta per nome e gli parla a voce.
+dove il bambino trova solo i suoi giochi. Pixellino, il personaggio, lo saluta per nome e gli parla a voce;
+in ogni gioco, con la **barra spaziatrice**, ripete che cosa fare.
 
 I giochi sono pensati per due obiettivi insieme:
 

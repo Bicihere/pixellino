@@ -6,6 +6,18 @@ in alto. Per pubblicare una versione: aggiungere qui la sezione, fare il commit,
 Un'etichetta non si sposta più dopo che una chiavetta con quella versione è stata usata per installare, o dopo
 averla caricata su GitHub: per una correzione si fa una versione nuova.
 
+## versione-46
+
+- **La barra spaziatrice**, in tutti i giochi: Pixellino ripete che cosa fare (la cosa da cercare, la domanda,
+  il passo di adesso). Se sta già parlando non ricomincia; dove si scrive, lo spazio resta una lettera.
+  Nell'avventura lo spazio non entra più nella casella: si entra con Invio o con il clic.
+- **Le cartelle di Pixellino, livello 3:** il primo livello in cui si entra nelle cartelle è guidato passo passo
+  in tutti i giri, non solo nel primo: Pixellino spiega subito, senza aspettare che la bambina resti ferma
+  (dal secondo giro serve Indietro, che prima spiegava solo dopo 8 secondi). Negli altri livelli con una cosa
+  nuova, un passo mai spiegato (come aprire il cestino per ripescare) lo spiega subito.
+- **Labirinto, livelli 13-15:** la nuvola si ferma sopra la strada per due secondi e mezzo e si sposta solo per
+  poco: adesso è un ostacolo vero, bisogna aspettare il momento giusto per passare.
+
 ## versione-45
 
 - **Labirinto, livelli 13-15:** la nuvola attraversa la strada invece di andarci lungo, e passa anche sopra
