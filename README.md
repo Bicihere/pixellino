@@ -175,6 +175,7 @@ destro:
 | ⏰ **Tempo di gioco** | a sinistra **Oggi**: aggiungere o togliere minuti, cambiare l'orario solo per oggi, "Senza limiti per oggi", "Basta per oggi". A destra le **regole di tutti i giorni**: minuti e orario per ogni giorno della settimana, da confermare con **Salva le regole**. Con più bambini, in alto si sceglie per chi, e **Applica a tutti i bambini** dà a tutti le stesse regole |
 | 🎮 **Torna ai giochi** | chiude la sessione del genitore e fa ripartire la schermata dei giochi |
 | ⭐ **Progressi dei giochi** | fin dove è arrivato il bambino in ogni gioco e nell'avventura (livelli, stelline, sfide), con il tasto **Cancella** per ricominciare un gioco da capo, per esempio dopo averlo provato tu |
+| 🎵 **Musica dei giochi** | la musica di "Gioca con Pixellino": accesa o spenta, e il volume da 1 a 10 (**Fai sentire** per provarlo). Nei giochi di parole e di numeri è più bassa, e quando Pixellino parla si abbassa ancora |
 | 🧒 **Bambini** | un account per ogni bambino: **Aggiungi un bambino**, cambiare nome e bambino/bambina, **Cancella** (con i suoi progressi; l'ultimo account resta). Con più bambini, all'accensione Pixellino chiede "Chi gioca?" |
 | 📶 **Wi-Fi** | le reti qui vicino: scegli quella di casa e scrivi la password; il computer la ricorda. I bambini restano comunque senza internet |
 | 🔄 **Aggiorna il sistema** | controlla se c'è una versione nuova di Pixellino, mostra le novità e la installa dopo la tua conferma |

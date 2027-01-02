@@ -27,6 +27,7 @@ from pathlib import Path
 import pygame
 
 import comune as c
+import musica_giochi
 import progressi
 from acchiappa import Acchiappa
 from guardiano import ARCOBALENO, Guardiano
@@ -109,6 +110,7 @@ def caselle_sulla_curva(mondo: dict, curva: list[tuple[float, float]]) -> list[i
 
 
 class Avventura(c.Scena):
+    MUSICA = musica_giochi.PIENA
     RADICE = True
     FPS = 60
 

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pygame
 
+import musica_giochi
 import progressi
 
 LARGO, ALTO = 1280, 800
@@ -520,6 +521,10 @@ class Scena:
     """Quanti fotogrammi al secondo (gioca.py): 30 bastano per i giochi; la mappa dell'avventura, che scorre a
     tutto schermo seguendo Pixellino, ne vuole di più."""
 
+    MUSICA = musica_giochi.BASSA
+    """Quanto forte la musica (musica_giochi.py): PIENA nei menu e nei giochi di movimento e di clic, BASSA in
+    quelli in cui ci si concentra (e nei giochi nuovi, finché non si decide), SPENTA dove non c'entra."""
+
     RADICE = False
     """Le schermate da cui si parte e a cui si torna (l'inizio, il menu, la mappa dell'avventura): quella che
     aprono va sopra di loro. Le altre (la scelta del livello, la scelta della sfida) lasciano il posto al gioco."""
@@ -654,6 +659,8 @@ class SceltaLivello(Scena):
     """Toccando la targhetta "Livello N" di un gioco: i suoi livelli, per rifarne uno già finito. Quelli
     finiti si toccano (verdi; giallo quello a cui era arrivata), quelli ancora da raggiungere (fino all'ultima
     stellina) sono grigi e non si toccano; una stellina sui livelli che ne danno una. La casetta (o Esc) torna al gioco com'era."""
+
+    MUSICA = musica_giochi.PIENA
 
     PER_RIGA = 10
 

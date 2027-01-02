@@ -22,6 +22,7 @@ os.environ.setdefault("SDL_VIDEO_MINIMIZE_ON_FOCUS_LOSS", "0")
 import pygame  # noqa: E402
 
 import comune as c  # noqa: E402
+import musica_giochi  # noqa: E402
 import progressi  # noqa: E402
 from acchiappa import Acchiappa  # noqa: E402
 from arcobaleno import Arcobaleno  # noqa: E402
@@ -92,6 +93,8 @@ class Inizio(Scena):
     """L'inizio di Gioca con Pixellino (idea del genitore, 28 dicembre): due pulsanti grandi, l'Avventura (la
     mappa con le caselle) e Scegli il gioco (il menu di sempre)."""
 
+    MUSICA = musica_giochi.PIENA
+
     RADICE = True
     SCELTE = (("Avventura", "avventura-pulsante", (255, 214, 196)), ("Scegli il gioco", "scegli-pulsante", (200, 225, 255)))
 
@@ -153,6 +156,7 @@ class Inizio(Scena):
 
 
 class Menu(Scena):
+    MUSICA = musica_giochi.PIENA
     RADICE = True
 
     def __init__(self, *argomenti):
@@ -254,6 +258,8 @@ class Menu(Scena):
 class SceltaModo(Scena):
     """Un gioco con la medaglia (tutte le stelline): si sceglie se giocare come sempre o fare la sfida."""
 
+    MUSICA = musica_giochi.PIENA
+
     def __init__(self, risorse, voce, frasi, gioco: str = "acchiappa", classe=None, colore=(255, 236, 179)):
         super().__init__(risorse, voce, frasi)
         self.gioco, self.classe, self.colore = gioco, classe, colore
@@ -343,9 +349,10 @@ class Navigazione:
     menu, la mappa) apre la sua sopra di sé; le altre (la scelta del livello o della sfida) lasciano il posto a
     quella che aprono. Quando una schermata finisce si torna a quella sotto, che lo sa (bentornata)."""
 
-    def __init__(self, prima: Scena, risorse, voce, frasi):
+    def __init__(self, prima: Scena, risorse, voce, frasi, musica=None):
         self.pila = [prima]
         self.risorse, self.voce, self.frasi = risorse, voce, frasi
+        self.musica = musica                       # musica_giochi.Musica; None nelle prove e nei video
 
     @property
     def scena(self) -> Scena:
@@ -383,6 +390,8 @@ class Navigazione:
             if not self.pila:
                 return False                       # dall'inizio, la casetta torna alla schermata dei giochi
             self.scena.bentornata(finita)
+        if self.musica is not None:                # il volume della schermata in cima, più basso se Pixellino parla
+            self.musica.passo(self.scena.MUSICA, self.voce.sta_parlando(), secondi)
         return True
 
 
@@ -394,6 +403,9 @@ def main() -> int:
     opzioni.add_argument("--misura", default="1280x800", help="con --immagine o --finestra: LARGHEZZAxALTEZZA")
     scelte = opzioni.parse_args()
 
+    # L'audio con più margine del solito (2048 campioni, 46 millesimi invece di 12): sui PC lenti, mentre si apre
+    # un gioco, la musica non fa buchi (prova nella VM del 2 gennaio 2027: buchi di 60 ms all'apertura dei giochi)
+    pygame.mixer.pre_init(44100, -16, 2, musica_giochi.MARGINE_AUDIO)
     pygame.init()
     pygame.display.set_caption("Gioca con Pixellino")
     if scelte.immagine or scelte.finestra:
@@ -417,7 +429,8 @@ def main() -> int:
         pygame.image.save(schermo, scelte.immagine)
         return 0
 
-    navigazione = Navigazione(scena, risorse, voce, frasi)
+    musica = musica_giochi.Musica()
+    navigazione = Navigazione(scena, risorse, voce, frasi, musica)
     orologio = pygame.time.Clock()
     try:
         while True:
@@ -432,6 +445,7 @@ def main() -> int:
             navigazione.scena.premio.disegna(schermo, risorse)   # le feste (stelline, casella), sopra il gioco
             pygame.display.flip()
     finally:
+        musica.chiudi()
         voce.chiudi()
         pygame.quit()
 

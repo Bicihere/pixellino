@@ -20,6 +20,7 @@ from typing import NamedTuple
 import pygame
 
 import comune as c
+import musica_giochi
 
 PRESE_PER_LIVELLO = 12
 """Prima erano 5: un livello durava 15-20 secondi (progressione uniformata, 28 dicembre: circa un minuto per livello in tutti i giochi)."""
@@ -79,6 +80,7 @@ class Amico:
 
 
 class Acchiappa(c.Scena):
+    MUSICA = musica_giochi.PIENA
     GIOCO = "acchiappa"    # la targhetta del livello apre la scelta del livello
 
     def __init__(self, *argomenti, caso: random.Random | None = None, sfida: bool = False,

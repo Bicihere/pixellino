@@ -1,0 +1,241 @@
+#!/usr/bin/python3 -I
+"""Finestra "Musica dei giochi" del genitore (scrivania e menu del tasto destro): accendere o spegnere la musica di
+Gioca con Pixellino e sceglierne il volume, da 1 a 10 (richiesta del genitore, 2 gennaio 2027). Il pulsante
+"Fai sentire" la suona qui, al volume scelto, come nei menu dei giochi.
+
+La scelta vale per tutti i bambini e si salva subito in /etc/giochi/musica (musica_giochi.py: leggi_musica,
+testo_musica). Il file è del gruppo sudo e scrivibile dal gruppo (installa.sh): gli amministratori lo cambiano
+senza password, i bambini lo leggono soltanto. Vale dalla prossima volta che si apre Gioca con Pixellino (entrando
+come genitore i giochi aperti si chiudono).
+
+    musica-giochi           la finestra vera
+    musica-giochi --prova   non cambia niente: la scelta resta in memoria
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("Gdk", "3.0")
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gdk, GLib, Gtk  # noqa: E402
+
+sys.path[:0] = ["/opt/pixellino-gioca", str(Path(__file__).resolve().parent.parent / "gioca")]
+import musica_giochi  # noqa: E402
+
+TESTO = ("In «Gioca con Pixellino» suona una musica leggera, il tema di Pixellino. Nei giochi di parole e di "
+         "numeri è più bassa, e quando Pixellino parla si abbassa ancora: la sua voce si sente sempre.")
+NOTA = "Vale per tutti i bambini, dalla prossima volta che si apre Gioca con Pixellino."
+
+STILE = b"""
+.titolo { font-size: 24px; font-weight: bold; color: #2b2d42; }
+.testo { font-size: 15px; color: #2b2d42; }
+.voce { font-size: 17px; font-weight: bold; color: #2b2d42; }
+.piccolo { font-size: 13px; color: #5c5f77; }
+.salvato { font-size: 14px; font-weight: bold; color: #1b8a5a; }
+.errore { font-size: 15px; font-weight: bold; color: #c0392b; }
+"""
+
+
+def etichetta(testo: str, classe: str, **opzioni) -> Gtk.Label:
+    e = Gtk.Label(label=testo, wrap=True, max_width_chars=52, **opzioni)
+    e.get_style_context().add_class(classe)
+    return e
+
+
+class Dati:
+    """La scelta vera, in /etc/giochi/musica."""
+
+    def leggi(self) -> tuple[bool, int]:
+        return musica_giochi.scelta()
+
+    def salva(self, accesa: bool, volume: int) -> str:
+        """"" se è andata, altrimenti che cosa non va."""
+        try:
+            # scritto sul posto (non un file nuovo al suo posto): il genitore può scrivere il file, non la cartella
+            with musica_giochi.FILE_SCELTA.open("w", encoding="utf-8") as file:
+                file.write(musica_giochi.testo_musica(accesa, volume))
+        except OSError as errore:
+            return f"Non riesco a salvare la scelta ({errore.strerror or errore})."
+        return ""
+
+
+class DatiProva(Dati):
+    def __init__(self) -> None:
+        self.scelta = (True, musica_giochi.VOLUME_INIZIALE)
+
+    def leggi(self) -> tuple[bool, int]:
+        return self.scelta
+
+    def salva(self, accesa: bool, volume: int) -> str:
+        self.scelta = (accesa, volume)
+        return ""
+
+
+class Finestra(Gtk.Window):
+    def __init__(self, dati: Dati) -> None:
+        super().__init__(title="Musica dei giochi")
+        self.dati = dati
+        self.accesa, self.volume = dati.leggi()
+        self._suona: subprocess.Popen | None = None
+        self._da_salvare = 0
+        self._da_risuonare = 0
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.connect("destroy", self._chiusa)
+        self.connect("key-press-event", self._tasto)
+
+        colonna = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12, margin=22)
+        colonna.set_size_request(480, -1)
+        colonna.pack_start(etichetta("🎵 Musica dei giochi", "titolo"), False, False, 0)
+        colonna.pack_start(etichetta(TESTO, "testo", xalign=0), False, False, 0)
+
+        riga = Gtk.Box(spacing=14, margin_top=6)
+        riga.pack_start(etichetta("Musica", "voce", xalign=0), False, False, 0)
+        self.interruttore = Gtk.Switch(active=self.accesa, valign=Gtk.Align.CENTER)
+        self.interruttore.connect("notify::active", self._acceso)
+        riga.pack_start(self.interruttore, False, False, 0)
+        self.stato = etichetta("", "testo", xalign=0)
+        riga.pack_start(self.stato, False, False, 0)
+        colonna.pack_start(riga, False, False, 0)
+
+        self.riga_volume = Gtk.Box(spacing=10)
+        self.riga_volume.pack_start(etichetta("Volume", "voce", xalign=0), False, False, 0)
+        self.riga_volume.pack_start(etichetta("più piano", "piccolo"), False, False, 0)
+        self.scala = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, musica_giochi.VOLUME_MASSIMO, 1)
+        self.scala.set_value(self.volume)
+        self.scala.set_digits(0)
+        self.scala.set_draw_value(True)
+        self.scala.set_hexpand(True)
+        for segno in range(1, musica_giochi.VOLUME_MASSIMO + 1):
+            self.scala.add_mark(segno, Gtk.PositionType.BOTTOM, None)
+        self.scala.connect("value-changed", self._volume)
+        self.riga_volume.pack_start(self.scala, True, True, 0)
+        self.riga_volume.pack_start(etichetta("più forte", "piccolo"), False, False, 0)
+        colonna.pack_start(self.riga_volume, False, False, 0)
+
+        self.senti = Gtk.Button(label="▶ Fai sentire", halign=Gtk.Align.START)
+        self.senti.connect("clicked", self._senti)
+        self.senti.set_no_show_all(not Path(musica_giochi.FILE).is_file())
+        colonna.pack_start(self.senti, False, False, 0)
+
+        colonna.pack_start(etichetta(NOTA, "piccolo", xalign=0), False, False, 0)
+        self.messaggio = etichetta("", "salvato", xalign=0)
+        colonna.pack_start(self.messaggio, False, False, 0)
+
+        chiudi = Gtk.Button(label="Chiudi", halign=Gtk.Align.CENTER)
+        chiudi.set_size_request(140, -1)
+        chiudi.connect("clicked", lambda _p: self.destroy())
+        colonna.pack_start(chiudi, False, False, 4)
+        self.add(colonna)
+        self._mostra_stato()
+        chiudi.grab_focus()
+
+    # --- la scelta -----------------------------------------------------------------------------------
+    def _mostra_stato(self) -> None:
+        self.stato.set_text("Accesa" if self.accesa else "Spenta")
+        self.riga_volume.set_sensitive(self.accesa)
+        self.senti.set_sensitive(self.accesa)
+
+    def _acceso(self, interruttore, _proprieta) -> None:
+        self.accesa = interruttore.get_active()
+        self._mostra_stato()
+        if not self.accesa:
+            self._ferma()
+        self._salva_dopo()
+
+    def _volume(self, scala) -> None:
+        volume = int(round(scala.get_value()))
+        if volume == self.volume:
+            return
+        self.volume = volume
+        self._salva_dopo()
+        if self._suona is not None:                 # mentre suona: riparte al volume nuovo, appena si lascia
+            if self._da_risuonare:
+                GLib.source_remove(self._da_risuonare)
+            self._da_risuonare = GLib.timeout_add(350, self._risuona)
+
+    def _salva_dopo(self) -> None:
+        """Si salva poco dopo l'ultimo cambio (trascinando il cursore i valori cambiano tante volte)."""
+        if self._da_salvare:
+            GLib.source_remove(self._da_salvare)
+        self._da_salvare = GLib.timeout_add(300, self._salva)
+
+    def _salva(self) -> bool:
+        self._da_salvare = 0
+        errore = self.dati.salva(self.accesa, self.volume)
+        contesto = self.messaggio.get_style_context()
+        contesto.remove_class("errore" if not errore else "salvato")
+        contesto.add_class("errore" if errore else "salvato")
+        self.messaggio.set_text(errore or "Salvato.")
+        return False
+
+    # --- fai sentire ---------------------------------------------------------------------------------
+    def _senti(self, _pulsante) -> None:
+        if self._suona is not None:
+            self._ferma()
+        else:
+            self._suona_ora()
+
+    def _suona_ora(self) -> None:
+        volume = musica_giochi.volume_voluto(self.volume, musica_giochi.PIENA, False)
+        try:
+            self._suona = subprocess.Popen(["pw-play", f"--volume={volume:.3f}", str(musica_giochi.FILE)],
+                                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except OSError:
+            self._suona = None
+            self.senti.hide()                       # senza pw-play non si può far sentire
+            return
+        self.senti.set_label("■ Ferma")
+        GLib.child_watch_add(GLib.PRIORITY_DEFAULT, self._suona.pid, self._finita, self._suona)
+
+    def _risuona(self) -> bool:
+        self._da_risuonare = 0
+        if self._suona is not None:
+            self._ferma()
+            self._suona_ora()
+        return False
+
+    def _finita(self, _pid, _stato, processo) -> None:
+        if processo is self._suona:                 # finita da sola (un giro): si può rifarla sentire
+            self._suona = None
+            self.senti.set_label("▶ Fai sentire")
+
+    def _ferma(self) -> None:
+        processo, self._suona = self._suona, None
+        if processo is not None and processo.poll() is None:
+            processo.terminate()
+        self.senti.set_label("▶ Fai sentire")
+
+    # --- chiusura ------------------------------------------------------------------------------------
+    def _tasto(self, _finestra, evento) -> bool:
+        if evento.keyval == Gdk.KEY_Escape:
+            self.destroy()
+            return True
+        return False
+
+    def _chiusa(self, _finestra) -> None:
+        if self._da_salvare:                        # un cambio appena fatto non si perde
+            GLib.source_remove(self._da_salvare)
+            self._da_salvare = 0
+            self.dati.salva(self.accesa, self.volume)
+        self._ferma()
+        Gtk.main_quit()
+
+
+def main() -> int:
+    stile = Gtk.CssProvider()
+    stile.load_from_data(STILE)
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), stile,
+                                             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    Finestra(DatiProva() if "--prova" in sys.argv[1:] else Dati()).show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

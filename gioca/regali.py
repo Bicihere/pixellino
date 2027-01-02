@@ -34,6 +34,7 @@ from typing import NamedTuple
 import pygame
 
 import comune as c
+import musica_giochi
 
 GIOCATTOLI = {
     # nome del disegno ("regalo-..." in grafica/gioca: a pixel piccoli, come i pacchi): (con l'articolo, con "un/una")
@@ -212,6 +213,7 @@ def prepara_giro(d: Livello, caso: random.Random, risorse) -> tuple[list[Pacco],
 
 
 class Regali(c.Scena):
+    MUSICA = musica_giochi.PIENA
     GIOCO = "regali"    # la targhetta del livello apre la scelta del livello
 
     def __init__(self, *argomenti, caso: random.Random | None = None, sfida: bool = False,

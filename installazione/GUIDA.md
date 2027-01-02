@@ -144,6 +144,10 @@ Se qualcosa va storto Pixellino lo dice: alla prossima accensione le domande rip
   - **Progressi dei giochi:** a che punto è chi gioca in ogni gioco di "Gioca con Pixellino"
     (livello, stelline, sfida), con il tasto **Cancella** per far ripartire un gioco dal livello 1 (per
     esempio dopo averlo provato voi); con più bambini, in alto **Per chi:**;
+  - **Musica dei giochi:** la musica di "Gioca con Pixellino" (il tema di Pixellino, leggero sotto i giochi):
+    accenderla o spegnerla e sceglierne il volume da 1 a 10; **Fai sentire** la suona al volume scelto. Nei
+    giochi di parole e di numeri è più bassa e quando Pixellino parla si abbassa ancora. Vale per tutti i
+    bambini;
   - **Bambini:** un account per ogni bambino, ognuno con il suo nome, il suo tempo di gioco e i suoi
     progressi. **Aggiungi un bambino** chiede il nome e se è un bambino o una bambina (tempo e orari partono
     da quelli del primo); **Cambia** corregge nome e bambino/bambina; **Cancella** toglie l'account con i suoi

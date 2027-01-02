@@ -40,6 +40,7 @@ import cairo
 import pygame
 
 import comune as c
+import musica_giochi
 from esplora import in_pygame
 
 COLORI = [(239, 71, 111), (247, 140, 107), (255, 209, 102), (6, 214, 160), (76, 201, 240), (67, 97, 238),
@@ -526,6 +527,7 @@ NUMERI = {1: "un", 2: "due", 3: "tre"}
 
 
 class Arcobaleno(c.Scena):
+    MUSICA = musica_giochi.PIENA
     GIOCO = "arcobaleno"    # la targhetta del livello apre la scelta del livello
 
     def __init__(self, *argomenti, caso: random.Random | None = None, impostazioni: Path = FILE_IMPOSTAZIONI,

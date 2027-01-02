@@ -26,6 +26,7 @@ from typing import NamedTuple
 import pygame
 
 import comune as c
+import musica_giochi
 
 DIREZIONI = {pygame.K_UP: (0, -1), pygame.K_DOWN: (0, 1), pygame.K_LEFT: (-1, 0), pygame.K_RIGHT: (1, 0)}
 MISURE = [(5, 3), (7, 4), (9, 5), (11, 6), (13, 7), (15, 8)]
@@ -188,6 +189,7 @@ def passi_minimi(passaggi, partenza, arrivo, tappe) -> int:
 
 
 class Labirinto(c.Scena):
+    MUSICA = musica_giochi.PIENA
     GIOCO = "labirinto"    # la targhetta del livello apre la scelta del livello
 
     PASSO_S = 0.14

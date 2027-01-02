@@ -35,6 +35,7 @@ import avventura  # noqa: E402
 import gioca  # noqa: E402
 import guardiano  # noqa: E402
 import labirinto  # noqa: E402
+import musica_giochi  # noqa: E402
 import lettere  # noqa: E402
 import programma  # noqa: E402
 import progressi  # noqa: E402
@@ -3710,3 +3711,100 @@ class BarraSpaziatrice(unittest.TestCase):
                          + self.frasi.testo(passo.frase, **passo.valori))
         gioco.modifica = cartelle.Modifica(gioco.radice.dentro[0], "Gatti")   # mentre si scrive un nome
         self.assertFalse(gioco.spazio())
+
+
+class MusicaFinta:
+    def __init__(self):
+        self.passi = []
+        self.genitore = None
+
+    def passo(self, schermata, parla, secondi):
+        self.passi.append((schermata, parla))
+
+    def cambia(self, genitore):
+        self.genitore = genitore
+
+
+class MusicaDeiGiochi(unittest.TestCase):
+    """La musica (musica_giochi.py, richiesta del genitore del 2 gennaio 2027): piena nei menu e nei giochi di
+    movimento, più bassa in quelli in cui ci si concentra, sotto la voce quando Pixellino parla; il genitore la
+    spegne o ne sceglie il volume."""
+
+    def test_piena_nei_menu_e_nei_giochi_di_movimento_bassa_nelle_parole_e_nei_numeri(self):
+        piena = [gioca.Inizio, gioca.Menu, gioca.SceltaModo, comune.SceltaLivello, avventura.Avventura,
+                 acchiappa.Acchiappa, labirinto.Labirinto, arcobaleno.Arcobaleno, regali.Regali]
+        bassa = [suoni.Suoni, colonnina.Colonnina, lettere.Lettere, guardiano.Guardiano, esplora.Esplora,
+                 cartelle.Cartelle, programma.Programma]
+        for classe in piena:
+            self.assertEqual(classe.MUSICA, musica_giochi.PIENA, classe.__name__)
+        for classe in bassa:
+            self.assertEqual(classe.MUSICA, musica_giochi.BASSA, classe.__name__)
+        self.assertEqual(comune.Scena.MUSICA, musica_giochi.BASSA)       # un gioco nuovo: bassa, finché non si decide
+        self.assertEqual({g[3] for g in gioca.GIOCHI} - set(piena) - set(bassa), set())   # nessun gioco dimenticato
+
+    def test_il_volume_voluto(self):
+        v = musica_giochi.volume_voluto
+        self.assertEqual(v(0, musica_giochi.PIENA, False), 0)                 # spenta dal genitore
+        self.assertEqual(v(7, musica_giochi.SPENTA, False), 0)
+        self.assertAlmostEqual(v(10, musica_giochi.PIENA, False), musica_giochi.MASSIMO)
+        self.assertLess(v(5, musica_giochi.BASSA, False), v(5, musica_giochi.PIENA, False))
+        self.assertLess(v(5, musica_giochi.PIENA, True), v(5, musica_giochi.PIENA, False))   # sotto la voce
+        self.assertLess(v(4, musica_giochi.PIENA, False), v(5, musica_giochi.PIENA, False))
+        self.assertLessEqual(v(99, musica_giochi.PIENA, False), musica_giochi.MASSIMO)
+
+    def test_scende_in_fretta_e_risale_piano(self):
+        alto, basso = 0.5, 0.1
+        self.assertEqual(musica_giochi.avvicina(alto, basso, musica_giochi.SCENDE_S), basso)
+        self.assertGreater(musica_giochi.avvicina(basso, alto, musica_giochi.SCENDE_S), basso)
+        self.assertLess(musica_giochi.avvicina(basso, alto, musica_giochi.SCENDE_S), alto)
+        self.assertEqual(musica_giochi.avvicina(basso, alto, musica_giochi.SALE_S), alto)
+
+    def test_spenta_non_apre_nemmeno_il_file(self):
+        musica = musica_giochi.Musica(genitore=0, file=Path("/non/c/e.ogg"))
+        musica.passo(musica_giochi.PIENA, False, 0.1)
+        self.assertFalse(musica._provata)
+        senza_file = musica_giochi.Musica(genitore=5, file=Path("/non/c/e.ogg"))
+        senza_file.passo(musica_giochi.PIENA, False, 0.1)             # il file manca: nessun errore, niente musica
+        self.assertIsNone(senza_file._canale)
+
+    def test_la_navigazione_passa_la_schermata_e_la_voce(self):
+        progressi_vuoti()
+        voce, musica = VoceFinta(), MusicaFinta()
+        frasi = comune.Frasi(nome="Sofia")
+        nav = gioca.Navigazione(gioca.Inizio(comune.Risorse(), voce, frasi), comune.Risorse(), voce, frasi,
+                                musica=musica)
+        nav.avanti(0.03)
+        self.assertEqual(musica.passi[-1], (musica_giochi.PIENA, False))
+        nav.pila.append(suoni.Suoni(comune.Risorse(), voce, frasi))
+        voce.parla = True
+        nav.avanti(0.03)
+        self.assertEqual(musica.passi[-1], (musica_giochi.BASSA, True))
+
+    def test_la_scelta_del_genitore(self):
+        m = musica_giochi
+        self.assertEqual(m.leggi_musica("accesa = false\nvolume = 7\n"), (False, 7))
+        self.assertEqual(m.leggi_musica(""), (True, m.VOLUME_INIZIALE))
+        self.assertEqual(m.leggi_musica("non è toml ["), (True, m.VOLUME_INIZIALE))
+        self.assertEqual(m.leggi_musica("volume = 99\naccesa = 3"), (True, m.VOLUME_MASSIMO))
+        self.assertEqual(m.leggi_musica("volume = 0"), (True, 1))                  # spenta si dice con "accesa"
+        for accesa, volume in ((True, 1), (False, 6), (True, 10)):
+            self.assertEqual(m.leggi_musica(m.testo_musica(accesa, volume)), (accesa, volume))
+        with tempfile.TemporaryDirectory() as cartella:
+            file = Path(cartella) / "musica"
+            file.write_text("accesa = false\nvolume = 8\n")
+            self.assertEqual(m.volume_musica(file), 0)
+            file.write_text("accesa = true\nvolume = 8\n")
+            self.assertEqual(m.volume_musica(file), 8)
+            file.unlink()
+            self.assertEqual(m.volume_musica(file), m.VOLUME_INIZIALE)
+
+    def test_il_tema_e_installato_con_la_finestra_del_genitore(self):
+        progetto = Path(__file__).resolve().parent.parent
+        self.assertTrue(musica_giochi.FILE.is_file())
+        self.assertLess(musica_giochi.FILE.stat().st_size, 400_000)        # leggero: va nella chiavetta
+        installa = (progetto / "sistema" / "installa.sh").read_text(encoding="utf-8")
+        self.assertIn("../musica/tema-giochi.ogg /opt/pixellino-gioca/musica/", installa)
+        self.assertIn("musica-giochi /usr/local/bin/musica-giochi", installa)
+        self.assertIn("chgrp sudo /etc/giochi/musica", installa)
+        self.assertIn("<execute>musica-giochi</execute>", (progetto / "sistema" / "menu-genitore.xml").read_text())
+        self.assertIn('["musica-giochi"]', (progetto / "sistema" / "scrivania-genitore").read_text())

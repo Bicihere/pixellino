@@ -27,6 +27,10 @@
   <item label="Progressi dei giochi">
     <action name="Execute"><execute>progressi-bambina</execute></action>
   </item>
+  <!-- La musica di "Gioca con Pixellino": accesa o spenta, il volume (finestra "musica-giochi", da sistema/). -->
+  <item label="Musica dei giochi">
+    <action name="Execute"><execute>musica-giochi</execute></action>
+  </item>
   <!-- Gli account dei giochi, uno per bambino: aggiungere, cambiare nome e bambino/bambina, cancellare
        (finestra "bambini-genitore", da sistema/). -->
   <item label="Bambini">

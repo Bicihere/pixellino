@@ -34,6 +34,7 @@ VOCI = [
      ["systemctl", "restart", "lightdm"], "Chiudere questa sessione e far ripartire i giochi?"),
     ("⭐", "Progressi dei giochi", "Livelli e stelline in «Gioca con Pixellino»",
      ["progressi-bambina"], None),
+    ("🎵", "Musica dei giochi", "Accesa o spenta, più piano o più forte", ["musica-giochi"], None),
     ("🧒", "Bambini", "Aggiungi un bambino, cambia nome, cancella un account", ["bambini-genitore"], None),
     ("📶", "Wi-Fi", "La rete di casa: sceglierla, cambiarla", ["wifi-genitore"], None),
     ("🔄", "Aggiorna il sistema", "Installa la nuova versione di Pixellino, se c'è", ["aggiornamenti"], None),

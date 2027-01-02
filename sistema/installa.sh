@@ -111,7 +111,7 @@ install -m 644 ../grafica/schermata/*.png /opt/schermata/pixellino/      # i fot
 install -m 644 ../voce/frasi.toml /opt/schermata/                          # le frasi di Pixellino
 # Gioca con Pixellino: i giochi (python3-pygame c'è già: lo usa Esercizi) e le loro immagini
 install -d -m 755 /opt/pixellino-gioca/grafica
-install -m 644 ../gioca/comune.py ../gioca/gioca.py ../gioca/acchiappa.py ../gioca/lettere.py \
+install -m 644 ../gioca/comune.py ../gioca/musica_giochi.py ../gioca/gioca.py ../gioca/acchiappa.py ../gioca/lettere.py \
 	../gioca/labirinto.py ../gioca/esplora.py ../gioca/arcobaleno.py ../gioca/progressi.py \
 	../gioca/regali.py ../gioca/cartelle.py ../gioca/programma.py ../gioca/colonnina.py ../gioca/suoni.py ../gioca/avventura.py \
 	../gioca/avventura.toml ../gioca/guardiano.py ../gioca/indovinelli.toml /opt/pixellino-gioca/
@@ -127,6 +127,9 @@ for cartella in cartoline citta satellite; do
 done
 rm -f /opt/pixellino-gioca/grafica/*.png          # le immagini delle versioni precedenti
 install -m 644 ../grafica/gioca/*.png /opt/pixellino-gioca/grafica/
+# la musica dei giochi (preparata da musica/musica.py): il tema di Pixellino, in giro sotto i giochi
+install -d -m 755 /opt/pixellino-gioca/musica
+install -m 644 ../musica/tema-giochi.ogg /opt/pixellino-gioca/musica/
 install -D -m 755 gioca-con-pixellino /usr/local/bin/gioca-con-pixellino
 install -D -m 755 sessione-giochi /usr/local/bin/sessione-giochi
 install -D -m 755 accesso-genitore /usr/local/bin/accesso-genitore      # Ctrl+Alt+G
@@ -317,7 +320,7 @@ if [ -z "$IMMAGINE" ] && systemctl is-active --quiet ssh; then systemctl reload 
 # --- Amministratori ----------------------------------------------------------------------------------
 # Amministratori (gruppo sudo): il gruppo timekpr apre loro "Tempo di gioco" e il pannello di timekpr senza password
 # (vale dal prossimo accesso) e il loro menu di Openbox ha "Tempo di gioco", "Torna ai giochi",
-# "Progressi dei giochi", "Aggiorna il sistema" e "Sostieni Pixellino"; le stesse voci sono icone sulla loro scrivania
+# "Progressi dei giochi", "Musica dei giochi", "Aggiorna il sistema" e "Sostieni Pixellino"; le stesse voci sono icone sulla loro scrivania
 # (scrivania-genitore, avviata da ~/.config/openbox/autostart).
 # Un amministratore aggiunto più avanti ha bisogno di rieseguire questo script.
 install -D -m 644 genitore-torna-ai-giochi.rules /etc/polkit-1/rules.d/50-genitore-torna-ai-giochi.rules
@@ -350,6 +353,14 @@ install -D -m 644 wifi-genitore.rules /etc/polkit-1/rules.d/50-wifi-genitore.rul
 install -D -m 755 wifi-da-interfaces /usr/local/sbin/wifi-da-interfaces
 /usr/local/sbin/wifi-da-interfaces
 install -D -m 755 sostieni-pixellino /usr/local/bin/sostieni-pixellino
+# "Musica dei giochi": accenderla, spegnerla, il volume. La scelta sta in /etc/giochi/musica, del gruppo sudo (gli
+# amministratori la cambiano senza password, i bambini la leggono soltanto); in un aggiornamento resta quella del
+# genitore.
+install -D -m 755 musica-giochi /usr/local/bin/musica-giochi
+install -d -m 755 /etc/giochi
+[ -e /etc/giochi/musica ] || printf 'accesa = true\nvolume = 5\n' >/etc/giochi/musica
+chgrp sudo /etc/giochi/musica
+chmod 664 /etc/giochi/musica
 # Il pannello annota qui l'orario normale del giorno cambiato "solo per oggi" (gruppo timekpr: tutti gli
 # amministratori); tempo-bambina-ripristina lo rimette dopo la mezzanotte e all'accensione.
 install -d -m 2775 -g timekpr /var/lib/tempo-bambina
