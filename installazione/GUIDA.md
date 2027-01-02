@@ -18,6 +18,9 @@ Servono:
   nella sezione "Assets" (non "Source code", che è il codice);
 - circa mezz'ora. **Internet non serve:** sulla chiavetta c'è già tutto, giochi compresi.
 
+Preferisci guardare? Nel [video tutorial dell'installazione](https://youtu.be/jaT1afmN6QE) (4 minuti) Pixellino fa vedere tutti i
+passaggi di questa guida, uno per uno.
+
 ## 1. Prima di cominciare
 
 Pixellino si fa spazio da solo, durante l'installazione: riduce la partizione del sistema che c'è già e si
@@ -201,7 +204,8 @@ Se qualcosa va storto Pixellino lo dice: alla prossima accensione le domande rip
 
 ## Togliere Pixellino
 
-**Con la chiavetta di Pixellino** (dalla versione-43; una chiavetta più vecchia va rifatta, come al passo 2):
+**Con la chiavetta di Pixellino** (dalla versione-43; una chiavetta più vecchia va rifatta, come al passo 2).
+Gli stessi passaggi si vedono nel [video tutorial](https://youtu.be/unQNZvi2a8g) (3 minuti).
 
 1. Accendi il computer dalla chiavetta, come per installare, e nel menu scegli **Togli Pixellino dal
    computer**.

@@ -13,12 +13,15 @@
 <a href="https://ko-fi.com/pixellino">❤️ Sostieni Pixellino</a></p>
 
 <p align="center">
-  <a href="https://youtu.be/fwJAI4RhXQo"><img src="grafica/trailer-youtube.jpg" alt="Guarda il trailer di Pixellino su YouTube" width="640"></a>
+  <a href="https://youtu.be/J0I2lXUf3e8"><img src="grafica/trailer-youtube.jpg" alt="Guarda il trailer di Pixellino su YouTube" width="640"></a>
 </p>
 
-<h3 align="center"><a href="https://youtu.be/fwJAI4RhXQo">▶️ Guarda il trailer su YouTube</a></h3>
+<h3 align="center"><a href="https://youtu.be/J0I2lXUf3e8">▶️ Guarda il trailer su YouTube</a></h3>
 
 <p align="center">Meno di due minuti per vedere Pixellino e i suoi giochi.</p>
+
+<p align="center">🛠️ Video tutorial: <a href="https://youtu.be/jaT1afmN6QE">come si installa</a> ·
+<a href="https://youtu.be/unQNZvi2a8g">come si toglie</a></p>
 
 ## Che cos'è Pixellino
 
@@ -131,7 +134,8 @@ MX Linux): l'installazione se ne accorge e si ferma senza cambiare nulla.
 > Come prima di ogni intervento sul disco, è una buona idea fare una copia dei documenti importanti.
 
 La guida completa, passo per passo e con le soluzioni ai problemi più comuni, è in
-**[installazione/GUIDA.md](installazione/GUIDA.md)**. In breve:
+**[installazione/GUIDA.md](installazione/GUIDA.md)**; c'è anche il
+**[video tutorial dell'installazione](https://youtu.be/jaT1afmN6QE)** (4 minuti), con Pixellino che spiega ogni passaggio. In breve:
 
 1. **Scarica il file** `pixellino-versione-N.iso` dalla pagina
    **[Releases](https://github.com/Bicihere/pixellino/releases/latest)** di questo progetto, nella sezione
@@ -281,7 +285,8 @@ correzioni) si installano dalla scrivania del genitore con **Aggiorna il sistema
 
 Si può togliere in qualsiasi momento: si accende il computer dalla chiavetta di Pixellino e si sceglie
 **Togli Pixellino dal computer**. Pixellino cancella la sua partizione e rimette l'avvio di prima; il sistema di
-sempre resta com'è. I dettagli sono in fondo alla [guida di installazione](installazione/GUIDA.md#togliere-pixellino).
+sempre resta com'è. I dettagli sono in fondo alla [guida di installazione](installazione/GUIDA.md#togliere-pixellino),
+e il [video tutorial](https://youtu.be/unQNZvi2a8g) mostra tutti i passaggi.
 
 </details>
 <details>
@@ -297,7 +302,8 @@ Solo con un mio permesso scritto, alle condizioni concordate caso per caso, anch
 
 Le soluzioni ai problemi più comuni (il menu all'accensione che non compare, BitLocker, l'ora di Windows,
 l'audio) e le istruzioni per togliere Pixellino sono in fondo alla
-[guida di installazione](installazione/GUIDA.md#se-qualcosa-non-va).
+[guida di installazione](installazione/GUIDA.md#se-qualcosa-non-va). Per togliere Pixellino c'è anche il
+[video tutorial](https://youtu.be/unQNZvi2a8g).
 
 Le novità di ogni versione sono in [NOVITA.md](NOVITA.md).
 
